@@ -42,6 +42,7 @@ public class MemoryTests
 
         Assert.True(tellings > 100, $"{tellings} tellings");
         // About 20,000 are needed, mostly for what is returned. The same on every computer.
-        Assert.True(perPersonAndDay < 40_000, $"{perPersonAndDay} bytes for each person and day");
+        // The margin is small on purpose: one list or lambda back in a question asked for every pair already costs 27,000.
+        Assert.True(perPersonAndDay < 26_000, $"{perPersonAndDay} bytes for each person and day");
     }
 }
