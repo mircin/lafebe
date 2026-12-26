@@ -21,7 +21,13 @@
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
+  <!-- Released files must not contain the folders of the computer they were built on. Debugging needs the real ones. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))=/_</PathMap>
+  </PropertyGroup>
+
   <ItemGroup>
+    <!-- The other files here that are not code make this folder a Unity package as well. NuGet does not get them. -->
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 

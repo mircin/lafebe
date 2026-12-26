@@ -211,7 +211,7 @@ public class GuideTests
     {
         foreach (Match link in Regex.Matches(Guide + Readme, @"\]\(([^)]+)\)"))
         {
-            string target = link.Groups[1].Value.Replace("docs/guide/", "");
+            string target = link.Groups[1].Value.Replace("https://github.com/mircin/lafebe/blob/main/", "").Replace("docs/guide/", "");
             if (target.StartsWith('#'))
                 Assert.Contains(target[1..], Regex.Matches(Guide, "^#+ (.*)$", RegexOptions.Multiline)
                     .Select(title => title.Groups[1].Value.ToLowerInvariant().Replace(' ', '-')));

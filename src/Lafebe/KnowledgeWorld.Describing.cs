@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Lafebe
 {
@@ -45,7 +46,7 @@ namespace Lafebe
             PersonState person = GetPerson(personId);
             phrases ??= new CharacterPhrases();
 
-            List<BeliefState> known = person.Beliefs.FindAll(belief => belief.IsKnown);
+            List<BeliefState> known = person.Beliefs.Where(belief => belief.IsKnown).ToList();
             var blocks = new List<string> { DescribeSelf(person, phrases) };
             AddList(blocks, phrases.PeopleTitle, PeopleInMindOf(person, known).ConvertAll(
                 other => DescribeAttitude(person, other, phrases)));

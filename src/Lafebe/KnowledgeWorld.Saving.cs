@@ -305,7 +305,7 @@ namespace Lafebe
                 belief.ConvincedOnDay = reader.OptionalDay();
                 reader.EndRecord();
                 LoadBeliefDetails(reader, person, belief);
-                person.Beliefs.Add(belief);
+                person.Add(belief);
             }
         }
 
@@ -325,6 +325,8 @@ namespace Lafebe
                     throw Repeated(reader, "hearing from", teller.Id);
                 reader.EndRecord();
                 belief.Hearings.Add(new Hearing(teller.Id, day, ignored, denied));
+                if (!denied)
+                    teller.Told.Add(belief.Claim);
             }
             if (reader.TryRecord("loss"))
             {

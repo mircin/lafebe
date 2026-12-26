@@ -116,11 +116,11 @@ namespace Lafebe
         private LieMotive MotiveToLie(PersonState person, BeliefState heard, int? day)
         {
             ClaimState claim = heard.Claim;
+            if (person.Traits.Honesty >= _settings.LieBelowHonesty)
+                return LieMotive.None;
             if (claim.About == null || claim.About == person || claim.Tone != Tone.Bad)
                 return LieMotive.None;
             if (!HeardBefore(heard, day) || StanceOf(person, heard) != Stance.Disbelieves)
-                return LieMotive.None;
-            if (person.Traits.Honesty >= _settings.LieBelowHonesty)
                 return LieMotive.None;
 
             List<BeliefState> truths = BelievedOpposites(person, claim, day);
@@ -129,7 +129,7 @@ namespace Lafebe
 
             if (truths.Exists(truth => SpeaksBadlyOf(truth.Claim, person)))
                 return LieMotive.HideGuilt;
-            if (person.Traits.Pride >= _settings.LieAtPride && HasSpread(person, claim))
+            if (person.Traits.Pride >= _settings.LieAtPride && person.Told.Contains(claim))
                 return LieMotive.SavePride;
             if (AffectionOf(person, claim.About) <= _settings.LieAtAffection)
                 return LieMotive.Anger;
@@ -163,12 +163,6 @@ namespace Lafebe
         private static bool Contradicts(Speech speech, ClaimState claim)
         {
             return speech.Claim != null && speech.Claim.Rivals.Contains(claim);
-        }
-
-        /// <summary>Whether this person ever told anybody the claim. Mentioning it as wrong does not count.</summary>
-        private bool HasSpread(PersonState person, ClaimState claim)
-        {
-            return _peopleInOrder.Exists(listener => WasTold(listener, person, claim));
         }
 
         /// <summary>The owner always keeps a secret; those who heard it from the owner do if they are not too talkative.</summary>

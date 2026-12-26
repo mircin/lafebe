@@ -51,7 +51,7 @@
 - Küçük model Türkçe deyimleri yanlış okudu: "çabuk kanar"ı öfke saydı, "ağzında bakla ıslanmaz"ı tam tersine sır tutar sandı. Prompt'a eklenen deyim kuralı bunu düzeltmedi ve çıkarıldı; rehber düz sözle yazmayı ya da daha büyük model kullanmayı öneriyor. Orta model aynı deyimleri doğru okudu.
 
 ## Yayından açık konular (2026-12-26)
-- NuGet'te yayınlamadan önce `PathMap` ayarlanacak; yoksa DLL, derlendiği bilgisayarın klasör yolunu içinde taşır.
-- Motor Unity ve Godot içinde çalıştırılmadı; README bunu söylüyor.
+- NuGet paketi hazır (`dotnet pack src/Lafebe -c Release`), yayınlanmadı. Paket ana dalın yayınlanmış bir commit'inden üretilmeli, çünkü commit numarasını içinde taşır.
+- Motor Unity ve Godot içinde çalıştırılmadı; README bunu söylüyor. Unity 6000.6'nın derleyicisi ve .NET Standard başvurusuyla uyarısız derlendi. En eski sürüm olarak yazılan 2021.2 denenmedi.
 - Aynı tohumun başka bir işletim sisteminde aynı sonucu verdiği denenmedi. Kod yalnız tam sayı ve kendi rastgele üretecini kullanır.
-- Yüzlerce kişilik dünyada hız ölçülmedi.
+- Hız yalnız .NET 10'da ölçüldü; Unity'nin çalışma ortamında ölçülmedi.

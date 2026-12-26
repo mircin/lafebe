@@ -27,6 +27,7 @@
   <ItemGroup>
     <None Include="..\..\docs\dev\Koy.md" Link="Koy.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\guide\*.md" LinkBase="guide" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\Lafebe\*" LinkBase="package" CopyToOutputDirectory="PreserveNewest" />
     <None Include="GuideExample.cs" Link="guide\GuideExample.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\README.md" Link="guide\README.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\LICENSE" Link="guide\LICENSE" CopyToOutputDirectory="PreserveNewest" />

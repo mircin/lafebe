@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Lafebe
 {
@@ -178,6 +179,7 @@ namespace Lafebe
             if (!isRepeat)
             {
                 belief.Hearings.Add(new Hearing(speaker.Id, day, ignored: !cares));
+                speaker.Told.Add(claim);
                 if (cares)
                 {
                     bool believedBefore = IsBelieved(belief);
@@ -235,7 +237,7 @@ namespace Lafebe
         public IReadOnlyList<Belief> GetKnown(string personId)
         {
             PersonState person = GetPerson(personId);
-            return person.Beliefs.ConvertAll(belief => Snapshot(person, belief)).AsReadOnly();
+            return person.Beliefs.Select(belief => Snapshot(person, belief)).ToList().AsReadOnly();
         }
 
         /// <summary>
