@@ -279,15 +279,15 @@ public class SavingTests
         }
     }
 
-    /// <summary>The order of dictionaries and of contradictions has no meaning; that of other lists does.</summary>
+    /// <summary>The order of dictionaries, sets and contradictions has no meaning; that of other lists does.</summary>
     private static List<object?> Items(object collection, string path)
     {
         List<object?> items = ((IEnumerable)collection).Cast<object?>().ToList();
-        string Id(object? claim) => (string)claim!.GetType().GetProperty("Id")!.GetValue(claim)!;
-        if (path.EndsWith("<Rivals>k__BackingField"))
+        string Id(object? key) => key as string ?? (string)key!.GetType().GetProperty("Id")!.GetValue(key)!;
+        if (path.EndsWith("<Rivals>k__BackingField") || path.EndsWith("<Told>k__BackingField"))
             return items.OrderBy(Id, StringComparer.Ordinal).ToList();
         if (collection is IDictionary dictionary)
-            return dictionary.Keys.Cast<string>().Order(StringComparer.Ordinal).SelectMany(key => new[] { key, dictionary[key] }).ToList();
+            return dictionary.Keys.Cast<object>().OrderBy(Id, StringComparer.Ordinal).SelectMany(key => new[] { key, dictionary[key] }).ToList();
         return items;
     }
 

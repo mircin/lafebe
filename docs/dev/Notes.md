@@ -122,6 +122,8 @@
 - Üst üste biriken ilişki kaybı 10000'de durur. Yüzde 1'lik toparlanma bile o noktada 100 puanın hepsini geri verdiği için davranış değişmez; yalnız sayı taşması önlenir.
 - Paket sürümü 0.1.0, yazar alanı "mircin"dir; NuGet'te yayın yapılmadı.
 - README, adın anlamını Türkçe "laf ebesi" sözüyle açıklar.
+- Unity paketi en az 2021.2 ister, çünkü .NET Standard 2.1 desteği o sürümde başlar.
+- Unity ve NuGet sürüm numarası aynıdır; bir test eşitliği denetler.
 
 ## Bitti ölçütleri
 

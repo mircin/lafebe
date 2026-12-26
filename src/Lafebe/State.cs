@@ -50,6 +50,9 @@ namespace Lafebe
 
         public ClaimState Claim { get; }
 
+        /// <summary>The place among the beliefs of the person, in the order of learning.</summary>
+        public int Position { get; set; }
+
         public int Strength
         {
             get => _strength;
@@ -154,12 +157,29 @@ namespace Lafebe
         /// <summary>The people this person regularly talks to, in the order they were added.</summary>
         public List<PersonState> TalksTo { get; } = new List<PersonState>();
 
-        /// <summary>A list, not a dictionary, so the order is always the order of learning.</summary>
-        public List<BeliefState> Beliefs { get; } = new List<BeliefState>();
+        private readonly List<BeliefState> _beliefs = new List<BeliefState>();
+        private readonly Dictionary<ClaimState, BeliefState> _beliefByClaim = new Dictionary<ClaimState, BeliefState>();
+
+        /// <summary>In the order of learning.</summary>
+        public IReadOnlyList<BeliefState> Beliefs => _beliefs;
+
+        /// <summary>
+        /// The claims this person ever told anybody as something that may be true. It follows from what the others
+        /// heard, so it is not saved. Only for lookup.
+        /// </summary>
+        public HashSet<ClaimState> Told { get; } = new HashSet<ClaimState>();
 
         public BeliefState? Find(ClaimState claim)
         {
-            return Beliefs.Find(belief => belief.Claim == claim);
+            return _beliefByClaim.TryGetValue(claim, out BeliefState? belief) ? belief : null;
+        }
+
+        /// <summary>Adds a belief in a claim that is new to the person.</summary>
+        public void Add(BeliefState belief)
+        {
+            belief.Position = _beliefs.Count;
+            _beliefByClaim.Add(belief.Claim, belief);
+            _beliefs.Add(belief);
         }
 
         public BeliefState FindOrAdd(ClaimState claim)
@@ -168,15 +188,23 @@ namespace Lafebe
             if (belief == null)
             {
                 belief = new BeliefState(claim);
-                Beliefs.Add(belief);
+                Add(belief);
             }
             return belief;
         }
 
-        /// <summary>Known beliefs that contradict the claim.</summary>
+        /// <summary>Known beliefs that contradict the claim, in the order of learning.</summary>
         public List<BeliefState> FindRivals(ClaimState claim)
         {
-            return Beliefs.FindAll(belief => claim.Rivals.Contains(belief.Claim));
+            var rivals = new List<BeliefState>();
+            foreach (ClaimState rival in claim.Rivals)
+            {
+                if (_beliefByClaim.TryGetValue(rival, out BeliefState? belief))
+                    rivals.Add(belief);
+            }
+            if (rivals.Count > 1)
+                rivals.Sort((one, other) => one.Position.CompareTo(other.Position));
+            return rivals;
         }
     }
 }

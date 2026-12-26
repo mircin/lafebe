@@ -10,6 +10,7 @@ public class GuideTests
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "guide", file)).Replace("\r\n", "\n");
 
     private static readonly string Guide = Read("integration.md");
+    private static readonly string Install = Read("install.md");
     private static readonly string Readme = Read("README.md");
     private static readonly string Prompt = Read("score-characters-prompt.md");
 
@@ -209,12 +210,14 @@ public class GuideTests
     [Fact]
     public void The_links_of_guide_and_readme_lead_somewhere()
     {
-        foreach (Match link in Regex.Matches(Guide + Readme, @"\]\(([^)]+)\)"))
+        foreach (Match link in Regex.Matches(Guide + Install + Readme, @"\]\(([^)]+)\)"))
         {
-            string target = link.Groups[1].Value.Replace("docs/guide/", "");
+            string target = link.Groups[1].Value.Replace("https://github.com/mircin/lafebe/blob/main/", "").Replace("docs/guide/", "");
             if (target.StartsWith('#'))
-                Assert.Contains(target[1..], Regex.Matches(Guide, "^#+ (.*)$", RegexOptions.Multiline)
-                    .Select(title => title.Groups[1].Value.ToLowerInvariant().Replace(' ', '-')));
+                Assert.Contains(target[1..], Regex.Matches(Guide + Install, "^#+ (.*)$", RegexOptions.Multiline)
+                    .Select(title => title.Groups[1].Value.ToLowerInvariant().Replace(".", "").Replace(' ', '-')));
+            else if (target.StartsWith("https://"))
+                continue;
             else
                 Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "guide", target)), target);
         }

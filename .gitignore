@@ -7,3 +7,4 @@ TestResults/
 .env
 *.pfx
 *.snk
+artifacts/

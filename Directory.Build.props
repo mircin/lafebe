@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- All build output goes to the folder "artifacts". Unity would import whatever lies next to the sources. -->
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+  </PropertyGroup>
+
+</Project>

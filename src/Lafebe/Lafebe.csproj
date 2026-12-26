@@ -21,7 +21,15 @@
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 
+  <!-- Released files must not contain the folders of the computer they were built on. Debugging needs the real ones. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <SourceFolder>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))</SourceFolder>
+    <!-- "," and "=" have a meaning of their own here; written twice they are part of the path. -->
+    <PathMap>$(SourceFolder.Replace(',', ',,').Replace('=', '=='))=/_</PathMap>
+  </PropertyGroup>
+
   <ItemGroup>
+    <!-- The other files here that are not code make this folder a Unity package as well. NuGet does not get them. -->
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 

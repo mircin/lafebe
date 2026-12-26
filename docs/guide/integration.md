@@ -2,7 +2,7 @@
 
 Lafebe remembers what every character in your game heard, what they believe and what they would say. Rumors travel from character to character on their own, some people believe them, and some lie. At any moment you can get a text about one character that contains only what this character knows, and give it to a language model.
 
-The engine itself never calls a language model, never uses the network and never reads or writes files. It is a C# library for .NET Standard 2.1 without other packages. Reference the project `src/Lafebe`, or build it and add the DLL to your game.
+The engine itself never calls a language model, never uses the network and never reads or writes files. It is a C# library for .NET Standard 2.1 without other packages. How to add it to Unity, Godot or another .NET project is in the [installation guide](install.md).
 
 This guide builds one small program, step by step. Put `using Lafebe;` at the top. `log` is a list of strings here; in your game, show the lines however you like.
 

@@ -110,25 +110,47 @@ The text contains every secret in readable form.
 
 ## How do I add it to my game?
 
-Lafebe is not on NuGet. Clone it next to the folder of your game, not into it, and reference the project from there:
+In a .NET project, or in Godot with C#:
 
 ```sh
-git clone https://github.com/mircin/lafebe ../lafebe
-dotnet add YourGame.csproj reference ../lafebe/src/Lafebe/Lafebe.csproj
+dotnet add package Lafebe
 ```
 
-Or build the DLL with `dotnet build ../lafebe/src/Lafebe -c Release` and take it from `../lafebe/src/Lafebe/bin/Release/netstandard2.1`.
+In Unity 2021.2 or newer, open the Package Manager, choose *Install package from git URL* and paste:
 
-Then read the [integration guide](docs/guide/integration.md). It builds a small program step by step and shows which data of your game fits where. If your characters exist only as descriptions, [this prompt](docs/guide/score-characters-prompt.md) lets an AI assistant turn them into code. If a coding assistant does the work, give it the guide.
+```
+https://github.com/mircin/lafebe.git?path=/src/Lafebe
+```
 
-**Unity and Godot:** the library is written for .NET Standard 2.1 and C# 9 so that it fits Unity, but nobody has run it inside Unity or Godot yet. There is no plugin and no editor window.
+The [installation guide](https://github.com/mircin/lafebe/blob/main/docs/guide/install.md) goes through every step for Unity and Godot and ends with a small scene that shows it working. It also says where Lafebe was tried: Unity 6000.6 and Godot 4.8 on Windows so far. Phones, consoles and older versions were not.
+
+Then read the [integration guide](https://github.com/mircin/lafebe/blob/main/docs/guide/integration.md). It builds a small program step by step and shows which data of your game fits where. If your characters exist only as descriptions, [this prompt](https://github.com/mircin/lafebe/blob/main/docs/guide/score-characters-prompt.md) lets an AI assistant turn them into code. If a coding assistant does the work, give it both guides.
+
+There is no editor window; you work with it in code.
+
+## How fast is it?
+
+One day in a world where everybody talks to about 8 others and every claim is already going around:
+
+| People | 5 claims | 50 claims |
+|---:|---:|---:|
+| 10 | under 1 ms | 1 ms |
+| 100 | 1 ms | 14 ms |
+| 300 | 2 ms | 53 ms |
+| 1000 | 8 ms | 210 ms |
+
+These are averages over 30 days on a laptop (AMD Ryzen 7 6800H, .NET 10, release build); single days took up to three times as long in the larger worlds. The text for one character took less than 0.3 ms. The save of the largest world is 11 MB, that of 100 people with 5 claims 0.2 MB. The runtime of Unity was not measured. Measure on your own computer with:
+
+```sh
+dotnet run -c Release --project samples/Lafebe.Benchmark
+```
 
 ## When is it not the right tool?
 
 - You write every line of dialogue yourself and the story is fixed. Simple flags are enough.
 - You want characters to remember conversations. Lafebe does not read what is said to the model. If the player tells a character something that matters, your game has to report it with `Tell`.
 - You want rumors that change on the way. A claim keeps its wording from mouth to mouth.
-- You have hundreds of characters. The largest world so far is the sample village with ten people and a stranger; speed was not measured beyond that.
+- You have a thousand characters who all know dozens of things, and a day has to pass within one frame. See the table above.
 
 This is an early version. Names and numbers can still change.
 
@@ -154,4 +176,4 @@ The library is in `src/Lafebe`, the village in `samples/Lafebe.Village`. The dev
 
 ## License
 
-[MIT](LICENSE). You may use it in commercial games; keep the license text.
+[MIT](https://github.com/mircin/lafebe/blob/main/LICENSE). You may use it in commercial games; keep the license text.
