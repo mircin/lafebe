@@ -144,7 +144,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
-**The rules.** `dotnet test` runs 680 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 684 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -161,14 +161,22 @@ If you try one of the last row, please [open an issue](https://github.com/mircin
 
 One day in a world where everybody talks to about 8 others and every claim is already going around:
 
-| People | 5 claims | 50 claims |
-|---:|---:|---:|
-| 10 | under 1 ms | 1 ms |
-| 100 | 1 ms | 14 ms |
-| 300 | 2 ms | 53 ms |
-| 1000 | 8 ms | 210 ms |
+| People | Claims | .NET 10 | Unity, Windows build (Mono) | Unity, web build (IL2CPP) |
+|---:|---:|---:|---:|---:|
+| 10 | 5 | under 1 ms | under 1 ms | under 1 ms |
+| 10 | 50 | under 1 ms | under 1 ms | under 1 ms |
+| 100 | 5 | 1 ms | 2 ms | under 1 ms |
+| 100 | 50 | 9 ms | 14 ms | 14 ms |
+| 300 | 5 | 3 ms | 4 ms | 2 ms |
+| 300 | 50 | 17 ms | 55 ms | 44 ms |
+| 1000 | 5 | 5 ms | 15 ms | 8 ms |
+| 1000 | 50 | 104 ms | 277 ms | 181 ms |
 
-These are averages over 30 days on a laptop (AMD Ryzen 7 6800H, .NET 10, release build); single days took up to three times as long in the larger worlds. The text for one character took less than 0.3 ms. The save of the largest world is 11 MB, that of 100 people with 5 claims 0.2 MB. The runtime of Unity was not measured. Measure on your own computer with:
+These are averages over 30 days, the middle one of three runs, on a laptop (AMD Ryzen 7 6800H, release builds, Unity 6000.6, the web build in Edge). Single days can take several times as long. The text for one character took about 1 ms or less. The save of the largest world is 11 MB, that of 100 people with 5 claims 0.2 MB.
+
+A game that runs at 60 frames per second has 16 ms for each frame. In a large world, let the day pass while the screen is dark or a loading screen is shown. If you skip several days at once in a web build, play one day per frame: Unity can only free memory between frames there.
+
+Measure on your own computer with:
 
 ```sh
 dotnet run -c Release --project samples/Lafebe.Benchmark
