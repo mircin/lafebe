@@ -214,8 +214,8 @@ public class GuideTests
         {
             string target = link.Groups[1].Value.Replace("https://github.com/mircin/lafebe/blob/main/", "").Replace("docs/guide/", "");
             if (target.StartsWith('#'))
-                Assert.Contains(target[1..], Regex.Matches(Guide + Install, "^#+ (.*)$", RegexOptions.Multiline)
-                    .Select(title => title.Groups[1].Value.ToLowerInvariant().Replace(".", "").Replace(' ', '-')));
+                Assert.Contains(target[1..], Regex.Matches(Guide + Install + Readme, "^#+ (.*)$", RegexOptions.Multiline)
+                    .Select(title => title.Groups[1].Value.ToLowerInvariant().Replace(".", "").Replace("?", "").Replace(' ', '-')));
             else if (target.StartsWith("https://"))
                 continue;
             else

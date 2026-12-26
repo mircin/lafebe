@@ -4,7 +4,7 @@ Lafebe is a C# library that keeps track of what every character in your game kno
 
 For each character separately it remembers what they heard, from whom, whether they believe it and what they would say about it. Rumors spread from character to character by themselves, people trust or distrust each other, and some lie. When the player talks to a character, you ask Lafebe for a short English text about that one character and give it to your model.
 
-Lafebe never calls a model itself. It has no dependencies, uses no network and writes no files.
+Lafebe never calls a model itself. It has no dependencies, uses no network and writes no files. It runs in Unity, Godot and any project for .NET Standard 2.1; see [what was tested](#what-was-tested).
 
 The name comes from the Turkish *laf ebesi*, literally "midwife of words": somebody who is never short of something to say.
 
@@ -122,11 +122,40 @@ In Unity 2021.2 or newer, open the Package Manager, choose *Install package from
 https://github.com/mircin/lafebe.git?path=/src/Lafebe
 ```
 
-The [installation guide](https://github.com/mircin/lafebe/blob/main/docs/guide/install.md) goes through every step for Unity and Godot and ends with a small scene that shows it working. It also says where Lafebe was tried: Unity 6000.6 and Godot 4.8 on Windows so far. Phones, consoles and older versions were not.
+The [installation guide](https://github.com/mircin/lafebe/blob/main/docs/guide/install.md) goes through every step for Unity and Godot and ends with a small scene that shows it working.
 
 Then read the [integration guide](https://github.com/mircin/lafebe/blob/main/docs/guide/integration.md). It builds a small program step by step and shows which data of your game fits where. If your characters exist only as descriptions, [this prompt](https://github.com/mircin/lafebe/blob/main/docs/guide/score-characters-prompt.md) lets an AI assistant turn them into code. If a coding assistant does the work, give it both guides.
 
 There is no editor window; you work with it in code.
+
+## What was tested?
+
+**The promises.** A program plays 5,000 random worlds and checks them from the outside: it writes down itself who learned what, and compares that with the texts. It takes less than a minute, and you can run it yourself:
+
+```sh
+dotnet run -c Release --project samples/Lafebe.Checks
+```
+
+| Check | Tried | Failed |
+|---|---:|---:|
+| A character text contains something the character never learned | 480,048 texts, 2,756,833 unknown claims | 0 |
+| A world that was saved and loaded goes on differently | 60,000 reloads | 0 |
+| A damaged save crashes the engine | 100,000 saves | 0 |
+
+These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
+
+**The rules.** `dotnet test` runs 680 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+
+**The engines.** A small scene was run in each of these, on Windows 11:
+
+| Where | Result |
+|---|---|
+| Unity 6000.6: editor, Windows build (Mono), web build (IL2CPP) | works |
+| Godot 4.8 .NET | works |
+| .NET 10 | works |
+| Phones, consoles, macOS, Linux, older versions of Unity and Godot | not tried |
+
+If you try one of the last row, please [open an issue](https://github.com/mircin/lafebe/issues) and say how it went.
 
 ## How fast is it?
 
@@ -170,7 +199,7 @@ Open http://localhost:5210. The page starts in Turkish; the button EN switches t
 dotnet test
 ```
 
-This builds everything and runs all tests. The code on this page is one of them.
+This builds everything and runs all tests.
 
 The library is in `src/Lafebe`, the village in `samples/Lafebe.Village`. The development notes in `docs/dev` are in Turkish.
 
