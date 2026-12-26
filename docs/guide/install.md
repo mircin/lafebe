@@ -1,6 +1,6 @@
 # Install Lafebe and see it work
 
-Pick the engine you use. Each part ends with a small scene in which a secret travels from Anna to Cora to Ben, so you can see that everything is in place. Afterwards, the [integration guide](integration.md) shows how to connect your own characters.
+Pick the engine you use. Each part ends with a small scene in which a piece of news travels from Anna to Cora to Ben, so you can see that everything is in place. Afterwards, the [integration guide](integration.md) shows how to connect your own characters.
 
 - [Unity](#unity)
 - [Godot](#godot)

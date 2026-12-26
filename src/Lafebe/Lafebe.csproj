@@ -23,7 +23,9 @@
 
   <!-- Released files must not contain the folders of the computer they were built on. Debugging needs the real ones. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))=/_</PathMap>
+    <SourceFolder>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../..'))</SourceFolder>
+    <!-- "," and "=" have a meaning of their own here; written twice they are part of the path. -->
+    <PathMap>$(SourceFolder.Replace(',', ',,').Replace('=', '=='))=/_</PathMap>
   </PropertyGroup>
 
   <ItemGroup>
