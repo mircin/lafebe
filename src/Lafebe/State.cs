@@ -94,6 +94,42 @@ namespace Lafebe
         public List<PersonState> ExposedLiars { get; } = new List<PersonState>();
 
         public List<Hearing> Hearings { get; } = new List<Hearing>();
+
+        // The questions below are asked for every pair of people on every day. Loops, because a lambda that captures
+        // something allocates memory on every call.
+
+        /// <summary>Whether the person heard the claim before the given day, or at all if there is none.</summary>
+        public bool WasHeardBefore(int? day)
+        {
+            foreach (Hearing hearing in Hearings)
+            {
+                if (day == null || hearing.Day < day)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether the source told the person the claim as something that may be true.</summary>
+        public bool WasToldBy(PersonState source)
+        {
+            foreach (Hearing hearing in Hearings)
+            {
+                if (hearing.FromId == source.Id && !hearing.Denied)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether the person knows the claim from the source, told or denied.</summary>
+        public bool WasHeardFrom(PersonState source)
+        {
+            foreach (Hearing hearing in Hearings)
+            {
+                if (hearing.FromId == source.Id)
+                    return true;
+            }
+            return false;
+        }
     }
 
     /// <summary>The trust a teller really lost over one claim, and whether it was for a lie or a mistake.</summary>

@@ -320,7 +320,13 @@ namespace Lafebe
 
         private bool BelievesRival(PersonState person, ClaimState claim)
         {
-            return person.FindRivals(claim).Exists(rival => rival.Strength >= _settings.BelieveAt);
+            foreach (ClaimState rival in claim.Rivals)
+            {
+                BeliefState? belief = person.Find(rival);
+                if (belief != null && IsBelieved(belief))
+                    return true;
+            }
+            return false;
         }
 
         private static void BreakRivals(PersonState person, ClaimState claim)

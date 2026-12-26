@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Lafebe;
 
-// Measures how long a day takes in worlds of different sizes. Start it with -c Release.
+// Measures how long a day takes and how much memory it allocates in worlds of different sizes. Start it with -c Release.
 // Every person talks to about 8 others. Half of the claims accuse somebody, the other half deny one accusation each.
 // Every claim starts with one person, who tells it to all their acquaintances on day 0. Then 30 days pass.
 
@@ -12,8 +12,8 @@ Run(people: 100, claims: 50); // Lets the runtime compile and optimize the code;
 
 Console.WriteLine($".NET {Environment.Version}, {Environment.ProcessorCount} logical processors, {Days} days");
 Console.WriteLine();
-Console.WriteLine("| People | Claims | Average day | Slowest day | Tellings per day | One character text | Save | Load | Saved text |");
-Console.WriteLine("|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+Console.WriteLine("| People | Claims | Average day | Slowest day | Memory per day | Tellings per day | One character text | Save | Load | Saved text |");
+Console.WriteLine("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
 foreach (int people in new[] { 10, 100, 300, 1000 })
 {
     foreach (int claims in new[] { 5, 50 })
@@ -26,8 +26,10 @@ static string Run(int people, int claims)
 
     var days = new List<double>();
     int tellings = 0;
+    long before = GC.GetAllocatedBytesForCurrentThread();
     for (int day = 1; day <= Days; day++)
         days.Add(Time(() => tellings += world.AdvanceDay(day).Count));
+    double memory = (GC.GetAllocatedBytesForCurrentThread() - before) / Days / 1024.0 / 1024.0; // used and thrown away
 
     int described = Math.Min(people, 100);
     double text = Time(() =>
@@ -40,7 +42,7 @@ static string Run(int people, int claims)
     double save = Time(() => saved = world.Save());
     double load = Time(() => KnowledgeWorld.Load(saved));
     return FormattableString.Invariant(
-        $"| {people} | {claims} | {days.Average():0.00} ms | {days.Max():0.00} ms | {tellings / Days} | {text:0.000} ms | {save:0.0} ms | {load:0.0} ms | {saved.Length / 1024.0:0} KB |");
+        $"| {people} | {claims} | {days.Average():0.00} ms | {days.Max():0.00} ms | {memory:0.00} MB | {tellings / Days} | {text:0.000} ms | {save:0.0} ms | {load:0.0} ms | {saved.Length / 1024.0:0} KB |");
 }
 
 static KnowledgeWorld Create(int people, int claims)

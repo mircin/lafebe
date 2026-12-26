@@ -89,6 +89,20 @@ public class DefendingTests
     }
 
     [Fact]
+    public void Knowing_one_of_two_accusations_is_enough_to_understand_the_praise()
+    {
+        var world = Village();
+        world.AddClaim("baker-lied", Theft, "baker", Tone.Bad);
+        world.AddContradiction("baker-lied", Honest);
+        world.SetTrust("cemal", "source", 10);
+        foreach (string claim in new[] { Stole, "baker-lied", Honest })
+            world.Tell("source", "cemal", claim, 1);
+        world.Tell("source", "idris", "baker-lied", 1);
+
+        Assert.Contains("cemal>idris:baker-honest/", Describe(world.AdvanceDay(2)));
+    }
+
+    [Fact]
     public void Praise_travels_alone_where_nobody_knows_an_accusation()
     {
         var world = Village();

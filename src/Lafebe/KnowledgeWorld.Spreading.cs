@@ -80,21 +80,17 @@ namespace Lafebe
         private List<Speech> SpeechesOf(PersonState person, int day)
         {
             var speeches = new List<Speech>();
+            var said = new HashSet<ClaimState>();
+            List<Speech> lies = LiesOf(person, day);
             foreach (BeliefState belief in person.Beliefs)
             {
-                if (!HeardBefore(belief, day))
+                if (!belief.WasHeardBefore(day))
                     continue;
-                Speech speech = DecideSpeech(person, belief, day);
-                if (speech.Claim != null && !speeches.Exists(other => other.Claim == speech.Claim))
+                Speech speech = DecideSpeech(person, belief, day, lies);
+                if (speech.Claim != null && said.Add(speech.Claim))
                     speeches.Add(speech);
             }
             return speeches;
-        }
-
-        /// <summary>Whether the person heard the claim before the given day, or at all if there is none.</summary>
-        private static bool HeardBefore(BeliefState belief, int? day)
-        {
-            return belief.Hearings.Exists(hearing => day == null || hearing.Day < day);
         }
 
         /// <summary>
@@ -116,25 +112,31 @@ namespace Lafebe
             ClaimState claim = speech.Claim!;
             if (claim.About == null || claim.Tone != Tone.Good || speech.Denied != null)
                 return false;
-            List<BeliefState> accusations = speaker.FindRivals(claim).FindAll(rival =>
-                rival.Claim.About == claim.About && rival.Claim.Tone == Tone.Bad
-                && HeardBefore(rival, day) && !KeepsSecret(speaker, rival.Claim));
-            return accusations.Count > 0
-                && !accusations.Exists(accusation => listener.Find(accusation.Claim)?.IsKnown == true);
+
+            bool isAnswer = false;
+            foreach (ClaimState accusation in claim.Rivals)
+            {
+                if (accusation.About != claim.About || accusation.Tone != Tone.Bad)
+                    continue;
+                if (speaker.Find(accusation)?.WasHeardBefore(day) != true || KeepsSecret(speaker, accusation))
+                    continue;
+                if (listener.Find(accusation)?.IsKnown == true)
+                    return false;
+                isAnswer = true;
+            }
+            return isAnswer;
         }
 
         /// <summary>Whether the source told the person the claim as something that may be true.</summary>
         private static bool WasTold(PersonState person, PersonState source, ClaimState claim)
         {
-            BeliefState? belief = person.Find(claim);
-            return belief != null && belief.Hearings.Exists(hearing => hearing.FromId == source.Id && !hearing.Denied);
+            return person.Find(claim)?.WasToldBy(source) == true;
         }
 
         /// <summary>Whether the person knows the claim from the source, told or denied.</summary>
         private static bool HeardFrom(PersonState person, PersonState source, ClaimState claim)
         {
-            BeliefState? belief = person.Find(claim);
-            return belief != null && belief.Hearings.Exists(hearing => hearing.FromId == source.Id);
+            return person.Find(claim)?.WasHeardFrom(source) == true;
         }
     }
 }
