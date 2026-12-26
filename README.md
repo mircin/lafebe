@@ -110,30 +110,23 @@ The text contains every secret in readable form.
 
 ## How do I add it to my game?
 
-Lafebe is not on NuGet. Clone it next to the folder of your game, not into it, and reference the project from there:
+In a .NET project, or in Godot with C#:
 
 ```sh
-git clone https://github.com/mircin/lafebe ../lafebe
-dotnet add YourGame.csproj reference ../lafebe/src/Lafebe/Lafebe.csproj
+dotnet add package Lafebe
 ```
 
-Or build the DLL with `dotnet build ../lafebe/src/Lafebe -c Release` and take the DLL from `../lafebe/artifacts/bin/Lafebe/release`.
-
-Then read the [integration guide](https://github.com/mircin/lafebe/blob/main/docs/guide/integration.md). It builds a small program step by step and shows which data of your game fits where. If your characters exist only as descriptions, [this prompt](https://github.com/mircin/lafebe/blob/main/docs/guide/score-characters-prompt.md) lets an AI assistant turn them into code. If a coding assistant does the work, give it the guide.
-
-### Unity
-
-In the Package Manager choose *Install package from git URL* and paste:
+In Unity 2021.2 or newer, open the Package Manager, choose *Install package from git URL* and paste:
 
 ```
 https://github.com/mircin/lafebe.git?path=/src/Lafebe
 ```
 
-It needs Unity 2021.2 or newer, because older versions do not know .NET Standard 2.1, and git has to be installed. Nobody has run it inside Unity yet. So far only the compiler that comes with Unity 6000.6 was tried on the code, without errors or warnings. There is no editor window.
+The [installation guide](https://github.com/mircin/lafebe/blob/main/docs/guide/install.md) goes through every step for Unity and Godot and ends with a small scene that shows it working. It also says where Lafebe was tried: Unity 6000.6 and Godot 4.8 on Windows so far. Phones, consoles and older versions were not.
 
-### Godot
+Then read the [integration guide](https://github.com/mircin/lafebe/blob/main/docs/guide/integration.md). It builds a small program step by step and shows which data of your game fits where. If your characters exist only as descriptions, [this prompt](https://github.com/mircin/lafebe/blob/main/docs/guide/score-characters-prompt.md) lets an AI assistant turn them into code. If a coding assistant does the work, give it both guides.
 
-Use the .NET version of Godot and reference the project as shown above. Nobody has run it inside Godot yet.
+There is no editor window; you work with it in code.
 
 ## How fast is it?
 
