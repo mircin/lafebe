@@ -1,0 +1,157 @@
+using Lafebe.Village;
+
+namespace Lafebe.Demo;
+
+/// <summary>The stories the page can show.</summary>
+public enum StoryKind
+{
+    Slander,
+    Secret,
+    Whisper
+}
+
+/// <summary>
+/// What the page is showing: which story, which run of it, which day, which villager
+/// and, if there are several, which claim. Days that were played are
+/// kept, so that the visitor can look back. Everything about the villagers comes from the engine.
+/// </summary>
+public sealed class StoryPlayer
+{
+    /// <summary>A run in which much of what can happen does happen.</summary>
+    public const int FirstRun = 693;
+
+    // For every played day, how it looks from the side of each claim.
+    private readonly List<IReadOnlyDictionary<string, DaySnapshot>> _days = new();
+    private List<Said> _saidLast = new();
+    private VillageStory _story = null!;
+
+    public StoryPlayer(StoryKind kind = StoryKind.Slander, int run = FirstRun)
+    {
+        Run = run;
+        Start(kind);
+    }
+
+    public StoryKind Kind { get; private set; }
+
+    /// <summary>The seed. The same run of a story is always the same.</summary>
+    public int Run { get; private set; }
+
+    /// <summary>The day being looked at.</summary>
+    public int Day { get; private set; }
+
+    /// <summary>The last day that was played; the days up to here can be looked at.</summary>
+    public int LastPlayedDay => _days.Count - 1;
+
+    public bool IsOver => Day == VillageStory.Length;
+
+    public DaySnapshot Today => _days[Day][FollowedId];
+
+    /// <summary>The claims that can be followed and whispered.</summary>
+    public IReadOnlyList<string> Claims => _story.Claims;
+
+    /// <summary>The claim whose way through the village is shown.</summary>
+    public string FollowedId { get; private set; } = "";
+
+    /// <summary>Whether a later day than the one being looked at was already played.</summary>
+    public bool IsLookingBack => Day < LastPlayedDay;
+
+    /// <summary>Whether the visitor can whisper something now.</summary>
+    public bool CanWhisper => !IsLookingBack && _story is WhisperStory { CanWhisper: true };
+
+    /// <summary>The played days on which somebody saw proof.</summary>
+    public IEnumerable<int> ProofDays => _days.Select(day => day[FollowedId])
+        .Where(day => day.Proofs.Count > 0).Select(day => day.Day);
+
+    public string SelectedId { get; private set; } = "";
+
+    public VillagerSnapshot Selected => Today.Of(SelectedId);
+
+    /// <summary>Switches to the other story and starts it from the beginning. Does nothing if it is already shown.</summary>
+    public void Choose(StoryKind kind)
+    {
+        if (kind != Kind)
+            Start(kind);
+    }
+
+    private void Start(StoryKind kind)
+    {
+        Kind = kind;
+        SelectedId = kind == StoryKind.Slander ? VillageData.Rustem : VillageData.Nazli;
+        Restart();
+    }
+
+    /// <summary>The same run from the beginning.</summary>
+    public void Restart()
+    {
+        _story = Kind switch
+        {
+            StoryKind.Slander => new SlanderStory(Run),
+            StoryKind.Secret => new SecretStory(Run),
+            _ => new WhisperStory(Run)
+        };
+        FollowedId = _story.Rumor;
+        _saidLast = DaySnapshot.SaidBefore(_story);
+        _days.Clear();
+        _days.Add(DaySnapshot.Take(_story, _saidLast, null));
+        Day = 0;
+    }
+
+    /// <summary>The same story with other chances.</summary>
+    public void NewRun()
+    {
+        Run++;
+        Restart();
+    }
+
+    /// <summary>Goes to the day after the one being looked at. Does nothing at the end of the story.</summary>
+    public void NextDay()
+    {
+        if (IsOver)
+            return;
+        if (Day == LastPlayedDay)
+        {
+            _saidLast = _story.AdvanceDay().Select(telling => new Said(
+                telling.SpeakerId, telling.ListenerId, telling.ClaimId, telling.Motive, telling.Reaction.Stance,
+                telling.DeniedClaimId)).ToList();
+            _days.Add(DaySnapshot.Take(_story, _saidLast, _days[Day]));
+        }
+        Day++;
+    }
+
+    /// <summary>
+    /// Whispers a claim to the chosen villager and follows it from now on. The day being looked at shows the reaction
+    /// at once.
+    /// </summary>
+    public void Whisper(string claimId)
+    {
+        if (!CanWhisper)
+            throw new InvalidOperationException("Nothing can be whispered now.");
+        Reaction reaction = ((WhisperStory)_story).Whisper(SelectedId, claimId);
+        _saidLast.Add(new Said(VillageData.Player, SelectedId, claimId, LieMotive.None, reaction.Stance,
+            IsWhisper: true, IsRepeat: !reaction.IsNew));
+        _days[Day] = DaySnapshot.Take(_story, _saidLast, Day == 0 ? null : _days[Day - 1]);
+        FollowedId = claimId;
+    }
+
+    /// <summary>Shows the village from the side of another claim.</summary>
+    public void Follow(string claimId)
+    {
+        if (!Claims.Contains(claimId))
+            throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId));
+        FollowedId = claimId;
+    }
+
+    /// <summary>Looks at a day that was already played.</summary>
+    public void GoTo(int day)
+    {
+        if (day < 0 || day > LastPlayedDay)
+            throw new ArgumentOutOfRangeException(nameof(day), day, "This day was not played yet.");
+        Day = day;
+    }
+
+    public void Select(string villagerId)
+    {
+        Today.Of(villagerId); // throws if there is no such villager
+        SelectedId = villagerId;
+    }
+}

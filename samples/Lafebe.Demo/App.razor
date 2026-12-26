@@ -1,0 +1,213 @@
+@using static VillageMap
+@inject IJSRuntime Browser
+
+<header>
+    <h1>Lafebe</h1>
+    <nav aria-label="@_words.StoryLabel">
+        @foreach (StoryKind kind in Enum.GetValues<StoryKind>())
+        {
+            <button aria-pressed="@Pressed(kind == _player.Kind)" @onclick="() => _player.Choose(kind)">@_words.Title(kind)</button>
+        }
+    </nav>
+    <div class="languages" role="group" aria-label="@_words.LanguageLabel">
+        @foreach (Wording language in Wording.All)
+        {
+            <button lang="@language.Code" aria-label="@language.LanguageName" aria-pressed="@Pressed(language == _words)" @onclick="() => _words = language">@language.Code.ToUpperInvariant()</button>
+        }
+    </div>
+</header>
+
+<main>
+    <section class="story" aria-label="@_words.StoryLabel">
+        <p class="intro">@_words.Introduction(_player.Kind)</p>
+        <p class="hint">@_words.Hint(_player.Kind)</p>
+    </section>
+
+    <section class="@(_player.Kind == StoryKind.Whisper ? "stage whispering" : "stage")" aria-label="@_words.VillageLabel">
+        @if (_player.Kind == StoryKind.Whisper)
+        {
+            <div class="follow" role="group" aria-label="@_words.FollowLabel">
+                <span>@_words.Follow</span>
+                @foreach (string claimId in _player.Claims)
+                {
+                    <button aria-pressed="@Pressed(claimId == _player.FollowedId)" @onclick="() => _player.Follow(claimId)">@_words.Short(claimId)</button>
+                }
+            </div>
+        }
+        <div class="map">
+            <svg viewBox="0 0 @Width @Height" aria-hidden="true">
+                @foreach (VillageTie tie in VillageData.Ties)
+                {
+                    Point a = PlaceOf(tie.FirstId), b = PlaceOf(tie.SecondId);
+                    bool near = tie.FirstId == _player.SelectedId || tie.SecondId == _player.SelectedId;
+                    <line class="@(near ? "tie near" : "tie")" x1="@Text(a.X)" y1="@Text(a.Y)" x2="@Text(b.X)" y2="@Text(b.Y)" />
+                }
+                <g @key="(_player.Kind, _player.Run, _player.Day, _player.FollowedId, _player.Today.Whisper)">
+                    @foreach (Arrow arrow in Arrows(_player.Today.Talks))
+                    {
+                        <g class="talk @Wording.Style(arrow.Talk.Bearing)">
+                            <line x1="@Text(arrow.From.X)" y1="@Text(arrow.From.Y)" x2="@Text(arrow.To.X)" y2="@Text(arrow.To.Y)" />
+                            <polygon points="@arrow.Head" />
+                        </g>
+                    }
+                </g>
+            </svg>
+            @foreach (Talk talk in StrangerTalks(_player.Today.Talks))
+            {
+                <span class="stranger" style="@Position(StrangerBeside(talk.ListenerId))">@(talk.IsWhisper ? _words.You : _words.Name(VillageData.Player))</span>
+            }
+            @foreach (VillagerSnapshot villager in _player.Today.Villagers)
+            {
+                string id = villager.Person.Id;
+                <button class="@(HasLabelBeside(id) ? "villager beside" : "villager")" style="@Position(PlaceOf(id))" aria-pressed="@Pressed(id == _player.SelectedId)"
+                        aria-label="@_words.Describe(villager)" @onclick="() => _player.Select(id)">
+                    <StanceMark Stance="villager.Rumor" Lies="villager.WouldLie" />
+                    <span class="label">
+                        <span class="name">@_words.Name(id)</span>
+                        @if (villager.WouldLie)
+                        {
+                            <span class="lying">@_words.WouldLie</span>
+                        }
+                    </span>
+                </button>
+            }
+        </div>
+
+        <div class="dock">
+        @if (_player.Kind == StoryKind.Whisper)
+        {
+            <div class="whisper" role="group" aria-label="@_words.WhisperLabel">
+                @if (_player.CanWhisper)
+                {
+                    var (before, listener, after) = _words.WhisperTo(_player.SelectedId);
+                    <p>@before<strong>@listener</strong>@after</p>
+                    @foreach (string claimId in _player.Claims)
+                    {
+                        <button @onclick="() => _player.Whisper(claimId)">“@_words.Short(claimId)”</button>
+                    }
+                }
+                else if (_player.IsLookingBack)
+                {
+                    <p>@_words.LookingBack</p>
+                    <button @onclick="() => _player.GoTo(_player.LastPlayedDay)">@_words.GoToDay(_player.LastPlayedDay)</button>
+                }
+                else if (_player.Today.Whisper is Talk whisper)
+                {
+                    <p role="status"><strong>@_words.Reaction(whisper)</strong> @_words.AfterWhisper</p>
+                }
+                else
+                {
+                    <p>@_words.LastDay</p>
+                }
+            </div>
+        }
+        <div class="controls">
+            <ol class="days" aria-label="@_words.DaysLabel">
+                @for (int i = 0; i <= VillageStory.Length; i++)
+                {
+                    int day = i;
+                    bool proof = _player.ProofDays.Contains(day);
+                    <li>
+                        <button aria-label="@_words.DayButton(day, proof)" aria-current="@(day == _player.Day ? "step" : null)"
+                                disabled="@(day > _player.LastPlayedDay)" @onclick="() => _player.GoTo(day)">
+                            @day
+                            @if (proof)
+                            {
+                                <small>@_words.ProofMark</small>
+                            }
+                        </button>
+                    </li>
+                }
+            </ol>
+            <div class="actions">
+                <button class="next" disabled="@_player.IsOver" @onclick="_player.NextDay">@(_player.IsOver ? _words.StoryOver : _words.NextDay)</button>
+                <button @onclick="_player.Restart">@_words.Restart</button>
+                <button @onclick="_player.NewRun">@_words.NewRun</button>
+            </div>
+        </div>
+        </div>
+
+        <ul class="key" aria-label="@_words.KeyLabel">
+            @foreach (Stance stance in Wording.Stances)
+            {
+                <li><StanceMark Stance="stance" />@_words.Label(stance)</li>
+            }
+            <li><StanceMark Stance="Stance.Disbelieves" Lies="true" />@_words.WouldLieInKey</li>
+            <li><span class="stroke rumor"></span>@_words.ToldInKey</li>
+            <li><span class="stroke answer"></span>@_words.DeniedInKey</li>
+        </ul>
+    </section>
+
+    <section class="events" aria-label="@_words.EventsLabel">
+        <h2>@_words.Day(_player.Day)</h2>
+        <div aria-live="polite">
+            <DayEvents Day="_player.Today" Words="_words" />
+        </div>
+    </section>
+
+    <section class="person" aria-label="@_words.VillagerLabel">
+        <h2>@_words.Name(_player.SelectedId) <span>@_words.Role(_player.SelectedId)</span></h2>
+        <p class="stance"><StanceMark Stance="_player.Selected.Rumor" Lies="_player.Selected.WouldLie" />@if (_player.Kind == StoryKind.Whisper) { <text>“@_words.Short(_player.FollowedId)”: @_words.Thinks(_player.Selected)</text> } else { @_words.Capital(_words.Thinks(_player.Selected)) }</p>
+        <div class="sides">
+            <div>
+                <h3>@_words.BelievesTitle</h3>
+                @if (_player.Selected.Beliefs.Count == 0)
+                {
+                    <p>@_words.BelievesNothing</p>
+                }
+                @foreach (string claimId in _player.Selected.Beliefs)
+                {
+                    <p><q>@_words.Sentence(claimId)</q></p>
+                }
+            </div>
+            <div>
+                <h3>@_words.WouldSayTitle</h3>
+                @if (_player.Selected.SaysId is string says)
+                {
+                    <p><q>@_words.Quote(says, _player.Selected.DeniesId)</q></p>
+                }
+                <p class="@(_player.Selected.WouldLie ? "why lie" : "why")">@_words.Explain(_player.Selected)</p>
+            </div>
+        </div>
+        <h3>@_words.ModelTextTitle(_player.SelectedId)</h3>
+        @if (_words.ModelTextNote != null)
+        {
+            <p class="note">@_words.ModelTextNote</p>
+        }
+        <pre lang="en">@_player.Selected.Text</pre>
+    </section>
+</main>
+
+@code {
+    private StoryPlayer _player = null!;
+    private Wording _words = null!;
+    private Wording? _told;
+
+    /// <summary>What to show first; the opening story when omitted.</summary>
+    [Parameter] public StoryPlayer? Player { get; set; }
+
+    /// <summary>The language to show first; the first one when omitted.</summary>
+    [Parameter] public Wording? Words { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _player = Player ?? new StoryPlayer();
+        _words = Words ?? Wording.All[0];
+    }
+
+    // The language belongs to the page around this component.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_told == _words)
+            return;
+        _told = _words;
+        await Browser.SetValueAsync("document.documentElement.lang", _words.Code);
+    }
+
+    private static string Pressed(bool pressed) => pressed ? "true" : "false";
+
+    private static string Position(Point place)
+    {
+        return $"left:{Percent(place.X, Width)};top:{Percent(place.Y, Height)}";
+    }
+}

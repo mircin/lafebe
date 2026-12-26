@@ -1,0 +1,25 @@
+@* The mark of a villager. Every stance has its own shape, not only its own color. *@
+<svg class="mark @Stance.ToString().ToLowerInvariant()" viewBox="-20 -20 40 40" aria-hidden="true">
+    @if (Lies)
+    {
+        <circle class="lie" r="18" />
+    }
+    <circle class="body" r="12" />
+    @switch (Stance)
+    {
+        case Stance.Indifferent:
+            <path class="sign" d="M-5.5 0H5.5" />
+            break;
+        case Stance.Undecided:
+            <path class="half" d="M0 -12A12 12 0 0 1 0 12Z" />
+            break;
+        case Stance.Disbelieves:
+            <path class="sign" d="M-4.5 -4.5L4.5 4.5M4.5 -4.5L-4.5 4.5" />
+            break;
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public Stance Stance { get; set; }
+    [Parameter] public bool Lies { get; set; }
+}

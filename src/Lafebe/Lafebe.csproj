@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>Lafebe</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>mircin</Authors>
+    <Description>Keeps track of what every character in a game heard, believes and would say, so that a language model never gets to know what its character does not know. Rumors, secrets, trust and lies for NPCs.</Description>
+    <PackageTags>npc;game-ai;llm;dialogue;rumor;gossip;unity;godot</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/mircin/lafebe</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mircin/lafebe</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

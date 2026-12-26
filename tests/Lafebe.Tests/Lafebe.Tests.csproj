@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Lafebe\Lafebe.csproj" />
+    <ProjectReference Include="..\..\samples\Lafebe.Village\Lafebe.Village.csproj" />
+    <ProjectReference Include="..\..\samples\Lafebe.Demo\Lafebe.Demo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\docs\dev\Koy.md" Link="Koy.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\guide\*.md" LinkBase="guide" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="GuideExample.cs" Link="guide\GuideExample.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\README.md" Link="guide\README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\LICENSE" Link="guide\LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ReadmeExample.cs" Link="guide\ReadmeExample.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="PromptExample.cs" Link="guide\PromptExample.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

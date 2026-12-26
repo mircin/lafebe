@@ -1,0 +1,137 @@
+using Lafebe.Village;
+
+namespace Lafebe.Demo;
+
+/// <summary>How something that was said relates to the claim being followed.</summary>
+public enum Bearing
+{
+    /// <summary>It is that claim.</summary>
+    Same,
+
+    /// <summary>It contradicts that claim.</summary>
+    Against,
+
+    /// <summary>Both can be true.</summary>
+    Beside
+}
+
+/// <summary>Somebody told somebody else something.</summary>
+/// <param name="DeniedId">The accusation they mentioned along with it and called a lie; null if none.</param>
+/// <param name="IsOwnSecret">Whether the listener was told their own secret.</param>
+/// <param name="IsWhisper">Whether the visitor whispered it, after the conversations of the day.</param>
+/// <param name="IsRepeat">Whether the same person had told them the same before, so that nothing changed.</param>
+public sealed record Talk(
+    string SpeakerId, string ListenerId, string ClaimId, Bearing Bearing, LieMotive Motive, Stance Reaction,
+    string? DeniedId = null, bool IsOwnSecret = false, bool IsWhisper = false, bool IsRepeat = false);
+
+/// <summary>Somebody saw something with their own eyes, after the conversations of the day.</summary>
+public sealed record Proof(string VillagerId, string ClaimId);
+
+/// <summary>One villager at the end of a day, as the engine describes them.</summary>
+/// <param name="Rumor">What they think of the claim being followed.</param>
+/// <param name="HasMetIt">Whether anybody told them that claim or they saw proof of it.</param>
+/// <param name="Beliefs">Every claim they believe about the matter.</param>
+/// <param name="Speech">What kind of answer they would give if that claim came up.</param>
+/// <param name="SaysId">The claim they would tell; null if they would say nothing.</param>
+/// <param name="DeniesId">The accusation they would mention along with it and call a lie; null if none.</param>
+/// <param name="Motive">Why they would lie; None if they would not.</param>
+/// <param name="OwnsRumor">Whether that claim is their own secret.</param>
+/// <param name="Text">The text for the language model, unchanged.</param>
+public sealed record VillagerSnapshot(
+    Villager Person, Stance Rumor, bool HasMetIt, IReadOnlyList<string> Beliefs,
+    SpeechKind Speech, string? SaysId, string? DeniesId, LieMotive Motive, bool OwnsRumor, string Text)
+{
+    public bool WouldLie => Speech == SpeechKind.Lie;
+}
+
+/// <summary>Something that was said, before it is seen from the side of one claim.</summary>
+internal sealed record Said(
+    string SpeakerId, string ListenerId, string ClaimId, LieMotive Motive, Stance Reaction,
+    string? DeniedId = null, bool IsWhisper = false, bool IsRepeat = false);
+
+/// <summary>
+/// The village at the end of one day and what happened on that day, seen from the side of one claim.
+/// Never changes afterwards.
+/// </summary>
+public sealed class DaySnapshot
+{
+    private readonly HashSet<(string, string)> _seen;
+
+    private DaySnapshot(VillageStory story, string claimId, IEnumerable<Said> said, DaySnapshot? before)
+    {
+        Day = story.Day;
+        RumorId = claimId;
+        Talks = said.Select(one => new Talk(
+            one.SpeakerId, one.ListenerId, one.ClaimId,
+            one.ClaimId == claimId ? Bearing.Same : story.Contradicts(one.ClaimId, claimId) ? Bearing.Against : Bearing.Beside,
+            one.Motive, one.Reaction, one.DeniedId,
+            one.ClaimId == story.Rumor && one.ListenerId == story.RumorOwner, one.IsWhisper, one.IsRepeat)).ToList();
+        Villagers = VillageData.People.Select(person => Look(story, claimId, person)).ToList();
+
+        var seen = VillageData.People
+            .SelectMany(person => story.World.GetKnown(person.Id)
+                .Where(belief => belief.SawProof).Select(belief => (person.Id, belief.ClaimId)))
+            .ToList();
+        // What people knew from the start is not something that happens on a day.
+        Proofs = before == null
+            ? Array.Empty<Proof>()
+            : seen.Where(entry => !before._seen.Contains(entry))
+                .Select(entry => new Proof(entry.Id, entry.ClaimId)).ToArray();
+        _seen = seen.ToHashSet();
+    }
+
+    public int Day { get; }
+
+    /// <summary>The claim being followed.</summary>
+    public string RumorId { get; }
+
+    /// <summary>In the order in which they happened.</summary>
+    public IReadOnlyList<Talk> Talks { get; }
+
+    public IReadOnlyList<Proof> Proofs { get; }
+
+    public IReadOnlyList<VillagerSnapshot> Villagers { get; }
+
+    /// <summary>What the visitor whispered on this day; null if nothing.</summary>
+    public Talk? Whisper => Talks.SingleOrDefault(talk => talk.IsWhisper);
+
+    public VillagerSnapshot Of(string villagerId) => Villagers.Single(villager => villager.Person.Id == villagerId);
+
+    /// <summary>The village as it is now, once for each claim of the story.</summary>
+    internal static IReadOnlyDictionary<string, DaySnapshot> Take(
+        VillageStory story, IReadOnlyList<Said> said, IReadOnlyDictionary<string, DaySnapshot>? before)
+    {
+        return story.Claims.ToDictionary(
+            claimId => claimId, claimId => new DaySnapshot(story, claimId, said, before?[claimId]));
+    }
+
+    /// <summary>What people had been told before the first day.</summary>
+    internal static List<Said> SaidBefore(VillageStory story)
+    {
+        return (
+            from claimId in story.Claims
+            from person in VillageData.People
+            let belief = story.World.GetBelief(person.Id, claimId)
+            from hearing in belief.Hearings
+            select new Said(hearing.FromId, person.Id, claimId, LieMotive.None, belief.Stance)).ToList();
+    }
+
+    private static VillagerSnapshot Look(VillageStory story, string claimId, Villager person)
+    {
+        KnowledgeWorld world = story.World;
+        Belief belief = world.GetBelief(person.Id, claimId);
+        Speech speech = world.WhatWouldSay(person.Id, claimId);
+        return new VillagerSnapshot(
+            person,
+            belief.Stance,
+            belief.Hearings.Count > 0 || belief.SawProof,
+            world.GetKnown(person.Id).Where(known => known.Stance == Stance.Believes)
+                .Select(known => known.ClaimId).ToList(),
+            speech.Kind,
+            speech.ClaimId,
+            speech.DeniedClaimId,
+            speech.Motive,
+            claimId == story.Rumor && person.Id == story.RumorOwner,
+            world.DescribeCharacter(person.Id));
+    }
+}

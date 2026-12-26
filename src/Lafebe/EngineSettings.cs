@@ -1,0 +1,212 @@
+namespace Lafebe
+{
+    /// <summary>
+    /// Every tunable number of the engine. Strengths, trust, affection, importance and traits are all 0-100.
+    /// So is every setting: a value outside that range is rejected, because it could push beliefs out of theirs.
+    /// </summary>
+    public sealed class EngineSettings
+    {
+        private int _fullImpact = 100;
+        private int _skepticismEffect = 80;
+        private int _affectionEffect = 60;
+        private int _stubbornnessEffect = 60;
+        private int _maxWearPerHearing = 30;
+        private int _believeAt = 50;
+        private int _careAt = 20;
+        private int _refuseProofAt = 70;
+        private int _calmIntensity = 50;
+        private int _defendAtAffection = 60;
+        private int _defendAtHonesty = 70;
+        private int _lieBelowHonesty = 40;
+        private int _lieAtPride = 70;
+        private int _lieAtAffection = 25;
+        private int _tellSecretsAtTalkativeness = 60;
+        private int _talkChance = 50;
+        private int _relationshipDrop = 60;
+        private int _relationshipRecovery = 67;
+        private int _mistakenTrustDrop = 15;
+        private int _liarTrustDrop = 60;
+        private int _defaultTrust = 50;
+        private int _defaultAffection = 50;
+        private int _defaultSelfAffection = 100;
+        private int _defaultImportance = 50;
+
+        /// <summary>Impact of a claim told by a fully trusted person to someone with no skepticism.</summary>
+        public int FullImpact
+        {
+            get => _fullImpact;
+            set => _fullImpact = Guard.Percent(value, nameof(FullImpact));
+        }
+
+        /// <summary>Percent of the impact lost when skepticism is 100.</summary>
+        public int SkepticismEffect
+        {
+            get => _skepticismEffect;
+            set => _skepticismEffect = Guard.Percent(value, nameof(SkepticismEffect));
+        }
+
+        /// <summary>
+        /// Percent added to or taken from the impact when the listener loves (100) or hates (0) the person the claim is about.
+        /// </summary>
+        public int AffectionEffect
+        {
+            get => _affectionEffect;
+            set => _affectionEffect = Guard.Percent(value, nameof(AffectionEffect));
+        }
+
+        /// <summary>Percent of the wear on an old belief that is prevented when stubbornness is 100.</summary>
+        public int StubbornnessEffect
+        {
+            get => _stubbornnessEffect;
+            set => _stubbornnessEffect = Guard.Percent(value, nameof(StubbornnessEffect));
+        }
+
+        /// <summary>The most an old belief can lose from a single hearing.</summary>
+        public int MaxWearPerHearing
+        {
+            get => _maxWearPerHearing;
+            set => _maxWearPerHearing = Guard.Percent(value, nameof(MaxWearPerHearing));
+        }
+
+        /// <summary>A person believes a claim when its strength is at least this.</summary>
+        public int BelieveAt
+        {
+            get => _believeAt;
+            set => _believeAt = Guard.Percent(value, nameof(BelieveAt));
+        }
+
+        /// <summary>A person ignores what they hear about topics less important to them than this.</summary>
+        public int CareAt
+        {
+            get => _careAt;
+            set => _careAt = Guard.Percent(value, nameof(CareAt));
+        }
+
+        /// <summary>
+        /// A person at least this stubborn drops an old belief on first seeing proof against it,
+        /// but accepts the new one only on seeing the proof again.
+        /// </summary>
+        public int RefuseProofAt
+        {
+            get => _refuseProofAt;
+            set => _refuseProofAt = Guard.Percent(value, nameof(RefuseProofAt));
+        }
+
+        /// <summary>Percent of the reaction intensity that remains when anger is 0.</summary>
+        public int CalmIntensity
+        {
+            get => _calmIntensity;
+            set => _calmIntensity = Guard.Percent(value, nameof(CalmIntensity));
+        }
+
+        /// <summary>A person defends someone they like at least this much.</summary>
+        public int DefendAtAffection
+        {
+            get => _defendAtAffection;
+            set => _defendAtAffection = Guard.Percent(value, nameof(DefendAtAffection));
+        }
+
+        /// <summary>A person at least this honest defends anyone, liked or not.</summary>
+        public int DefendAtHonesty
+        {
+            get => _defendAtHonesty;
+            set => _defendAtHonesty = Guard.Percent(value, nameof(DefendAtHonesty));
+        }
+
+        /// <summary>Only a person less honest than this lies.</summary>
+        public int LieBelowHonesty
+        {
+            get => _lieBelowHonesty;
+            set => _lieBelowHonesty = Guard.Percent(value, nameof(LieBelowHonesty));
+        }
+
+        /// <summary>A person at least this proud would rather lie than take back what they spread.</summary>
+        public int LieAtPride
+        {
+            get => _lieAtPride;
+            set => _lieAtPride = Guard.Percent(value, nameof(LieAtPride));
+        }
+
+        /// <summary>A person lies out of anger about someone they like at most this much.</summary>
+        public int LieAtAffection
+        {
+            get => _lieAtAffection;
+            set => _lieAtAffection = Guard.Percent(value, nameof(LieAtAffection));
+        }
+
+        /// <summary>A person at least this talkative cannot keep a secret that its owner told them.</summary>
+        public int TellSecretsAtTalkativeness
+        {
+            get => _tellSecretsAtTalkativeness;
+            set => _tellSecretsAtTalkativeness = Guard.Percent(value, nameof(TellSecretsAtTalkativeness));
+        }
+
+        /// <summary>
+        /// Percent chance that a person with talkativeness 100 tells one claim to one person they know in one day.
+        /// </summary>
+        public int TalkChance
+        {
+            get => _talkChance;
+            set => _talkChance = Guard.Percent(value, nameof(TalkChance));
+        }
+
+        /// <summary>
+        /// Affection and trust a person loses in the eyes of someone who starts to believe a bad claim about them,
+        /// when the topic has importance 100.
+        /// </summary>
+        public int RelationshipDrop
+        {
+            get => _relationshipDrop;
+            set => _relationshipDrop = Guard.Percent(value, nameof(RelationshipDrop));
+        }
+
+        /// <summary>Percent of that loss that comes back when the believer accepts the opposite.</summary>
+        public int RelationshipRecovery
+        {
+            get => _relationshipRecovery;
+            set => _relationshipRecovery = Guard.Percent(value, nameof(RelationshipRecovery));
+        }
+
+        /// <summary>Trust a teller loses when the listener comes to think they were mistaken, at importance 100.</summary>
+        public int MistakenTrustDrop
+        {
+            get => _mistakenTrustDrop;
+            set => _mistakenTrustDrop = Guard.Percent(value, nameof(MistakenTrustDrop));
+        }
+
+        /// <summary>Trust a teller loses in total when the listener finds out they lied, at importance 100.</summary>
+        public int LiarTrustDrop
+        {
+            get => _liarTrustDrop;
+            set => _liarTrustDrop = Guard.Percent(value, nameof(LiarTrustDrop));
+        }
+
+        /// <summary>Trust between two people when the game did not set it.</summary>
+        public int DefaultTrust
+        {
+            get => _defaultTrust;
+            set => _defaultTrust = Guard.Percent(value, nameof(DefaultTrust));
+        }
+
+        /// <summary>Affection between two people when the game did not set it. 50 is neutral.</summary>
+        public int DefaultAffection
+        {
+            get => _defaultAffection;
+            set => _defaultAffection = Guard.Percent(value, nameof(DefaultAffection));
+        }
+
+        /// <summary>Affection of a person for themselves when the game did not set it.</summary>
+        public int DefaultSelfAffection
+        {
+            get => _defaultSelfAffection;
+            set => _defaultSelfAffection = Guard.Percent(value, nameof(DefaultSelfAffection));
+        }
+
+        /// <summary>Importance of a topic to a person when the game did not set it.</summary>
+        public int DefaultImportance
+        {
+            get => _defaultImportance;
+            set => _defaultImportance = Guard.Percent(value, nameof(DefaultImportance));
+        }
+    }
+}

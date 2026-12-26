@@ -1,0 +1,33 @@
+@* What happened on one day. Proof and whispers come last, because they come after the conversations. *@
+@{
+    var talks = Day.Talks.Where(talk => !talk.IsWhisper).ToList();
+}
+@if (talks.Count == 0 && Day.Whisper == null)
+{
+    <p>@Words.NobodyTalked</p>
+}
+@foreach (var said in talks.GroupBy(talk => (Quote: Words.Quote(talk), talk.Bearing)).OrderBy(said => said.Key.Bearing))
+{
+    <div class="said @Wording.Style(said.Key.Bearing)">
+        <q>@said.Key.Quote</q>
+        <ul>
+            @foreach (Talk talk in said)
+            {
+                <li>@Words.Describe(talk)</li>
+            }
+        </ul>
+    </div>
+}
+@foreach (Proof proof in Day.Proofs)
+{
+    <p class="later">@Words.Describe(proof) <q>@Words.Sentence(proof.ClaimId)</q></p>
+}
+@if (Day.Whisper is Talk whisper)
+{
+    <p class="later">@Words.YouWhispered(whisper.ListenerId) <q>@Words.Sentence(whisper.ClaimId)</q> @Words.Reaction(whisper)</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public DaySnapshot Day { get; set; } = null!;
+    [Parameter, EditorRequired] public Wording Words { get; set; } = null!;
+}

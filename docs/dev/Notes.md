@@ -1,0 +1,327 @@
+# Kapsam ve kararlar
+
+## Proje sahibinin kararları (2026-12-26)
+- Duymak, inanmak ve söylemek üç ayrı katmandır.
+- Duyan kişi inanabilir, inanmayabilir ya da takmayabilir. İnanmayan kişi de dedikoduyu yayabilir.
+- Tepkiyi eski inancı, haberi kimden duyduğu ve konunun ona ne kadar dokunduğu belirler. Tepkinin şiddeti de değişir.
+- İnanç normalde yavaş yavaş erir. Kişi gözüyle kanıt görürse bir anda kırılır. İknanın tek yolu yoktur.
+- Motor dedikoduyu kendi yayar. Oyun da "şu kişi buna anlattı" diyebilir.
+- Dedikoduyu kendisi yayan kişi gerçeği görünce kişiliğine göre yalanı sürdürür, gerçeği açıklar ya da susar.
+- Eğilimler ileride oyunun statlarından hesaplanır; ilk sürümde elle girilir.
+- Dil C#.
+- İlişkiler sayı olarak tutulur. "Rüstem, Nazlı'nın yakın dostu" gibi sözler sayılardan üretilir, ayrıca girilmez.
+- Lafı duyup ne inanan ne reddeden kişi "kararsız" sayılır.
+- Kişinin, hakkında konuşulan kişiyi sevip sevmediği de önemlidir. Halil'den nefret eden biri iftiraya inanmaya daha yakındır ve onu savunmaz; seven savunur; dürüst biri sevmese de savunur.
+- Her sözün bir abartı katsayısı vardır; yalan ya da gerçek olması fark etmez. "Rüstem göğe yükseldi" gibi çok abartılı söze inanmak zordur.
+- İnanç ilişkiyi değiştirir: "Rüstem hırsız" sözüne inanan kişinin Rüstem'le ilişkisi düşer.
+- Çıkarı olan ve dürüstlüğü düşük olan kişi bile bile yalan söyleyebilir: kendini korumak için ya da kızgınlıktan.
+- Bir sözün yanlış olduğunu öğrenen kişinin, onu kendisine anlatana güveni düşer: anlatan yanıldıysa biraz, bile bile söylediği anlaşılırsa çok.
+- Modele verilecek karakter metni İngilizcedir; çeviri sonra eklenir.
+- Sırrın sahibi onu yaymaz. Sırrı sahibinden duyan, ağzı sıkıysa saklar; boşboğaz dayanamaz. Başkasından duyan için sır artık dedikodudur ve sıradan söz gibi yayılır (iş 5b'deki "ağzı sıkı herkes saklar" kuralının yerine geçti).
+- Her sözün inandırıcılığı vardır; sıradan söze kolay inanılır, ağır suçlama güven ya da kanıt ister. Kendi sırrını anlatan kişiye inanılır; çok güvenilmiyorsa şüphe kalabilir.
+- Köyde İdris ile Asiye de konuşur.
+- Kimseye kendisi hakkındaki iyi söz haber diye götürülmez (Halil'e "Halil dürüst" denmez). Birini savunan kişi, suçlamayı da haber verir.
+- Suçlamayı duymuş ama kararsız olan kişi "yalan" diyemez. Bu yüzden iyi sözü, suçlamadan haberi olmayan birine kendiliğinden götürmez; götürseydi dinleyen neden söylendiğini anlamazdı. Suçlamadan kimsenin haberi yoksa iyi söz tek başına yayılır.
+- Motor hiçbir oyunun statlarını bilmez, 0-100 ister. Geliştiriciye kişilik ve ilişki kalıpları, stat çevirici ve karakter tanımını yapay zekâya puanlatan hazır bir prompt verilir. Projeyi kendi oyununa ekleyecek kişinin okuyacağı metin İngilizcedir.
+- Motorun durumu kaydedilip geri yüklenebilir; yayından önce eklenir.
+- Projenin adı **Lafebe**'dir. GitHub'da açık kaynak olarak yayınlanır. Lisans MIT (seçimi Claude'a bıraktı); depo tek commit'lik temiz geçmişle açılır, eski geçmiş yerelde kalır.
+- Demo sayfasının yazıları Türkçedir; modele verilecek metin İngilizce kalır (2026-12-26, önceki "sayfa İngilizcedir" kararının yerine geçti). Görünüşünü Claude belirler. İlk sürümde yalnız hazır iki hikâye izlenir; oyuncunun istediğine laf fısıldaması ikinci adımdır.
+
+## İlk sürüm
+- 10-12 kişilik tek köy, elle yazılmış birkaç bilgi.
+- Ana hikâye iftira: oyuncu "ekmeği fırıncı çalıyor" der, köy ikiye bölünür. Final: değirmenci gerçeği bilerek iftirayı sürdürür.
+- İkinci hikâye sır: "kimseye söyleme" denen sır üç günde yayılır.
+- Karaktere tıklayınca modele verilecek metin görünür.
+- **Yok:** çarpıtma, gerçek sohbet, oyun motoru eklentisi, stat hesabı (motor oyunun statından kişilik çıkarmaz; iş 11 yalnız aralık çevirir).
+
+## Öneriler (Claude; proje sahibi onaylamadı, kolay değişecek biçimde yazılsın)
+- Altı eğilim, 0-100: şüphecilik, inatçılık, öfke, boşboğazlık, gurur, dürüstlük.
+- İnanç gücü kişi ve bilgi başına, güven iki kişi arasında, önem kişi ve konu başına tutulur.
+- Her duyumun kimden ve ne zaman geldiği saklanır.
+- Aynı kişinin aynı sözü tekrarlaması inancı yeniden etkilemez.
+- Yalan eşikleri: dürüstlük 40'ın altında, gurur 70 ve üstü, sevgi 25 ve altı. Birden çok çıkar varsa neden şu sırayla seçilir: suçunu gizlemek, rezil olmamak, kızgınlık. Çıkarı olan yalancı, sevse de savunmaz.
+- Kişi bir sözü en az bir kişiye anlattıysa onu yaymış sayılır; kaç kişiye anlattığı fark etmez.
+- "Ne derdi" sorusu kişinin o an bildiğiyle cevaplanır, bugün duydukları da sayılır; boşboğazlığa ve kime söyleyeceğine bakılmaz.
+- Kişi yalan söylemeye günün başında bildiğiyle karar verir. O gün sözle ikna olduğu gerçek yalana yol açmaz; eski sözünü de artık inanmadığı için söylemez, o gün susar, ertesi gün yalana başlayabilir.
+- Yalan söyleyen kişi, yalanıyla çelişen sözleri anlatmaz; karşı söz sorulunca da yalanını söyler. Birbiriyle çelişen iki yalandan ilk öğrendiğini seçer.
+- Kendisi hakkındaki sözde yalan çıkarı aranmaz; kişi inanmıyorsa kendini savunur. İstisna: suçlama kendi yalanıyla çelişiyorsa kendini savunmak yerine o yalanı söyler, yani suçu başkasına atar.
+- Demo Blazor WebAssembly ve basit graph.
+- Hangi bilgilerin birbiriyle çeliştiğini oyun tek tek bildirir; aynı konudaki her bilgi çelişkili sayılmaz.
+- Sözün etkisi önce çelişen eski inancı eritir, artarsa yeni inancı güçlendirir. Tek duyum eski inançtan en çok 30 puan götürür.
+- Gözüyle kanıt gören kişiyi, o kanıtla çelişen sözler artık etkilemez; yalnız yeni bir kanıt değiştirir.
+- Kanıtla çelişen bir şeye gerçekten inanan (güç 50 ve üstü) ve inatçılığı 70 ve üstü olan kişi kanıt görünce boşlukta kalır, aynı kanıtı ikinci kez görünce yeni gerçeği kabul eder. Diğer herkes kanıta hemen inanır. Dedikoduyu yayıp yaymadığına bakılmaz; yaymış olmak inandığını değil, söylediğini etkiler.
+- Takmadığı için geçiştirilen söz, konu sonradan önem kazanırsa aynı kişiden yeniden duyulunca etki eder.
+- Anlatan kişinin bilgiyi bilip bilmediği denetlenmez ve anlatmak onun halini değiştirmez.
+- Aynı kişinin tekrarı duyum listesine eklenmez; ilk duyumun günü kalır.
+- Sevgi, sözün etkisini en çok yüzde 60 artırır ya da azaltır; tek duyumun eski inancı eritme sınırı (30 puan) değişmez.
+- Sevgisi 60 ve üstü olan ya da dürüstlüğü 70 ve üstü olan savunur. Savunma yalnız kötü söze karşıdır; iyi söze inanmamak savunma sayılmaz.
+- Kişi kendi hakkındaki sözde kendini tam seviyor (100) sayılır: kötü söze zor inanır, inanmıyorsa kendini savunur. Oyun bu sayıyı değiştirebilir.
+- Bütün motor ayarları 0-100 arasındadır; dışındaki değer verildiği anda hatayla reddedilir.
+- Kimin kiminle konuştuğunu oyun ayrıca bildirir (iki yönlü); güven ya da sevgi girmek tek başına konuşma ilişkisi kurmaz.
+- Bir sözün bir tanıdığa o gün anlatılma olasılığı boşboğazlığın yarısıdır (boşboğazlık 100 ise yüzde 50, 1 ise yüzde yarım).
+- Herkes günün başında bildiğiyle konuşur; gün içinde duyduğu ertesi güne kalır. Karşı bilgiyi zaten bilen ya da ona inanan kişi, biri o gün aynısını söylese de onunla savunur.
+- O günkü konuşmaların sırası tohumla karışır; köye önce eklenen kişi üstünlük kazanmaz.
+- Yalnız duyulmuş söz yayılır. Baştan beri inanılan ya da gözle görülen bilgi, savunma dışında kendiliğinden anlatılmaz.
+- Konuyu takmayan kişi, söze inansa bile onu yaymaz.
+- Savunan kişi birden çok karşı söze inanıyorsa en güçlü inandığını anlatır.
+- Söz, duyulduğu kişiye aynı gün içinde de geri anlatılmaz; kimse kendi hakkındaki kötü sözü yaymaz.
+- Abartı, sözün etkisini kendi yüzdesi kadar azaltır; söylenmezse 0 sayılır. Abartısı 100 olan söze yalnız sözle inanılmaz, kanıt gerekir.
+- Abartı tepkinin şiddetini değiştirmez. Anlatma olasılığını da değiştirmez; yalnız karşı bilgiye inanan kişi abartılı söze daha zor kandığı için söz dolaylı olarak daha az kişiye ulaşabilir.
+- Kötü söze inanınca sevgi ve güven aynı miktarda düşer: önem 100 iken 60, önemle orantılı. Tersine inanınca gerçekten kaybedilenin yüzde 67'si döner ve güncel sayının üstüne eklenir.
+- Her sözün kaybı ayrı tutulur; bir sözün çürümesi yalnız onun kaybını geri getirir.
+- Aynı kişi hakkında bir kötü sözden, onunla çelişen başka bir kötü söze geçmek aklama sayılmaz: ilişki ne düzelir ne yeniden düşer, ilk kayıp yeni söze geçer ve o söz çürüyünce bir kez geri gelir.
+- Kararsızlığa düşüp aynı söze yeniden inanan kişinin ilişkisi ikinci kez düşmez, çünkü ilk kayıp hâlâ sürüyordur.
+- Oyunun `SetBelief` ile verdiği inanç ilişkiyi değiştirmez; önceki kayıp, karşı bilgi bir duyum ya da kanıtla doğrulanınca döner.
+- Konuyu takmayan kişi kanıt görüp inansa bile ilişkisi düşmez.
+- Sözün tersine inanmaya başlayan kişinin, o sözü ona anlatana güveni önem 100 iken 15 düşer; yalan anlaşılırsa toplam 60. Giden güven, kişi sonradan yeniden fikir değiştirse de kendiliğinden geri gelmez.
+- Anlatanın suçlu olduğuna zaten inanan kişi, sözü duyunca da buna inanmayı sürdürüyorsa yalanı o anda anlar ve küçük düşüş yerine büyük düşüş olur.
+- Oyunun `SetBelief` ile verdiği inanç, sözü önceden anlatmış olanları yargılatmaz; güveni yalnız bundan sonra anlatan kaybeder. Suçlu olduğu `SetBelief` ile bilinen kişinin eski sözünü tekrarlaması da yalanını ortaya çıkarmaz; suçunu doğrulayan yeni bir duyum ya da kanıt çıkarır. Konuyu takmazken görülen kanıt için de aynısı geçerlidir.
+- Kendi suçunu inkâr etmek de ("Duran çalmadı" diyen Duran) aynı yoldan yalan sayılır.
+- Oyunun `ExposeLie` ile bildirdiği yalan yalnız güveni düşürür, kişinin o söze inancını değiştirmez; onun için kanıt gösterilir.
+- Karakter metni: kişinin tanımı yalnız kendi metninde görünür; başkalarının metninde yalnız adı geçer, çünkü tanımda sır olabilir ("gerçek hırsız" gibi).
+- Oyun bir kişiye ad ya da bilgiye cümle vermediyse ve o metinde geçmesi gerekiyorsa motor hata verir; kimliği ya da boş bir yeri sessizce yazmaz. Tanım verilmeyebilir.
+- Sayılar beş dereceye ayrılır: 20'nin altı çok düşük, 40'ın altı düşük, 60'ın altı orta, 80'in altı yüksek, 80 ve üstü çok yüksek. Orta kişilik özellikleri metne yazılmaz. Güveni çok yüksek olup sevgisi düşük olmayan kişi "yakın dost" sayılır.
+- Kendisine kimsenin söz etmediği bir bilgide kişi susacaksa, yalnız gizleyecek bir şeyi varsa (kendi suçu, yalanıyla çelişen gerçek ya da kendi sırrı) "konudan kaçınır" yazılır; yoksa yalnız kimsenin ona bundan söz etmediği yazılır.
+- Metinde "şu kişi sana yalan söyledi" iki durumda yazılır. Yalanı oyun `ExposeLie` ile bildirdiyse, kişi söze inansa da konuyu takmasa da yazılır. Kişi bunu kendi çıkardıysa, yalnız anlatanın suçlu olduğuna hâlâ inanıyorsa yazılır; bu inanç çürürse cümle çıkar ama giden güven geri gelmez.
+- Oyunun yalnız `SetBelief` ile 0 verdiği, kişinin hiç duymadığı ve inanmadığı söz metne girmez; sonradan 0'a inen eski inanç kalır.
+- Sır, yalan ve savunma çakışınca kişi sakladığı sırrı hiçbir yoldan ağzına almaz: sorulunca susar, onu yalanlamaz, savunurken ya da yalan söylerken kullanmaz. Söyleyebileceği başka bir karşı söz varsa onunla savunur; kendi sırrını korumak için başka bir konuda yalan söyleyebilir.
+- Bir sırrın tek sahibi olur; oyun `SetSecret`'i yeniden çağırırsa sahip değişir.
+- Sırrı sahibinden duymayan kişinin metninde sırrın sahibi, yalnız başka bir nedenle geçer (konuşuyorlarsa ya da söz onun hakkındaysa). Böylece metin bunun bir sır olduğunu sezdirmez.
+- İnandırıcılık şüpheciliği azaltır: 0'da şüphecilik tam işler, 100'de hiç işlemez ve yalnız güven kalır. Bu yüzden güveni 50'nin altında olan kişi, sevgi de etkilemiyorsa, en inandırıcı söze bile tek duyumda inanmaz.
+- Kendi sırrını anlatan sahibin sözü 100 inandırıcı sayılır. Dinleyenin onu sevmesi kötü bir itirafı zor inanılır yapmaz. Abartı puanı ve dinleyenin karşı yöndeki eski inancı yine zorlaştırır.
+- Sahibini öven söz sır olarak bildirilse bile ilk ağız sayılmaz.
+- Sırrı gözüyle gören ya da oyunun `SetBelief` ile bildirdiği kişi, onu sahibinden duymadıysa saklama borcu altında değildir.
+- Köyde adlar karakter metninde Türkçe harfsiz yazılır (Rustem, Nazli, Idris). Oyuncunun adı "the stranger" olarak geçer.
+- Köylülerin tanımına, hikâye içinde değişebilecek bilgi (kime ne kadar güvendiği) ve kişinin henüz bilmeyebileceği bilgi (Halil'in iftiraya uğraması) yazılmaz.
+- Demonun sayfa adı iki dilde de "Lafebe"dir.
+- Seçilen dil hatırlanmaz; sayfa her açılışta Türkçe başlar.
+- Türkçe sayfada köylünün o anki hali şimdiki zamanla ("inanmıyor"), söze verdiği tepki geçmiş zamanla ("inanmadı") yazılır.
+- Adların ekleri kuralla üretilmez, elle yazılır; çünkü "Cemal'e" gibi adlar ses kuralına uymaz.
+- Demo 693 numaralı tohumla açılır, çünkü bu denemede Rüstem ilk gün iftiraya inanır, Zeynep 3. gün Halil'i savunur, Rüstem 5. gün kanıtı görür ve ertesi gün Asiye'ye yalan söyler. "Yeni deneme" bir sonraki tohuma geçer.
+- Demo, iftirada Rüstem, sırda Nazlı seçili olarak açılır.
+- Demoda iftiraya karşı söylenen "Halil dürüst" sözü ayrı bir kesik çizgiyle gösterilir; sıcak renk yalnız iftiranın ya da sırrın kendisi içindir.
+- Fısıltı tek tıklamayla söylenir, ayrıca onay sorulmaz ve geri alınmaz; yanlışlıkta "Restart" kullanılır. Bölüm Nazlı seçili açılır.
+- Aynı kişiye aynı sözü yeniden fısıldamak o günün hakkını kullanır ama kişiyi etkilemez; sayfa bunu söyler.
+- İzlenen cümleyle çelişmeyen sözler ("Halil dürüst" izlenirken "Duran çalıyor" gibi) graph'ta çizilmez, yalnız günün olaylarında görünür.
+- Bir karşı söz birden çok suçlamayı yalanlıyorsa kişi yalnız birini, ilk öğrendiğini anar.
+- Birini savunacak kadar sevmeyen ya da dürüst olmayan kişi de duyduğu iyi sözü anlatırken suçlamaya "yalan" diyorsa, suçlama sorulunca susmaz ve aynı sözle cevap verir. `WouldDefend` bu kişi için yine hayır der.
+- Suçlamayı reddederek anan kişi sonradan ona inanırsa ya da yalan söylemeye başlarsa aynı sözü aynı kişiye gerçek diye anlatabilir. Dinleyen ise sözü ona geri götürmez.
+- Reddedilerek anılan suçlama da duyumlar listesinde durur ve `Denied` ile ayırt edilir.
+- Demo, savunmayı olaylarda da "Sorulsa ne der?" bölümünde de tek alıntıda gösterir: "Halil'e hırsız diyorlar, yalan. Halil dürüst adamdır."
+- Metin İngilizcedir. Başka dil için `CharacterPhrases` sınıfındaki cümleler değiştirilir.
+- Kişilik kalıpları özelliği 75'e ya da 25'e koyar; bu sayılar motorun ilgili eşiklerini geçer (ör. "gururlu" 70 eşiğini). "Çok gururlu" için ayrı kalıp yoktur, sayı elle verilir.
+- Birbirinin zıddı iki kişilik kalıbı (gururlu ile alçakgönüllü) birlikte verilirse hata olur; ortalama alınmaz.
+- İlişki kalıpları güven/sevgi: aile 75/90, yakın dost 85/80, dost 70/70, tanıdık 50/50, rakip 30/30, düşman 10/10.
+- Stat çevirici en yakın tam sayıya yuvarlar, yarım yukarı çıkar.
+- AI tarifi özelliklerde yalnız 10, 25, 50, 75 ve 90 kullandırır; ara sayılar küçük modelde rastgele olur.
+- AI tarifi kimin kiminle konuştuğunu yazmaz, tanımı olmayan kişiyi yalnız yorumda anar.
+- Kayıt JSON değil, satır satır okunan kendi biçimidir (`person "tom" 25 …`); yalnız ASCII karakter içerir, Türkçe harf ve emoji `\u0131` gibi yazılır.
+- Geçerli bir sayının elle başka bir geçerli sayıya çevrilmesi fark edilmez; kayda sağlama toplamı konmadı. Hile ya da sessiz bozulma önemliyse sonradan eklenebilir.
+- Motorun ayarları kayıttan gelir; oyun yeni sürümde ayarı değiştirirse eski kayıtlar eski sayılarla sürer.
+- Motor bugünün gününü geri vermez; oyun günü kendi kaydında tutar.
+- Üst üste biriken ilişki kaybı 10000'de durur. Yüzde 1'lik toparlanma bile o noktada 100 puanın hepsini geri verdiği için davranış değişmez; yalnız sayı taşması önlenir.
+- Paket sürümü 0.1.0, yazar alanı "mircin"dir; NuGet'te yayın yapılmadı.
+- README, adın anlamını Türkçe "laf ebesi" sözüyle açıklar.
+
+## Bitti ölçütleri
+
+### 1. Duyma ve inanma
+- Bir bilgi yalnız anlatılan kişiye geçer; başkası duymamış görünür.
+- Aynı haberi güvendiğinden duyan, güvenmediğinden duyana göre daha çok etkilenir.
+- Aynı haberde şüpheci olan, olmayana göre daha az etkilenir.
+- Konu ona dokunmuyorsa kişi takmaz. İnanmamak ile takmamak ayırt edilir.
+- Eski inancına ters haberi güçlü inançlı kişi tek duyumda bırakmaz; farklı güvenilir kişilerden duydukça inancı kademeli erir.
+- Aynı kişi aynı sözü on kez söyleyince sonuç bir kez söylemesiyle aynıdır.
+- Kişi kanıtı gözüyle görünce eski inancı aynı anda kırılır.
+- Tepkinin şiddeti, konu önemli ve kişi öfkeliyse yükselir.
+- Bir karakterin bildikleri sorulunca başka karakterin bildiği dönmez.
+- Aynı olay dizisi iki kez işlenince sonuç birebir aynıdır.
+
+### 1b. Kararsız
+- Önemsediği konuda bir söz duyan, ama ne o söze ne de onunla çelişen bir bilgiye inanan kişi kararsızdır.
+- Çelişen bir bilgiye inanan kişi "inanmadı" sayılır.
+- Kararsız kişi güvenilir yeni bir duyumla inanana ya da inanmayana dönebilir.
+- Eski inancını kanıtla yitirip yenisini henüz kabul etmeyen kişi iki bilgi için de kararsızdır.
+- Hiç duymamış, takmayan ve kararsız kişi birbirinden ayırt edilir.
+
+### 1c. Sevgi ve dürüstlük
+- Bir bilgi bir kişi hakkında olabilir ve o kişi için iyi ya da kötü olduğunu oyun bildirir.
+- Hakkında kötü söz söylenen kişiden nefret eden, aynı söze nötr birinden kolay inanır; seven daha zor inanır.
+- İyi sözde tersi olur: seven kolay, nefret eden zor inanır.
+- Sevgi nötrse ya da bilgi kimse hakkında değilse sonuç, sevgi hiç yokmuş gibi çıkar.
+- Sevgi (hakkında konuşulana) ve güven (söyleyene) birbirini değiştirmez.
+- Sevgi, gözle görülen kanıtın sonucunu değiştirmez.
+- İnanmayan kişi savunur mu sorusunun cevabı motordan alınabilir: hakkında konuşulanı seven savunur; sevmese de dürüst olan savunur; sevmeyen ve dürüst olmayan savunmaz.
+- İnanan, kararsız, takmayan ve duymamış kişi savunmaz.
+
+### 2. Yayılma
+Proje sahibinin kararı: oyun günü ilerletir, söz ilişkiler ve boşboğazlıkla kendi yayılır; savunan kişi karşı sözü yayar. Aşağıdaki ayrıntılar Claude'un önerisidir.
+- Oyun günü ilerletince motor, o gün kimin kime ne anlattığını ve dinleyenin tepkisini sırayla verir.
+- Yalnız aralarında ilişki tanımlı kişiler konuşur.
+- Boşboğazlığı yüksek olan daha sık anlatır; boşboğazlığı 0 olan kendiliğinden anlatmaz.
+- İnanan ve kararsız kişi duyduğu sözü anlatır.
+- Savunan kişi duyduğu sözü değil, inandığı karşı sözü anlatır.
+- Duymayan, takmayan ve inanmayıp savunmayan kişi o sözü anlatmaz.
+- Bir kişi bir sözü o gün duyduysa en erken ertesi gün anlatır.
+- Kimse aynı sözü aynı kişiye ikinci kez anlatmaz.
+- Aynı başlangıç ve aynı tohum her makinede aynı sonucu verir; tohum değişince sonuç değişebilir.
+
+### 2b. Abartı
+Kararı proje sahibi verdi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- Her bilginin 0-100 abartı puanı vardır: 0 sıradan, 100 inanılması neredeyse imkânsız.
+- Abartı arttıkça aynı duyum daha az inandırır; abartı 0 iken bugünkü sonuçlar birebir aynı kalır.
+- Abartı, sözün doğru olup olmadığını göstermez.
+- Gözle görülen kanıtta abartı etkisizdir.
+- Abartı, sözün yayılma hızını değiştirmez (proje sahibi, 2026-12-26).
+
+### 2c. İnancın ilişkiye etkisi
+Kararı proje sahibi verdi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- Bir kişi hakkındaki kötü söze inanan kişinin, ona sevgisi ve güveni düşer. Kararsız, inanmayan ve takmayan kişininki düşmez.
+- Düşüş inanmaya başladığı anda bir kez olur; aynı söze inanmayı sürdürmek yeniden düşürmez.
+- Konu kişi için ne kadar önemliyse düşüş o kadar büyüktür.
+- Kişi sonradan bunun tersine inanırsa (sözle ya da kanıtla) kaybın çoğu geri gelir, biraz soğukluk kalır (proje sahibi, 2026-12-26). Öneri: kaybın üçte ikisi döner; 55'ten 25'e düşen sevgi 45'e çıkar.
+- Yalnız kararsızlığa düşmek ilişkiyi düzeltmez.
+- İlişki düzeldikten sonra aynı söze yeniden inanan kişinin ilişkisi yeniden düşer.
+- Düşen sevgi ve güven sonraki duyumları etkiler; bunun için ayrı kural yazılmaz.
+- Oyun, güncel sevgi ve güveni motordan okuyabilir.
+
+### 3. Söylemek
+Proje sahibinin kararları: gerçeği öğrenen yayıcı yalanı sürdürebilir, gerçeği açıklayabilir ya da susabilir; çıkarı olan ve dürüstlüğü düşük kişi bile bile yalan söyler. Aşağıdaki ayrıntılar Claude'un önerisidir.
+- Yalan, kişinin duyduğu ama yanlış olduğuna inandığı (karşısına inandığı) kötü sözü yine de anlatmasıdır. Kararsız kişinin anlattığı yalan sayılmaz.
+- Yalnız dürüstlüğü düşük kişi yalan söyler ve bir çıkarı olması gerekir. Çıkar üç çeşittir:
+  - Suçunu gizlemek: kendisi hakkındaki, bu sözle çelişen kötü bir bilgiye inanıyor (Duran, "Duran çaldı" bilgisinin doğru olduğunu bilir).
+  - Rezil olmamak: sözü daha önce kendisi yaymış ve gururu yüksek.
+  - Kızgınlık: hakkında konuşulan kişiyi sevmiyor.
+- Çıkarı olmayan ya da dürüst olan kişi yalan söylemez; var olan savunma ve susma kuralları aynen geçerlidir.
+- Dürüst yayıcı gerçeği öğrenince karşı sözü anlatır; arada kalan yayıcı susar.
+- Yalan, dinleyeni sıradan söz gibi etkiler; dinleyen yalan olduğunu bilmez.
+- Oyun, anlatılan bir sözün yalan olup olmadığını ve nedenini görebilir.
+- Oyun, bir kişinin bir söz hakkında o an ne diyeceğini (sözü, karşı sözü, yalan, susma) gün ilerletmeden sorabilir.
+- Motor söz uydurmaz; kişi ancak duyduğu sözle yalan söyler.
+
+### 3b. Yalancıya güven
+Kararı proje sahibi verdi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- Kişi bir sözün tersine inanmaya başlayınca, o sözü kendisine anlatan herkese güveni biraz düşer.
+- Sözün tersine baştan inanan kişinin de, sözü duyunca inancı sürüyorsa, anlatana güveni aynı şekilde biraz düşer (proje sahibi, 2026-12-26). Söz onu kararsızlığa düşürürse düşmez.
+- Kişi, anlatanın bile bile yalan söylediğini anlarsa güveni çok düşer. Bunu iki yoldan anlar:
+  - Suçlunun anlatanın kendisi olduğuna inanır (Asiye "Duran çaldı" bilgisine inanırsa, Duran'ın Halil'i suçlarken yalan söylediğini anlar).
+  - Oyun, yalanın bu kişinin önünde ortaya çıktığını bildirir (oyuncu Asiye'ye Rüstem'in gerçeği bildiğini gösterir).
+- Motor, kişinin bilmediği bir yalanı ona sezdirmez; anlatan gerçekten yalan söylemiş olsa bile kişi anlamadıysa yalnız küçük düşüş olur.
+- Aynı söz için aynı anlatana küçük düşüş bir kez olur. Yalan sonradan anlaşılırsa toplam kayıp büyük düşüş kadar olur, ikisi toplanmaz.
+- Düşüş, konunun kişi için önemiyle orantılıdır; yalnız güven düşer, sevgi düşmez.
+- Motor sözün gerçekten doğru olup olmadığını bilmez; doğruyu söyleyen de, dinleyen tersine ikna olursa ona göre yanılmış sayılır.
+- Kendisine o söz anlatılmamış ya da konuyu takmayan kişinin güveni değişmez.
+
+### 4. Modele verilecek metin
+Proje sahibinin kararları: karakterin bilmediği bilgi modele hiç verilmez; ilişki sözleri sayılardan üretilir; metin İngilizcedir. Aşağıdaki ayrıntılar Claude'un önerisidir.
+- Oyun her kişi için ad ve kısa tanım, her bilgi için bir cümle verir; motor bunları bir karakterin metninde birleştirir.
+- Metinde kişinin kim olduğu, belirgin kişiliği, ilişkide olduğu ya da hakkında bir şey bildiği kişilere bakışı, duydukları (kimden), inandıkları ve ne söyleyeceği bulunur.
+- Kişilik ve ilişki sözcükleri sayılardan üretilir; metinde sayı ve motor kimliği görünmez.
+- Metinde yalnız bu kişinin bildiği sözler geçer. Duymadığı bir sözün varlığı bile sezilmez.
+- Başkasının ne düşündüğü ya da yalan söylediği yazılmaz; yalnız bu kişinin kendi vardığı sonuç yazılabilir (anlatanın suçlu olduğuna inanması gibi).
+- Bildiği ile söyleyeceği ayrı yazılır. Yalan söyleyecekse yalanı ve kendi nedeni belirtilir; susacaksa konudan kaçındığı yazılır. Bu, `WhatWouldSay` ile aynı sonuca dayanır.
+- Kararsız, takmayan ve kanıtı gözüyle görmüş kişi metinden ayırt edilir.
+- Metin, modele yalnız yazılanı bildiğini ve sorulan başka bir şeyi duymadığını söylemesini bildirir. Bu cümle herkeste aynıdır.
+- Aynı durumdan her makinede aynı metin çıkar. Motor yapay zekâyı çağırmaz.
+- Bütün sabit cümleler tek yerde durur; başka dil eklemek hesap kodunu değiştirmeyi gerektirmez.
+
+### 5. Köy
+Köyün sayıları hikâyeyi tutturmak için değiştirilmez; beklenen çıkmazsa öyle yazılır.
+- Köy, demo da kullanabilsin diye motorun dışında ayrı bir örnek kütüphanede kurulur; motor köyü bilmez.
+- Kod ile `Koy.md` tablolarının aynı olduğu testle denetlenir.
+- İftira hikâyesi çok tohumla 10 gün oynanır. Her beklenti için kaç denemede tuttuğu ölçülür ve `Koy.md`'ye yazılır: Rüstem'in inanması, Zeynep ile İdris'in inanmayıp duyunca savunması, Veli'nin takmaması, Cemal'in hemen inanmaması, Rüstem'in kanıttan sonra yalanı sürdürmesi.
+- Sır hikâyesi çok tohumla 10 gün oynanır. Sırrın Asiye'ye kaçıncı günde, kimden döndüğü ve köyde kaç kişinin duyduğu ölçülür.
+- Her denemede tutması gereken kurallar kesin sınanır (Zeynep iftiraya hiç inanmaz gibi); şansa bağlı olanlar ölçülen orana göre geniş payla sınanır.
+- Finalde Rüstem'in karakter metni bildiği gerçeği ve söyleyeceği yalanı birlikte taşır; iftirayı duymamış İdris'in metninde iftira geçmez.
+- Tutmayan beklenti teste zorla uydurulmaz; açık konu olarak `Backlog.md`'ye yazılır.
+
+### 5b. Sır
+Kararı proje sahibi verdi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- Oyun bir bilgiyi sır olarak ve sahibiyle birlikte bildirir. Sır olmayan bilgilerde hiçbir sonuç değişmez.
+- Sırrın sahibi, sır kendisine başkasından dönse bile onu kendiliğinden anlatmaz.
+- Sırrı sahibinden duyan kişi (iş 9 ile daraltıldı; önce duyan herkesti), boşboğazlığı 60 ve üstüyse sıradan söz gibi anlatır; altındaysa saklar. 60, karakter metninde "talkative" denen derecenin başıdır.
+- Saklayan kişi sorulunca da susar (`WhatWouldSay` ile aynı sonuç).
+- Karakter metni bunun bir sır olduğunu yalnız sahibine ve sırrı ondan duyana söyler (iş 9 ile daraltıldı).
+- Oyun `Tell` ile istediğine sırrı yine söyletebilir.
+- Köyde Asiye'nin İdris'e güveni 60, İdris'in Asiye'ye güveni 55'tir (sonuca bakılmadan verildi). İki hikâye yeniden ölçülür.
+
+### 6. Demo
+Tek sayfalık Blazor WebAssembly uygulaması; sunucusuz, tarayıcıda çalışır. Düzeni proje sahibi onayladı, görünüş ayrıntıları Claude'undur.
+- Ortada köyün graph'ı: her köylü bir düğüm, konuşan her çift bir çizgi. Yerleşim sabittir, adlar okunur, çizgiler olabildiğince az kesişir.
+- Düğüm, kişinin hikâyenin ana sözü hakkındaki halini gösterir: duymadı, takmıyor, kararsız, inanmıyor, inanıyor. Hal yalnız renkle değil, biçim ya da işaretle de ayrılır; açıklaması ekrandadır.
+- Bile bile yalan söyleyecek kişi graph'ta ayrıca belli olur.
+- "Next day" günü ilerletir; o gün sözün geçtiği çizgiler, yönüyle birlikte vurgulanır. 10. günde hikâye biter. "Restart" aynı köyü baştan başlatır, "New run" başka bir tohumla oynatır.
+- Köylüye tıklayınca (ya da klavyeyle seçince) panelde halleri, inandığı ile söyleyeceği yan yana ve modele verilecek metnin aynısı görünür.
+- Günün olayları cümle olarak listelenir; eski günlere de bakılabilir. Rüstem'in kanıtı gördüğü gün belirtilir.
+- İftira ve sır hikâyeleri arasında geçilir; her biri iki cümleyle tanıtılır.
+- Sayfa motorun söylediğini gösterir, kendisi karar üretmez. Aynı tohum aynı hikâyeyi gösterir.
+- Görünüş: Obsidian graph'ı gibi koyu ve sade; süs değil graph öne çıkar. Geniş ekranda da 375 piksel telefonda da taşma olmaz, yazılar okunur, hareket azaltma tercihine uyulur.
+- Dışarıdan yazı tipi, betik ya da veri çekilmez; internet olmadan çalışır.
+
+### 7. Fısıldama
+Proje sahibinin kararı: oyuncu istediği köylüye laf fısıldar, gerçek sohbet sonraya kalır. Aşağıdaki ayrıntılar Claude'un önerisidir.
+- Demoya üçüncü bir bölüm eklenir. Aynı köy, ekmek olayı; ama başta kimse bir şey fısıldamamıştır ve Rüstem'in kanıtı kendiliğinden gelmez. Köylülerin baştaki bilgisi iftira hikâyesiyle aynıdır.
+- Oyuncu bir köylü ve hazır cümlelerden birini seçer: Halil çalıyor, Halil dürüst, Duran çalıyor. Serbest yazı yoktur, çünkü motor cümlenin anlamını bilmez.
+- Günde en çok bir kez fısıldanır; fısıltı o günün konuşmalarından sonra gelir ve ertesi gün yayılmaya başlar. Fısıldamadan da gün ilerletilebilir. Son günde fısıldanmaz.
+- Köylünün tepkisi hemen görünür: inandı, kararsız kaldı, inanmadı ya da takmadı.
+- Graph seçilen bir cümleyi izler; fısıldanan cümleye kendiliğinden geçer, oyuncu başka cümleyi de izleyebilir.
+- Eski güne bakarken fısıldanamaz; sayfa bunun nedenini ve son güne dönüşü gösterir.
+- "Restart" aynı köyü fısıltısız baştan başlatır. Aynı tohum ve aynı fısıltılar aynı sonucu verir.
+- Var olan iki hikâye ve ölçümleri değişmez.
+
+### 8. Savunma
+Kuralları proje sahibi onayladı; aşağıdaki ayrıntılar Claude'un önerisidir.
+- Gün ilerlerken kimse, dinleyenin kendisi hakkındaki iyi sözü ona anlatmaz. Kötü söz anlatılabilir; suçlanan kişi suçlandığını böyle öğrenir.
+- Kişi bildiği ve inanmadığı bir suçlamaya karşı içten bir söz söylerken suçlamayı da anar: "böyle diyorlar ama yalan". Dinleyen ikisini de öğrenir.
+- Reddedilerek anılan suçlama dinleyeni ona inandırmaz: tek başına inancı artırmaz. Dinleyen artık haberdardır ve bundan sonra ne yapacağı her zamanki kurallarla belli olur; boşboğaz biri lafı taşıyabilir.
+- Suçlamayı reddederek anan kişi onu yaymış sayılmaz: yalan nedeni, gurur ve güven kaybı kuralları onu anlatan saymaz.
+- Yalan söyleyen kişi karşı sözünde gerçek suçlamayı anmaz (Duran kendi suçundan söz açmaz). Saklanan sır da anılmaz.
+- Karakter metni suçlamayı kimin anıp yalanladığını, onu gerçek diye anlatanlardan ayırır.
+- Motorun günlük sonucu, hangi suçlamanın anıldığını da bildirir; demo olayı ve karşı sözü birlikte gösterir.
+- Oyun `Tell` ile istediğini istediğine yine söyletebilir; `Tell`'in bugünkü sonucu değişmez.
+- Üç demo bölümü çalışır, iki hikâye yeniden ölçülür.
+
+### 9. Sır ve inandırıcılık
+Kuralları proje sahibi onayladı; aşağıdaki ayrıntılar Claude'un önerisidir. Çelişen yerde 5b'nin yerine geçer.
+- Oyun bir söze inandırıcılık (0-100) verebilir. Verilmezse 0'dır ve bugünkü sonuç birebir aynı kalır. Arttıkça söz daha kolay kabul edilir; 100'de, orta güvenilen (50) birinden ilk duyuş inanmaya yeter.
+- İnandırıcılık güvenin yerine geçmez: hiç güvenilmeyen kişinin sözü yine inandırmaz. Abartı puanı ayrı durur ve bugünkü gibi zorlaştırır.
+- Sırrını kendi ağzıyla anlatan sahip, orta güveni olan herkesi ilk duyuşta inandırır; şüphecilik bunu bozmaz. Hiç güvenilmiyorsa şüphe kalır. Bu yalnız kendi sırrı içindir; kendini övmek ya da aklamak ilk ağız sayılmaz.
+- Sırrı saklama borcu yalnız onu sahibinden duyanındır (başkasından da duymuş olsa bile). Boşboğazlık eşiği (60) bugünkü gibi yalnız bu kişilere uygulanır. Ötekiler sıradan söz gibi anlatır.
+- Karakter metni, sırrı sahibinden duyana bunun kendisine sır olarak anlatıldığını söyler; başkasından duyana söylemez.
+- Köyde Asiye'nin sırrının inandırıcılığı 60'tır (sonuca bakılmadan verildi). İftira hikâyesindeki sözlere inandırıcılık verilmez ve o hikâyenin ölçümü değişmez.
+- Sır hikâyesi yeniden ölçülür: Asiye'ye dönüş günü ve kimden döndüğü, kimin yaydığı, kaç kişinin duyduğu ve kaçının inandığı.
+
+### 10. Türkçe demo
+Sayfanın Türkçe olmasını proje sahibi istedi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- Sayfa Türkçe açılır. "TR / EN" düğmesiyle İngilizceye geçilir; geçiş günü, seçili köylüyü, izlenen cümleyi ve fısıltıları bozmaz.
+- Türkçede ekrandaki her yazı Türkçedir: başlıklar, düğmeler, haller, olaylar, fısıltılar, yalan nedenleri, ekran okuyucu etiketleri ve köydeki cümleler. Adlar Türkçe harflerle yazılır (Rüstem, Nazlı, İdris).
+- Tek istisna modele verilecek metindir: iki dilde de aynı İngilizce metin görünür ve neden İngilizce olduğu bir cümleyle belli olur.
+- Türkçe, çeviri kokmayan günlük Türkçedir. Ekler ada göre doğrudur (Rüstem'e, Nazlı'ya, Asiye'ye, İdris'e) ve cümleler düzdür.
+- Motor dil bilmez; sayfa dilleri demoda tek yerde durur. İngilizce sayfa bugünküyle aynı kalır.
+
+### 11. Hazır kalıplar ve AI tarifi
+Kararı proje sahibi verdi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- **Kişilik kalıpları:** geliştirici altı sayı düşünmeden "dedikoducu", "gururlu", "dürüst" gibi kalıplardan bir ya da birkaçını birleştirir; kalıbın söz etmediği özellik 50 kalır, sonradan tek tek değiştirilebilir. Birleştirme sırası sonucu belirsiz bırakmaz.
+- **İlişki kalıpları:** aile, yakın dost, dost, tanıdık, rakip, düşman; bir kişinin ötekine başlangıç güvenini ve sevgisini birlikte verir. Tek yönlüdür; konuşup konuşmadıklarını değiştirmez. Bugünkü yöntemler aynen durur.
+- **Stat çevirici:** oyunun kendi aralığındaki bir sayıyı 0-100'e çevirir (1-20, -100..100 gibi); ters işleyen stat da çevrilebilir. Aralık dışı değer sessizce kabul edilmez.
+- Kalıplar yalnız başlangıç değeridir; motorun kuralı ve köyün sayıları değişmez.
+- **Rehber (İngilizce):** motoru bir oyuna eklemeyi baştan sona küçük, gerçekten derlenen bir örnekle anlatır: kişiler, ilişkiler, sözler, gün, karakter metni. Statların neden kişilik olmadığını ve hangi oyun verisinin neye uyduğunu gösterir.
+- **AI tarifi (İngilizce):** geliştiricinin kendi yapay zekâsına yapıştıracağı bir prompt. Karakter tanımlarını alır; altı özelliği ve tanımda geçen ilişkileri puanlar, doğrudan yapıştırılacak C# verir. Her puanın kısa nedenini yazar. Tanımda olmayan özelliği 50 bırakır, uydurmaz. Oyun yapılırken kullanılır; motor yine yapay zekâ çağırmaz.
+- Prompt'taki özellik adları ve üretilen kod motorun gerçek adlarıyla aynıdır; testle denetlenir.
+
+### 12. Kaydet/yükle
+Eklenmesine proje sahibi karar verdi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- Motor bütün durumunu tek bir metin olarak verir ve o metinden yeni bir dünya kurar. Diske motor yazmaz; metni oyun kendi kayıt dosyasına koyar. Dış paket eklenmez.
+- **Asıl ölçüt:** herhangi bir anda kaydedilip yüklenen dünya, hiç kapatılmamış dünyayla sonsuza kadar aynı devam eder: aynı konuşmalar, aynı tepkiler, aynı karakter metni. Rastgele sayı üretecinin yeri ve oyunun verdiği ayarlar da kayda girer.
+- Aynı durum her makinede ve her dil ayarında aynı metni verir. Adlarda ve cümlelerde her karakter (tırnak, satır sonu, Türkçe harf, emoji) bozulmadan geri gelir.
+- Kayıtta biçim sürümü vardır. Bozuk, yarım, elle bozulmuş ya da daha yeni sürüm kayıt anlaşılır bir hata verir; yarım yüklenmiş dünya oluşmaz.
+- Kaydetmek dünyayı değiştirmez.
+- İleride motora eklenen bir alan kayda konmazsa bir test kırılır.
+- Rehberdeki "kaydetme yok" bölümünün yerine çalışan, testli bir örnek gelir. Kayıt dosyasında bütün sırların açık yazdığı da söylenir.
+
+### 13. Lafebe adı ve yayın hazırlığı
+Adı ve yayını proje sahibi istedi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- **Ad:** kod, klasörler, projeler, ad alanı, rehber ve demo Lafebe adını taşır; eski geçici ad ve eski ad alanı kalmaz. Davranış, kayıt biçimi ve sayılar değişmez.
+- **README (İngilizce):** ilk cümle ne olduğunu düz söyler. İnsanlar projeyi çoğunlukla yapay zekâya sorarak bulacağı için geliştiricinin gerçek sorularını ("AI karakterim sırrı nasıl ağzından kaçırmaz?") başlık yapıp kısa cevap ve kod verir. Kime uymadığını ve nelerin denenmediğini (Unity içinde çalıştırılmadı) açıkça söyler. Lafebe adının anlamı bir satırda geçer. README'deki kod testle derlenir.
+- **Belgeler:** kullanıcıya dönük belgeler `docs/guide`'da ve İngilizcedir. Türkçe geliştirme notları `docs/dev` altına alınır. AGENTS.md İngilizce olur. Belgelerde kişi adı yerine "proje sahibi" yazar.
+- **Cila:** tek komutla derleme ve test, paket bilgisi, tutarlı genel API açıklamaları; ölü kod ve boş klasör kalmaz.

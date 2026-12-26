@@ -1,0 +1,57 @@
+# Sıradaki işler
+
+İlk sürümün işleri bitti; sıradaki işi proje sahibi seçer.
+
+**İlk sürümden sonra:**
+- **Gruplaşma:** köyü taraflara bölen mekanik. Proje sahibi şimdilik karmaşık buldu ve sonraya bıraktı (2026-12-26). Fikirler ve açık soru aşağıda, "Güven ölçümü ve gruplaşma" başlığında.
+
+## Köy denemesinden açık konular (2026-12-26)
+`Koy.md` sayılarıyla iş 1 elle denendi:
+- Zeynep inanmayıp en sert tepkiyi verdi (87), Veli takmadı, Rüstem kanıtı görünce döndü. Beklenen buydu.
+- Rüstem iftiraya ilk duyuşta inanmıyordu (güç 32). Proje sahibi aralarının çok iyi olduğunu söyledi; Rüstem→Nazlı güveni 65'ten 90'a çıkınca motor kuralı değişmeden ilk duyuşta inandı. Kapandı.
+- Motor, iki yana da inanmayan kişiye "inanmadı" diyor. Proje sahibi "kararsız" halini istedi; iş 1b ile eklendi. Kapandı.
+
+## Yayılma denemesinden açık konular (2026-12-26)
+200 tohum, `Koy.md` sayıları:
+- Rüstem 5. günde 170, 10. günde 105 denemede iftiraya inanıyor. Finalde kanıtı ilk 5 gün içinde görmesi daha uygun olabilir (Claude'un önerisi).
+- İdris 10 günde 181 denemede iftirayı hiç duymuyor. Asiye ile konuşması önerildi; proje sahibi kabul etti, iş 5b ile eklendi. Kapandı.
+- Uç durum: oyun aynı gün içinde bir inancı önce 50'nin altına indirip sonra yükseltirse kişi o gün savunmaz. Motorun kendi yayılmasında oluşmaz; bilerek bırakıldı.
+- İftira ilk köy verisiyle Rüstem dışında kimseyi inandırmıyordu. Proje sahibi, Asiye ile Duran'ın da Halil'e kırgın olmasını istedi (2026-12-26). Puanlar sonuca bakılmadan bir kez verildi. 200 denemede Asiye 73'ünde en az bir kez inandı; Duran da sözü Asiye ve Rüstem'e anlatınca (oyun adına elle) 176'sında.
+- Duran gerçeği bildiği için motor onu kendiliğinden yalan söyletmiyor. İş 3 ile bile bile yalan söyleyebiliyor. Kapandı.
+
+## Yalan denemesinden açık konular (2026-12-26)
+200 tohum, `Koy.md` sayıları, "Duran çaldı" bilgisi eklenmiş hali:
+- Rüstem 5. günün sonunda gerçeği görünce 196 denemede yalanı sürdürecek durumda (176 rezil olmamak, 20 kızgınlık), 4'ünde susuyor. Yaklaşık 87'sinde yalanı 10. güne kadar birine gerçekten anlatıyor; tanıdıklarının çoğuna sözü önceden anlatmış oluyor.
+- Köy hâlâ tam ikiye bölünmüyor: iftiraya en az bir kez Rüstem 178, Asiye 84, Nazlı 1 denemede inanıyor.
+- Yalanın ortaya çıkması: proje sahibi, yanılana güvenin biraz, bile bile yalan söyleyene çok düşmesini istedi; iş 3b ile eklendi. Kapandı.
+
+## Güven ölçümü ve gruplaşma (2026-12-26)
+- 200 tohum, 10 gün: küçük güven kaybı (`MistakenTrustDrop` 15) kimin inandığını değiştirmiyor (Rüstem 181, Asiye 83, kapalıyken aynı), ama iki tarafın birbirine güvenini düşürüyor (ötekilerin Rüstem ile Asiye'ye güveni 52,5 yerine 46,4). 10. günde atılan ikinci iftirada da inanan sayısını artırmadı.
+- Proje sahibi: köyün bölünmesi isteniyorsa gruplaşma mekaniğine bakılmalı. İş başlayınca sorulacak: gruplar baştan mı belli olsun (aile, mahalle, tarikat; Claude'un önerisi), kendiliğinden mi oluşsun, ikisi birden mi?
+- Claude'un kural önerileri: grubun sözü ağır basar; uyumculuk puanı yüksek kişi çevresinin dediğine kayar; gruptan biri suçlanınca grup saf tutar. Kişi grubunun fikrini yalnız duyduklarından bilir.
+
+## Köy hikâyelerinden açık konular (2026-12-26)
+1000 tohum, iş 8 sonrası sayılar, ayrıntı `Koy.md` "Ölçüm" bölümünde:
+- İdris iftirayı yalnız 140 denemede duyuyordu. Asiye ile konuşunca 941'inde, iş 8'den sonra 998'inde haberdar oluyor. Kapandı.
+- Rüstem 104 denemede iftiraya hiç inanmıyor; 69'unda sözü önce Asiye'den, 34'ünde ilk kez yalanlanırken, 1'inde Nazlı'dan kanıttan sonra duyuyor. 8 denemede kanıtı gördüğünde iftirayı bilmediği için finaldeki yalan o gün yok.
+- Rüstem kanıttan sonra yalanı 370 denemede birine gerçekten anlatıyor; ötekilerde yalan yalnız sorulunca görülüyor.
+- Sır 458 denemede hâlâ daha ilk gün dönüyor (sır kuralı da iş 9 da bunu değiştirmedi), çünkü Nazlı Asiye ile doğrudan konuşuyor. "Köyü dolaşıp döndü" duygusu için kural mı değişsin, böyle mi kalsın, proje sahibine sorulacak.
+- Sır kendisine dönünce Asiye onu başkalarına kendisi de anlatıyordu (999 deneme). Sır kuralı iş 5b ile eklendi, artık hiç anlatmıyor. Kapandı.
+- Hatice sırrı Asiye'nin kendi ağzından duyduğu halde kararsız kalıyordu, ağzı sıkı olanlar da sırrı kimden duyarsa duysun saklıyordu. İş 9 ile Hatice baştan inanıyor; Cemal ile İdris de sırrı duyuyor. Kapandı.
+
+## Demodan açık konular (2026-12-26)
+- Demo iş 10 ile Türkçe açılıyor, İngilizceye geçilebiliyor. Seçilen dil hatırlanmıyor; gerekirse sonra eklenir.
+- Demonun dil düğmesine basmak ve sekme başlığı ile `lang` değişimi yalnız tarayıcıda elle denendi, otomatik testi yok.
+
+## Kalıp ve rehberden açık konular (2026-12-26)
+- AI tarifi iki gerçek modelle (küçük ve orta) denendi, çıkan iki yanlış için kurallar düzeltildi. Düzeltilmiş hâli yeniden denenmedi; testler yalnız prompt'taki adları, sayıları ve örnek kodu denetler.
+
+## AI tarifi denemesi (2026-12-26)
+- Yedi Türkçe tanım iki modelle denendi. İkisi de gömülü talimatı uygulamadı, oyun statını saymadı, tanımda olmayanı 50 bıraktı ve tek yönlü hissi tek yönlü yazdı.
+- Küçük model Türkçe deyimleri yanlış okudu: "çabuk kanar"ı öfke saydı, "ağzında bakla ıslanmaz"ı tam tersine sır tutar sandı. Prompt'a eklenen deyim kuralı bunu düzeltmedi ve çıkarıldı; rehber düz sözle yazmayı ya da daha büyük model kullanmayı öneriyor. Orta model aynı deyimleri doğru okudu.
+
+## Yayından açık konular (2026-12-26)
+- NuGet'te yayınlamadan önce `PathMap` ayarlanacak; yoksa DLL, derlendiği bilgisayarın klasör yolunu içinde taşır.
+- Motor Unity ve Godot içinde çalıştırılmadı; README bunu söylüyor.
+- Aynı tohumun başka bir işletim sisteminde aynı sonucu verdiği denenmedi. Kod yalnız tam sayı ve kendi rastgele üretecini kullanır.
+- Yüzlerce kişilik dünyada hız ölçülmedi.
