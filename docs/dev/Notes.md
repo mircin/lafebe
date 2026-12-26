@@ -120,7 +120,7 @@
 - Motorun ayarları kayıttan gelir; oyun yeni sürümde ayarı değiştirirse eski kayıtlar eski sayılarla sürer.
 - Motor bugünün gününü geri vermez; oyun günü kendi kaydında tutar.
 - Üst üste biriken ilişki kaybı 10000'de durur. Yüzde 1'lik toparlanma bile o noktada 100 puanın hepsini geri verdiği için davranış değişmez; yalnız sayı taşması önlenir.
-- Paket sürümü 0.1.0, yazar alanı "mircin"dir; NuGet'te 2026-12-27'de yayınlandı.
+- Paket sürümü 0.1.1, yazar alanı "mircin"dir; 0.1.0 NuGet'te 2026-12-27'de yayınlandı; 0.1.1 yalnız README'yi yeniler, motor aynıdır.
 - README, adın anlamını Türkçe "laf ebesi" sözüyle açıklar.
 - Unity paketi en az 2021.2 ister, çünkü .NET Standard 2.1 desteği o sürümde başlar.
 - Unity ve NuGet sürüm numarası aynıdır; bir test eşitliği denetler.

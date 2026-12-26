@@ -10,7 +10,7 @@
 
   <PropertyGroup>
     <PackageId>Lafebe</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>mircin</Authors>
     <Description>Keeps track of what every character in a game heard, believes and would say, so that a language model never gets to know what its character does not know. Rumors, secrets, trust and lies for NPCs.</Description>
     <PackageTags>npc;game-ai;llm;dialogue;rumor;gossip;unity;godot</PackageTags>
