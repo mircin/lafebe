@@ -88,6 +88,22 @@ public class DefendingTests
         Assert.Contains("cemal>idris:baker-honest/", Describe(world.AdvanceDay(3)));
     }
 
+    [Theory]
+    [InlineData(Stole)]
+    [InlineData("baker-lied")]
+    public void Knowing_one_of_two_accusations_is_enough_to_understand_the_praise(string known)
+    {
+        var world = Village();
+        world.AddClaim("baker-lied", Theft, "baker", Tone.Bad);
+        world.AddContradiction("baker-lied", Honest);
+        world.SetTrust("cemal", "source", 10);
+        foreach (string claim in new[] { Stole, "baker-lied", Honest })
+            world.Tell("source", "cemal", claim, 1);
+        world.Tell("source", "idris", known, 1);
+
+        Assert.Contains("cemal>idris:baker-honest/", Describe(world.AdvanceDay(2)));
+    }
+
     [Fact]
     public void Praise_travels_alone_where_nobody_knows_an_accusation()
     {
@@ -98,6 +114,23 @@ public class DefendingTests
     }
 
     // The accusation comes along
+    [Fact]
+    public void Of_several_accusations_the_first_learned_one_is_mentioned()
+    {
+        var world = Village();
+        world.AddClaim("baker-lied", Theft, "baker", Tone.Bad);
+        // Declared after the contradiction with the theft, but learned before the theft.
+        world.AddContradiction("baker-lied", Honest);
+        world.SetBelief("cemal", Honest, 100);
+        world.SetTrust("cemal", "source", 10); // so that the accusations do not change what Cemal believes
+        foreach (string claim in new[] { Honest, "baker-lied", Stole })
+            world.Tell("source", "cemal", claim, 1);
+
+        Speech speech = world.WhatWouldSay("cemal", Honest);
+
+        Assert.Equal((SpeechKind.Claim, Honest, "baker-lied"), (speech.Kind, speech.ClaimId, speech.DeniedClaimId));
+    }
+
     [Fact]
     public void A_defender_mentions_the_accusation()
     {

@@ -13,42 +13,44 @@ namespace Lafebe
         {
             PersonState person = GetPerson(personId);
             BeliefState? belief = person.Find(GetClaim(claimId));
-            return belief == null || !HeardBefore(belief, day: null)
+            return belief == null || !belief.WasHeardBefore(day: null)
                 ? Speech.Silence
-                : DecideSpeech(person, belief, day: null);
+                : DecideSpeech(person, belief, day: null, LiesOf(person, day: null));
         }
 
         /// <summary>
         /// The one place that decides what a person says about a claim they heard. On a given day, what they heard or
         /// were talked into that same day does not count yet; without a day, everything they know counts.
+        /// The lies are those of <see cref="LiesOf"/> for the same day; they are the same for every claim.
         /// </summary>
-        private Speech DecideSpeech(PersonState person, BeliefState heard, int? day)
+        private Speech DecideSpeech(PersonState person, BeliefState heard, int? day, List<Speech> lies)
         {
             if (KeepsSecret(person, heard.Claim))
                 return Speech.Silence;
 
-            Speech speech = DecideFreely(person, heard, day);
+            Speech speech = DecideFreely(person, heard, day, lies);
             if (speech.Claim != null && !SpeaksBadlyOf(speech.Claim, person) && !KeepsSecret(person, speech.Claim))
                 return speech;
 
             // Somebody who calls the accusation a lie when they pass on another claim gives the same answer when asked.
             // While a day passes this adds nothing: they tell that other claim anyway.
             ClaimState? told = day == null && StanceOf(person, heard) == Stance.Disbelieves
-                ? ToldAgainst(person, heard.Claim)
+                ? ToldAgainst(person, heard.Claim, lies)
                 : null;
             return told == null ? Speech.Silence : new Speech(SpeechKind.CounterClaim, told, LieMotive.None, denied: heard.Claim);
         }
 
-        private Speech DecideFreely(PersonState person, BeliefState heard, int? day)
+        private Speech DecideFreely(PersonState person, BeliefState heard, int? day, List<Speech> lies)
         {
             if (!Cares(person, heard.Claim))
                 return Speech.Silence;
 
             // A liar sticks to the lie, also when the talk is about something that contradicts it.
-            List<Speech> lies = LiesOf(person, day);
-            Speech? lie = lies.Find(other => other.Claim == heard.Claim || Contradicts(other, heard.Claim));
-            if (lie != null)
-                return lie;
+            foreach (Speech lie in lies)
+            {
+                if (lie.Claim == heard.Claim || Contradicts(lie, heard.Claim))
+                    return lie;
+            }
 
             if (StanceOf(person, heard) != Stance.Disbelieves)
                 return new Speech(SpeechKind.Claim, heard.Claim, LieMotive.None, AccusationAgainst(person, heard.Claim, day));
@@ -65,15 +67,15 @@ namespace Lafebe
         /// What the person heard and passes on while calling the accusation a lie; null if they never do that.
         /// The one they believe most, the first learned one if equal.
         /// </summary>
-        private ClaimState? ToldAgainst(PersonState person, ClaimState accusation)
+        private ClaimState? ToldAgainst(PersonState person, ClaimState accusation, List<Speech> lies)
         {
             BeliefState? strongest = null;
             foreach (BeliefState rival in person.FindRivals(accusation))
             {
                 // Nobody passes on what they reject. Leaving it out here also keeps two rejected claims from asking each other forever.
-                if (!HeardBefore(rival, day: null) || StanceOf(person, rival) == Stance.Disbelieves)
+                if (!rival.WasHeardBefore(day: null) || StanceOf(person, rival) == Stance.Disbelieves)
                     continue;
-                Speech speech = DecideSpeech(person, rival, day: null);
+                Speech speech = DecideSpeech(person, rival, day: null, lies);
                 if (speech.Kind == SpeechKind.Claim && speech.Denied == accusation
                     && (strongest == null || rival.Strength > strongest.Strength))
                     strongest = rival;
@@ -87,13 +89,20 @@ namespace Lafebe
         /// </summary>
         private ClaimState? AccusationAgainst(PersonState person, ClaimState claim, int? day)
         {
-            BeliefState? accusation = person.FindRivals(claim).Find(rival =>
-                rival.Claim.About != null && rival.Claim.Tone == Tone.Bad
-                && HeardBefore(rival, day)
-                && StanceOf(person, rival) == Stance.Disbelieves
-                && BelievedOpposites(person, rival.Claim, day).Count > 0
-                && !KeepsSecret(person, rival.Claim));
-            return accusation?.Claim;
+            BeliefState? first = null;
+            foreach (ClaimState rival in claim.Rivals)
+            {
+                if (rival.About == null || rival.Tone != Tone.Bad)
+                    continue;
+                BeliefState? accusation = person.Find(rival);
+                if (accusation != null && (first == null || accusation.Position < first.Position)
+                    && accusation.WasHeardBefore(day)
+                    && StanceOf(person, accusation) == Stance.Disbelieves
+                    && BelievedOpposites(person, rival, day).Count > 0
+                    && !KeepsSecret(person, rival))
+                    first = accusation;
+            }
+            return first?.Claim;
         }
 
         /// <summary>The lies a person tells. Of two that contradict each other they stick to the first learned one.</summary>
@@ -120,7 +129,7 @@ namespace Lafebe
                 return LieMotive.None;
             if (claim.About == null || claim.About == person || claim.Tone != Tone.Bad)
                 return LieMotive.None;
-            if (!HeardBefore(heard, day) || StanceOf(person, heard) != Stance.Disbelieves)
+            if (!heard.WasHeardBefore(day) || StanceOf(person, heard) != Stance.Disbelieves)
                 return LieMotive.None;
 
             List<BeliefState> truths = BelievedOpposites(person, claim, day);

@@ -54,4 +54,4 @@
 - NuGet'te 0.1.0 yayında (2026-12-27). Yeni sürüm `dotnet pack src/Lafebe -c Release` ile üretilir; paket ana dalın yayınlanmış bir commit'inden üretilmeli, çünkü commit numarasını içinde taşır.
 - Unity 6000.6 (düzenleyici, Windows Mono oyunu, IL2CPP ile web oyunu) ve Godot 4.8 .NET (Windows) içinde denendi; `docs/guide/install.md` tablosu bunu söyler. Telefon, konsol, macOS, Linux ve eski sürümler denenmedi; en eski sürüm olarak yazılan Unity 2021.2 de denenmedi.
 - Aynı tohumun başka bir işletim sisteminde aynı sonucu verdiği denenmedi. Kod yalnız tam sayı ve kendi rastgele üretecini kullanır.
-- Hız yalnız .NET 10'da ölçüldü; Unity'nin çalışma ortamında ölçülmedi.
+- Hız Unity 6000.6'da iş 16'dan önce ölçüldü: Windows oyunu (Mono) .NET 10'dan yaklaşık 4 kat yavaştı, web oyunu 300 kişi 50 sözde 30 gün tek karede oynatılınca belleği doldurup çöktü. İş 16 günlük ayrılan belleği yaklaşık 20 kat azalttı; Unity'de yeniden ölçülecek, README sayıları ondan sonra yazılacak.
