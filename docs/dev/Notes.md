@@ -325,3 +325,10 @@ Adı ve yayını proje sahibi istedi; aşağıdaki ayrıntılar Claude'un öneri
 - **README (İngilizce):** ilk cümle ne olduğunu düz söyler. İnsanlar projeyi çoğunlukla yapay zekâya sorarak bulacağı için geliştiricinin gerçek sorularını ("AI karakterim sırrı nasıl ağzından kaçırmaz?") başlık yapıp kısa cevap ve kod verir. Kime uymadığını ve nelerin denenmediğini (Unity içinde çalıştırılmadı) açıkça söyler. Lafebe adının anlamı bir satırda geçer. README'deki kod testle derlenir.
 - **Belgeler:** kullanıcıya dönük belgeler `docs/guide`'da ve İngilizcedir. Türkçe geliştirme notları `docs/dev` altına alınır. AGENTS.md İngilizce olur. Belgelerde kişi adı yerine "proje sahibi" yazar.
 - **Cila:** tek komutla derleme ve test, paket bilgisi, tutarlı genel API açıklamaları; ölü kod ve boş klasör kalmaz.
+
+### 14. Unity, hız ve paket
+Proje sahibi README'deki eksiklerin hepsinin giderilmesini istedi; aşağıdaki ayrıntılar Claude'un önerisidir.
+- **Unity:** `src/Lafebe` aynı zamanda bir Unity paketidir; geliştirici Package Manager'a git adresini yapıştırarak kurar. Kod tek yerde durur, kopyası tutulmaz. Unity'de uyarısız derlenir.
+- **Hız:** 10, 100, 300 ve 1000 kişilik dünyalarda ölçülür; README ölçülen sayıları, ölçüm koşuluyla birlikte söyler. Ölçümü herkes tek komutla yineleyebilir. Sonuçlar ve davranış değişmez.
+- **NuGet:** paket yayına hazırdır, içinde bilgisayar yolu taşımaz. Yayın proje sahibinin hesabıyla yapılır.
+- Bir ortamda gerçekten çalıştırılmadan "çalışır" denmez.
