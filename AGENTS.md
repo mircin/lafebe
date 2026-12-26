@@ -19,4 +19,5 @@ A C# engine for games with AI characters. It keeps, for each character separatel
 ## Commands
 - Build and test: `dotnet test`
 - Speed: `dotnet run -c Release --project samples/Lafebe.Benchmark`
+- Checks: `dotnet run -c Release --project samples/Lafebe.Checks`. Run it after changing the engine; `README.md` shows its result.
 - Demo: `dotnet run --project samples/Lafebe.Demo`, then `http://localhost:5210`. Restart the server after changing code.
