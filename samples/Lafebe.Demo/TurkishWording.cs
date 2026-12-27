@@ -276,7 +276,9 @@ public sealed class TurkishWording : Wording
     public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
         {
             "i", "i'm", "i've", "i'll", "you", "they", "the", "and", "are", "was", "have", "don't", "haven't", "can't", "that", "this",
-            "what", "who", "with", "about", "but", "from", "know", "heard", "hello", "welcome", "stranger", "bread", "people", "nothing"
+            "what", "who", "with", "about", "but", "from", "know", "heard", "hello", "welcome", "stranger", "bread", "people", "nothing",
+            "he's", "she", "she's", "it's", "doesn't", "didn't", "isn't", "my", "your", "me", "him", "his", "yes", "course", "thief",
+            "good", "leave", "alone", "never", "morning", "how", "stealing", "steals"
         };
 
     public override string TalkTitle => "Kendi sözlerinle konuş";
@@ -316,7 +318,7 @@ public sealed class TurkishWording : Wording
     public override string AddressNote => "Yazılı olan, bu bilgisayardaki Ollama'nın adresi. OpenAI uyumlu başka bir adres de olur. Yazdıkların ve köylünün açık metni bu adrese gönderilir.";
     public override string ModelLabel => "Modelin adı";
     public override string ServiceKeyLabel => "Anahtar (gerekiyorsa)";
-    public override string KeyNote => "Yalnız yukarıdaki adrese gönderilir. Kaydedilmez; adresi değiştirince ya da sayfa kapanınca silinir.";
+    public override string KeyNote => "Yalnız yukarıdaki adrese gönderilir. Kaydedilmez; adresi değiştirirsen yeniden yazman gerekir, sayfa kapanınca silinir.";
     public override string Connect => "Bağlan";
     public override string Disconnect => "Bağlantıyı kes";
 

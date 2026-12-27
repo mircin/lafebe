@@ -177,7 +177,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
-**The rules.** `dotnet test` runs 888 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 893 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 

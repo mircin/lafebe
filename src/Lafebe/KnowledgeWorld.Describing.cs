@@ -64,8 +64,8 @@ namespace Lafebe
         /// and no model is called.
         /// </summary>
         /// <remarks>
-        /// The text can still change when the person learns a secret: if other claims contradict the secret, they may
-        /// believe those less, and then they also speak differently about them. Whoever compares the texts of two days
+        /// The text can still change when the person learns a secret: if other claims contradict the secret, or if
+        /// it makes them think worse of somebody, they may speak differently about other claims. Whoever compares the texts of two days
         /// can notice that something happened.
         /// </remarks>
         /// <param name="personId">The person to describe.</param>

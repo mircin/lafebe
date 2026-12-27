@@ -228,7 +228,8 @@ public sealed class EnglishWording : Wording
     public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
         {
             "bir", "ve", "bu", "ben", "bana", "benim", "sen", "sana", "değil", "ne", "var", "yok", "için", "ama", "çok", "diye", "mi", "mı",
-            "şey", "hiç", "evet", "hayır", "kim", "kimse", "bilmem", "duydum", "duymadım", "merhaba", "hoş", "geldin", "ekmek", "ekmeği"
+            "şey", "hiç", "evet", "hayır", "kim", "kimse", "bilmem", "duydum", "duymadım", "merhaba", "hoş", "geldin", "ekmek", "ekmeği",
+            "çalıyor", "çalmıyor", "çalan", "hırsız", "dürüst", "iyi", "adam", "adamdır", "doğru", "yalan", "günaydın", "nasılsın", "köyde"
         };
 
     public override string TalkTitle => "Talk in your own words";
@@ -268,7 +269,7 @@ public sealed class EnglishWording : Wording
     public override string AddressNote => "The one filled in is Ollama on this computer. Any other address that works like OpenAI's is fine too. What you write and the open text of the villager are sent there.";
     public override string ModelLabel => "Name of the model";
     public override string ServiceKeyLabel => "Key (if needed)";
-    public override string KeyNote => "Sent only to the address above. It is not saved and is gone when you change the address or close the page.";
+    public override string KeyNote => "Sent only to the address above. It is not saved: you type it again for another address, and it is gone when you close the page.";
     public override string Connect => "Connect";
     public override string Disconnect => "Disconnect";
 

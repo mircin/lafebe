@@ -556,6 +556,9 @@ public class FreeTalkTests
     [InlineData("I’m sorry, I haven’t heard.")]
     [InlineData("Can't say, don't ask.")]
     [InlineData("Valla can’t say, don’t ask.")]
+    [InlineData("Yes, Halil is the thief.")]
+    [InlineData("He's a good baker, he doesn't steal.")]
+    [InlineData("Leave me alone.")]
     public void A_mix_with_English_is_not_shown_in_Turkish(string reply)
     {
         Assert.Null(VillagerVoice.Clean(reply, KnowsAll, Turkish, null));
@@ -566,6 +569,8 @@ public class FreeTalkTests
     [InlineData("Hoş geldin, buyur otur.")]
     [InlineData("I heard that ekmeği Halil çalıyor ama emin değilim.")]
     [InlineData("Hiç duymadım. Sen bir şey mi duydun?")]
+    [InlineData("Halil ekmek çalıyor.")]
+    [InlineData("Günaydın, nasılsın?")]
     public void A_mix_with_Turkish_is_not_shown_in_English(string reply)
     {
         Assert.Null(VillagerVoice.Clean(reply, KnowsAll, English, null));
