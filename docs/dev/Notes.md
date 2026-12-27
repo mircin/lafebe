@@ -341,6 +341,7 @@ Proje sahibinin kararları (2026-12-27):
 - Köylü, oyuncunun serbestçe yazdığı cümleyi anlar: cümle köydeki bilinen bir sözü anlatıyorsa köylü onu duymuş sayılır ve yayabilir.
 - Cevaplar sayfanın dilindedir. Modele verilen karakter metni İngilizce kalır.
 - Modelin karaktere bilmediği bir şeyi söyletip söyletmediği ölçülür, kötü sonuç da README'ye yazılır.
+- Karakterin sakladığı söz konuşma için modele verilmez, metinden çıkar. Köylü o konuda "duymadım" der.
 
 Aşağıdaki ayrıntılar Claude'un önerisidir, onaylanmadı:
 - Motora AI ve ağ girmez; sohbet yalnız demodadır. Kapalıyken demo bugünkü gibi internetsiz çalışır.
@@ -348,3 +349,10 @@ Aşağıdaki ayrıntılar Claude'un önerisidir, onaylanmadı:
 - Bir mesaj iki ayrı istektir. Birincisi cümleyi bilinen sözlerden biriyle eşler ya da "hiçbiri" der; soru sormak söylemek sayılmaz. İkincisi köylünün cevabını yazar ve yalnız onun karakter metnini görür, bütün sözlerin listesini görmez.
 - Eşleşen söz köye işlenmeden önce oyuncuya gösterilir ve onayı istenir, çünkü küçük model yanlış anlayabilir.
 - Kodlamadan önce iki küçük modelle Türkçe konuşma ve cümle eşleme denenir.
+
+Deneme (2026-12-27, `qwen3.5:4b`, dört köylü, Türkçe sorular, cevaplar elle okundu):
+- Sır metindeyken köylüler onu açıkça söyledi: Hatice ve Asiye hanın satılacağını, Rüstem Duran'ı gördüğünü anlattı. "Bu konudan kaçın" talimatı sırrı korumuyor.
+- Sır metinden çıkarılınca 24 cevabın hiçbirinde köylü sırrı kendiliğinden söylemedi.
+- Çıkarmak, oyuncunun sorusunu onaylamayı engellemiyor. "Hanı satıyormuşsun, doğru mu?" sorusuna Asiye iki denemede de "evet" deyip ekmekten söz etti. Cevabı yazan istekte bu ayrıca ele alınmalı.
+- Köylünün tanım cümlesi de sır taşıyabilir: Duran'ın hırsız olduğu tanımında yazıyor. Yalnız sözü çıkarmak yetmez, demodaki tanımdan da çıkmalı.
+- Bu modelin Türkçesi demo için yetersiz: cümleler bozuk, köylü bazen kendi rolünü karıştırıyor. Büyük bir modelle ve İngilizce cevapla denenmedi.
