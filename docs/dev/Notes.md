@@ -407,7 +407,7 @@ Hazır cümle dosyaları (proje sahibi istedi, 2026-12-27; ayrıntılar Claude'u
 - Saklama kuralı korunur: "duymadım" cümleleri saklayan ve duymayan için ortaktır. Etiketler bunu köylüye göre ayırır, ne bildiğine göre ayırmaz (bölüm 20).
 - Dosyalar `samples/Lafebe.Demo/Lines/turkce.txt` ve `english.txt`; programa gömülür, sayfa onlar için istek atmaz. Hata iletisi dosyanın dilindedir ve sayfanın yerinde görünür (`BrokenLines.razor`).
 - Sayılar eşit olmadığı için köylünün Türkçe ve İngilizce cümlesi artık birbirinin çevirisi olmayabilir. Cümle ekleyince ya da silince öteki köylülerin cümleleri de yer değiştirebilir.
-- Bir hikâyenin iki sorusu on köylüyle yirmi ayrı cümle çıkarabilir; bir başlığın altında yirmiden fazlası görünmez. Az kişinin söylediği başlıklarda (Halil'in kendisi için söyledikleri) sınır daha düşüktür.
+- Bir hikâyenin iki sorusu on köylüyle yirmi ayrı cümle çıkarabilir; bir başlığın altında yirmiden fazlası görünmez. Az kişinin söylediği başlıklarda sınır daha düşüktür (bölüm 20).
 - Testler kendi sabit cümlelerini kullanır (`FixedWording.cs`); dosyalar yalnız biçim, köylünün ağzından gösterilebilme ve yanlış kişi adı için denetlenir. Yanlış ad, Halil, Duran ya da Asiye hakkındaki başlıkta yalnız başka bir köylünün anılmasıdır; öteki başlıklarda ad serbesttir.
 - Bir cümle en çok 199 karakterdir: yalanlamayla yan yana gelince modelin 400 karakterlik sınırına sığar. UTF-8 olmayan dosya satır numarasıyla geri çevrilir.
 - Sır, gizli şey ya da (sır hikâyesinde) Asiye'nin ne anlattığı sorulunca cevabı kod verir. Bunun için listede madde vardır; model selam sayarsa sözcüklere bakılarak yine yakalanır. Bu cevabı model yeniden söylemez, cümle dosyadaki gibi gösterilir: gerçek denemede qwen "Bir şey mi saklıyorsun?" sorusuna "Evet" diye başladı. Model "ask" deyip konuyu boş bırakırsa cümle selam sayılır. "Senin için ne diyorlar?" sorusuna, hakkında söz olmayan köylü adına da kod "duymadım" der.
@@ -421,12 +421,13 @@ Proje sahibinin kararları (2026-12-27):
 
 Aşağıdaki ayrıntılar Claude'un önerisidir:
 - Köylülerin cinsiyeti, yaşı ve mesleği de düz bir metin dosyasında durur ve oradan değiştirilebilir.
-- Bir cümlede birden çok etiket varsa hepsi köylüye uymalıdır. Köylüye uyan etiketli cümle varsa o seçilir, yoksa etiketsiz olan. Köylüler olabildiğince farklı cümleler söyler.
+- Bir cümlede birden çok etiket varsa hepsi köylüye uymalıdır. Yer oldukça uyan her cümle bir köylüde çıkar; yer yetmezse etiketli olan önce gelir. Köylüler olabildiğince farklı cümleler söyler.
 - Etiketler köylünün ne bildiğinden, yalan söylediğinden ya da sır sakladığından etkilenmez. Aynı köylü hiç duymadığında da sakladığında da aynı cümleyi söyler.
 - Yapay zekâ bağlıysa köylünün etiketleri modele de verilir, o da buna göre konuşur.
 - Motor değişmez; etiketler demodadır.
 - Köylüler `samples/Lafebe.Demo/Lines/koyluler.txt` dosyasında, iki dil için tek dosyadır; hata iletisi iki dilde verilir. Dosya yalnız konuşmayı değiştirir, hikâyedeki rol ve sayfadaki unvan aynı kalır.
 - Huy sınırları motorun karakter metniyle aynıdır: 60 ve üstü sinirli, geveze, gururlu, inatçı, şüpheci; 40'ın altı sakin, sessiz, alçakgönüllü. Dürüstlük etiketi yoktur, çünkü yalancıyı ele verirdi.
-- Dağıtım (`LineChoice.cs`), önem sırasıyla: köylü bir hikâyenin iki sorusuna aynı cümleyi vermez; etiketli cümlesi olan onu kullanır; aynı cümleyi az kişi söyler; başlığın altında sonra gelen öne geçer. Tek etiketli cümlesi olan köylü öteki soruda etiketsiz cümle kullanır. Bir köylüye bir başlıktan en çok iki cümle düşer.
-- Cümle hangi soruya cevap olduğunu bilmez: "Kim olacak, Halil!" sözü "Halil için ne diyorlar?" sorusuna da düşebilir.
+- Dağıtım (`LineChoice.cs`), önem sırasıyla: köylü bir hikâyenin iki sorusuna aynı cümleyi vermez; yer (köylü × soru) oldukça uyan her cümle bir köylüde çıkar, bir cümle ancak hepsi kullanılınca tekrarlanır; aynı cümleyi az kişi söyler; etiketi çok olan, sonra dosyada altta yazılan öne geçer.
+- Yer yalnız o sözü o soruda söyleyebilen köylüye ayrılır (`VillagerLines` içindeki tablo). Tablo ölçümdür: üç hikâye, rastgele fısıltılarla binlerce deneme. "Duydum ama karışmam" cevabını yalnız Veli verdiği için o başlıktan iki cümle çıkar. Tabloda olmayan biri yine de o duruma düşerse kendine uyan bir cümle söyler.
+- Cümle hangi soruya cevap olduğunu bilmez; bu yüzden cümleler "Kim alıyor?" ve "Halil için ne diyorlar?" sorularının ikisine de uymalıdır.
 - Modele cinsiyet ve yaş "You are an old woman." diye verilir. Meslek köylünün tanımında zaten vardır; dosyada başka bir meslek yazılırsa o da eklenir.

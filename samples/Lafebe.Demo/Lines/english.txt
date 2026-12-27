@@ -11,13 +11,17 @@
 #   temper: hot-tempered, calm, talkative, quiet, proud, humble, stubborn, skeptical
 #   work: baker, miller, blacksmith, shepherd, headman, innkeeper, midwife, watchman, farmer, fisher, carpenter, tailor
 # The file koyluler.txt says who is a woman, old or a shepherd. The temper comes from the numbers of the villager by itself.
-# A villager uses sentences with fitting tags, or one without tags if there are none. Nobody says a sentence that fits
-# nobody. So leave a few sentences without tags under every heading. Brackets inside or at the end of a sentence are fine.
+# All the tags have to fit; a sentence that fits nobody is never heard. Villagers can use sentences without tags as well.
+# Leave a few of those under every heading. Brackets inside or at the end of a sentence are fine.
 #
 # Do not change the headings in square brackets. Lines that start with # and empty lines do not count.
 #
-# A villager always answers the same question with the same sentence. So your new sentence comes from one of them;
-# ask a few villagers to find out which. If you write many sentences, some may never be heard.
+# A villager always answers the same question with the same sentence. The sentences are shared out like this:
+#   Under one heading every villager gets at most two, one for each of the two questions in a story.
+#   While there is room, every sentence that fits is used by somebody. None is used twice before all of them are used.
+#   If there is no room for all, those with more tags come first, then those further down under the heading.
+#   Not everybody says everything: only Veli ever stays out of it, so two sentences of that heading are heard.
+# Write your new sentence at the end of the heading, then ask a few villagers both questions.
 # Save the file as UTF-8. To see the change, stop the demo and start it again.
 
 # Used by those who keep a secret, those who hide what they did and those who really heard nothing. So no
@@ -72,7 +76,7 @@ Halil steals the bread from the storehouse, just so you know.
 Halil is a thief. The bread from the storehouse goes to Halil.
 Let me tell you, it's Halil who steals the bread.
 (woman) Oh dear, didn't you know? Halil steals the bread.
-(hot-tempered) Who do you think? Halil! That's the bread thief!
+(hot-tempered) Halil? That's the bread thief! What more can I say!
 (talkative) You haven't heard yet? Halil steals the bread from the storehouse!
 (proud) I don't waste my words. Halil steals the bread.
 (quiet) Halil steals.
@@ -93,7 +97,7 @@ You won't easily find anyone as honest as Halil.
 (old) Halil is honest, my child. I won't hear a word against Halil.
 (young) Halil's honest. No way Halil would do that.
 (hot-tempered) Not one word against Halil! Halil is honest!
-(blacksmith) Halil is as true as iron, and honest.
+(blacksmith) Halil is as solid as iron, an honest soul.
 (quiet) Halil is honest.
 
 [They say Duran steals, I am not sure]
@@ -110,7 +114,7 @@ Duran steals the bread from the storehouse, just so you know.
 You know Duran, the night watchman? That's the bread thief.
 Let me tell you, it's Duran who steals the bread.
 (woman) Oh dear, didn't you know? Duran steals the bread.
-(hot-tempered) Who do you think? Duran! That's the bread thief!
+(hot-tempered) Duran? That's the bread thief! What more can I say!
 (talkative) You haven't heard yet? Duran steals the bread from the storehouse!
 (proud) I don't waste my words. Duran steals the bread.
 (quiet) Duran steals.
@@ -131,7 +135,7 @@ Let me tell you, Asiye is thinking of selling the inn and leaving.
 (woman) Oh dear, Asiye is thinking of selling the inn and leaving.
 (young) Asiye's thinking of selling the inn and moving away.
 (talkative) Shall I tell you something? Asiye is thinking of selling the inn and leaving!
-(quiet) Asiye is thinking of leaving. And of selling the inn.
+(quiet) Asiye is thinking of leaving. Selling the inn, too.
 
 [Halil speaking: I am honest]
 I'm honest. I would never touch what belongs to others.

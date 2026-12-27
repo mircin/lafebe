@@ -153,6 +153,122 @@ internal static class FixedWording
 
             """.Replace("\r", ""));
 
+    /// <summary>What the Turkish file held when most of its sentences had tags.</summary>
+    public static readonly string ManyTaggedLines = """
+        [Bir şey duymadım]
+        Valla benim kulağıma bir şey gelmedi.
+        Bana bir şey diyen olmadı.
+        Hiç duymadım. Sen bir şey mi duydun?
+        Ben bir şey duymadım, hayırdır?
+        (kadın) Ayol ben bir şey duymadım.
+        (erkek) Duymadım hemşerim, hayırdır?
+        (yaşlı) Bana bir şey söyleyen olmadı evladım.
+        (yaşlı, kadın) Duymadım yavrum, kim ne demiş ki?
+        (genç) Yoo, duymadım. Ne olmuş ki?
+        (sinirli) Nereden bileyim ben? Bir şey duymadım!
+        (geveze) Aa, benim kulağıma gelmedi! Ne olmuş, anlat hele.
+        (sessiz) Duymadım.
+        (gururlu) Bana kimse laf getirmez. Duymadım.
+        (fırıncı) Sabahtan beri fırının başındayım, bir şey duymadım.
+        (değirmenci) Değirmenin gürültüsünde laf mı duyulur? Bir şey duymadım.
+        (demirci) Örsün sesinden laf mı duyulur? Bir şey duymadım.
+        (çoban) Ben bütün gün koyunların peşindeyim, laf bana gelmez.
+        (muhtar) Bana gelip bir şey diyen olmadı.
+        (hancı) Handa laf çok olur ama ben bir şey duymadım.
+        (ebe) Ben doğuma koşarım, lafa değil. Bir şey duymadım.
+        (bekçi) Gece bekliyorum, gündüz uyuyorum. Bana laf gelmez.
+        [Duydum ama karışmam]
+        Bir şeyler konuşuluyor ama ben karışmam.
+        Kulağıma bir laf geldi de üstünde durmadım.
+        Köyde laf çok. Ben kendi işime bakarım.
+        (kadın) Aman, duydum bir şeyler ama bana ne ayol.
+        (erkek) Bir laf duydum ama karışmam hemşerim.
+        (yaşlı) Laf çok evladım. Bu yaştan sonra karışmam.
+        (genç) Bir şeyler dönüyor da ben hiç bulaşmam.
+        (sinirli) Duydum, ne olmuş? Beni karıştırma!
+        (sessiz) Duydum. Karışmam.
+        (çoban) Benim koyunlarım var, köyün lafına karışmam.
+        (muhtar) Kulağıma bir şey geldi ama lafla iş görmem ben.
+        [Halil çalıyormuş, emin değilim]
+        Ekmeği Halil çalıyor diyorlar ama doğru mu, bilmem.
+        Ekmeği Halil çalıyormuş diye duydum. Emin değilim.
+        Ekmeği çalan Halil diyorlar. Vebali söyleyenin boynuna.
+        (kadın) Ekmeği Halil çalıyor diyorlar ayol, doğru mu bilmem.
+        (yaşlı) Halil çalıyor diyorlar evladım. Doğru mu, bilemem.
+        (geveze) Dur anlatayım, ekmeği Halil çalıyormuş! Doğru mu, orasını bilmem.
+        (sessiz) Halil çalıyor diyorlar. Bilmem.
+        [Halil çalıyor, eminim]
+        Ambardaki ekmeği Halil çalıyor, haberin olsun.
+        Halil hırsızın teki. Ambardan ekmek çalıyor.
+        Bak sana söyleyeyim, ekmeği çalan Halil.
+        (kadın) Ekmeği Halil çalıyor ayol, haberin yok mu?
+        (sinirli) Halil var ya, ekmeği çalan o! Daha ne diyeyim!
+        (geveze) Sen daha duymadın mı? Ambardaki ekmeği Halil çalıyor!
+        (gururlu) Ben boşuna konuşmam. Ekmeği Halil çalıyor.
+        (sessiz) Halil çalıyor.
+        [Halil dürüstmüş, emin değilim]
+        Halil dürüst adam diyorlar. Doğrudur belki, ben bilemem.
+        Halil için dürüst diyen var. Ben arada kaldım.
+        Halil dürüst adammış, öyle duydum. Gerisini bilmem.
+        (yaşlı) Halil için dürüst diyorlar evladım. Ben bilemem.
+        (geveze) Halil dürüst adam diyen de var, biliyor musun? Ben karar veremedim.
+        (sessiz) Halil dürüst diyorlar. Bilmem.
+        [Halil dürüst, eminim]
+        Halil dürüst adamdır, kimsenin malına el uzatmaz.
+        Ben Halil'e kefilim, dürüst adamdır.
+        Halil gibi dürüst adamı zor bulursun.
+        (kadın) Halil'den hırsız mı olur ayol? Dürüst adamdır.
+        (yaşlı) Halil dürüsttür evladım, ona laf söyletmem.
+        (genç) Halil abi dürüst adamdır, yapmaz öyle şey.
+        (sinirli) Halil'e laf ettirmem! Dürüst adamdır!
+        (demirci) Halil demir gibi adamdır, dürüsttür.
+        (sessiz) Halil dürüsttür.
+        [Duran çalıyormuş, emin değilim]
+        Ekmeği Duran çalıyor diyorlar ama doğru mu, bilmem.
+        Ekmeği Duran çalıyormuş diye duydum. Emin değilim.
+        Ekmeği çalan Duran diyorlar. Vebali söyleyenin boynuna.
+        (kadın) Ekmeği Duran çalıyor diyorlar ayol, doğru mu bilmem.
+        (yaşlı) Duran çalıyor diyorlar evladım. Doğru mu, bilemem.
+        (geveze) Dur anlatayım, ekmeği Duran çalıyormuş! Doğru mu, orasını bilmem.
+        (sessiz) Duran çalıyor diyorlar. Bilmem.
+        [Duran çalıyor, eminim]
+        Ambardaki ekmeği Duran çalıyor, haberin olsun.
+        Gece bekçisi Duran var ya, ekmeği çalan o.
+        Bak sana söyleyeyim, ekmeği çalan Duran.
+        (kadın) Ekmeği Duran çalıyor ayol, haberin yok mu?
+        (sinirli) Duran var ya, ekmeği çalan o! Daha ne diyeyim!
+        (geveze) Sen daha duymadın mı? Ambardaki ekmeği Duran çalıyor!
+        (gururlu) Ben boşuna konuşmam. Ekmeği Duran çalıyor.
+        (sessiz) Duran çalıyor.
+        [Asiye gidiyormuş, emin değilim]
+        Asiye hanı satıp gitmeyi düşünüyormuş. Aslı var mı, bilmem.
+        Asiye köyden gidecek diyorlar, hanı da satacakmış. Emin değilim.
+        Bir laf dolaşıyor, Asiye hanı satmayı düşünüyormuş. Doğru mu, bilemem.
+        (kadın) Asiye hanı satıp gidecekmiş ayol, doğru mu bilmem.
+        (yaşlı) Asiye hanı satıp gidecek diyorlar evladım. Ben bilemem.
+        (geveze) Duydun mu, Asiye hanı satıp gitmeyi düşünüyormuş! Aslı var mı, bilmem.
+        (sessiz) Asiye gidecekmiş, hanı da satacakmış. Bilmem.
+        [Asiye gidiyor, eminim]
+        Asiye hanı satıp köyden gitmeyi düşünüyor.
+        Duymadın mı? Asiye hanı satmayı düşünüyor, köyden de gidecek.
+        Bak sana söyleyeyim, Asiye hanı satıp gitmeyi düşünüyor.
+        (kadın) Asiye hanı satıp gitmeyi düşünüyor ayol.
+        (genç) Asiye abla hanı satıp gitmeyi düşünüyor.
+        (geveze) Sana bir şey diyeyim mi? Asiye hanı satıp gitmeyi düşünüyor!
+        (sessiz) Asiye gitmeyi düşünüyor. Hanı satmayı da.
+        [Halil konuşuyor: ben dürüstüm]
+        Ben dürüst adamım, kimsenin malına el uzatmam.
+        Ben kimsenin hakkını yemem, bütün köy bilir.
+        Benim alnım açık, kimseden bir şey çalmadım.
+        (fırıncı) Ben alın terimle ekmek pişiririm, kimseninkini çalmam.
+        [Halil'e hırsız diyorlar, yalan]
+        Halil'e hırsız diyorlar, yalan.
+        [Duran'a hırsız diyorlar, yalan]
+        Duran'a hırsız diyorlar, yalan.
+        [Halil konuşuyor: bana hırsız diyorlar, yalan]
+        Bana hırsız diyorlar, yalan.
+        """.Replace("\r", "");
+
     public static readonly VillagerTags Tags = VillagerTags.Parse(Villagers);
 
     /// <summary>With tags, and as the page has it right now: for what must be true whatever is in the files.</summary>

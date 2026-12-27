@@ -200,7 +200,8 @@ public abstract class Wording
     /// <summary>Every sentence with which this villager can give an answer, without the accusation they deny.</summary>
     public IReadOnlyList<string> Lines(Answer answer, string villagerId) => _lines.Value.For(KindOf(answer, villagerId), villagerId);
 
-    private static LineKind KindOf(Answer answer, string villagerId) => (answer.Kind, answer.ClaimId) switch
+    /// <summary>The heading under which the sentences for an answer are.</summary>
+    public static LineKind KindOf(Answer answer, string villagerId) => (answer.Kind, answer.ClaimId) switch
     {
         (AnswerKind.Unheard, _) => LineKind.Unheard,
         (AnswerKind.StaysOut, _) => LineKind.StaysOut,
@@ -215,7 +216,8 @@ public abstract class Wording
         _ => throw new ArgumentException($"Unknown claim '{answer.ClaimId}'.", nameof(answer))
     };
 
-    private static LineKind DenialOf(string claimId, string villagerId) => claimId switch
+    /// <summary>The heading for an accusation that is mentioned and called a lie.</summary>
+    public static LineKind DenialOf(string claimId, string villagerId) => claimId switch
     {
         BreadStory.HalilSteals => villagerId == VillageData.Halil ? LineKind.AccusedWronglyThemselves : LineKind.HalilIsAccusedWrongly,
         BreadStory.DuranSteals => LineKind.DuranIsAccusedWrongly,

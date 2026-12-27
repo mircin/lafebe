@@ -167,8 +167,8 @@ public sealed class VillagerLines
     private readonly Dictionary<LineKind, List<Sentence>> _lines;
     private readonly VillagerTags _villagers;
 
-    /// <summary>For the headings where tags fit somebody: the sentences of each villager for the two questions of a story.</summary>
-    private readonly Dictionary<(LineKind, string), (string First, string Second)> _chosen = new();
+    /// <summary>What each villager says to the first (0) and the second (1) question of a story, for all who can be in the situation.</summary>
+    private readonly Dictionary<(LineKind, string, int), string> _chosen = new();
 
     private VillagerLines(Dictionary<LineKind, List<Sentence>> lines, VillagerTags villagers)
     {
@@ -177,13 +177,17 @@ public sealed class VillagerLines
         foreach (var (kind, sentences) in lines)
         {
             string[] speakers = SpeakersOf(kind).ToArray();
-            bool[] tagged = sentences.Select(sentence => sentence.Tags.Count > 0).ToArray();
-            bool[][] fits = speakers.Select(id => sentences.Select(sentence => Fits(sentence, id)).ToArray()).ToArray();
-            if (!fits.Any(own => own.Where((fit, line) => fit && tagged[line]).Any()))
-                continue;
-            var chosen = LineChoice.Choose(fits, tagged);
+            var chosen = LineChoice.Choose(
+                speakers.Select(id => sentences.Select(sentence => Fits(sentence, id)).ToArray()).ToArray(),
+                sentences.Select(sentence => sentence.Tags.Count).ToArray(),
+                speakers.Select(id => (Speakers[kind].First.Contains(id), Speakers[kind].Second.Contains(id))).ToArray());
             for (int i = 0; i < speakers.Length; i++)
-                _chosen.Add((kind, speakers[i]), (sentences[chosen[i].First].Text, sentences[chosen[i].Second].Text));
+            {
+                if (chosen[i].First is int first)
+                    _chosen.Add((kind, speakers[i], 0), sentences[first].Text);
+                if (chosen[i].Second is int second)
+                    _chosen.Add((kind, speakers[i], 1), sentences[second].Text);
+            }
         }
     }
 
@@ -199,29 +203,58 @@ public sealed class VillagerLines
     /// </summary>
     public string Choose(LineKind kind, string villagerId, Question question)
     {
-        bool second = (int)question % 2 == 1;
-        if (_chosen.TryGetValue((kind, villagerId), out var own))
-            return second ? own.Second : own.First;
+        int place = (int)question % 2;
+        if (_chosen.TryGetValue((kind, villagerId, place), out string? own))
+            return own;
 
-        // Without tags it goes round: neighbours use different sentences, and twenty are all in use with two questions.
+        // Not known to happen. If it does, any sentence that fits will do, but not the one for the other question.
         IReadOnlyList<string> lines = For(kind, villagerId);
-        int people = VillageData.People.Count;
-        int place = VillageData.People.TakeWhile(person => person.Id != villagerId).Count() + people * (int)question;
-        // Nobody should say the same to both questions.
-        if (second && people % lines.Count == 0)
-            place++;
-        return lines[place % lines.Count];
+        if (lines.Count == 0)
+            lines = this[kind];
+        _chosen.TryGetValue((kind, villagerId, 1 - place), out string? other);
+        List<string> others = lines.Where(line => line != other).ToList();
+        return others.Count == 0 ? lines[0] : others[place % others.Count];
     }
+
+    /// <summary>Whether this villager can be in this situation when they are asked this question.</summary>
+    public static bool CanSay(LineKind kind, string villagerId, Question question) =>
+        ((int)question % 2 == 0 ? Speakers[kind].First : Speakers[kind].Second).Contains(villagerId);
 
     private bool Fits(Sentence sentence, string villagerId) => sentence.Tags.IsSubsetOf(_villagers[villagerId]);
 
-    /// <summary>Who can be in this situation at all: Halil speaks of Halil only under headings of their own.</summary>
-    private static IEnumerable<string> SpeakersOf(LineKind kind) => VillageData.People.Select(person => person.Id).Where(id => kind switch
+    private static IEnumerable<string> SpeakersOf(LineKind kind) =>
+        VillageData.People.Select(person => person.Id).Where(id => Speakers[kind].First.Contains(id) || Speakers[kind].Second.Contains(id));
+
+    // Who was ever in which situation at the first and the second question of a story, in thousands of runs with all kinds
+    // of whispers. Nobody else gets a sentence there, or it would be lost: only Veli stays out of anything.
+    private static readonly IReadOnlyDictionary<LineKind, (string[] First, string[] Second)> Speakers = MeasuredSpeakers();
+
+    private static Dictionary<LineKind, (string[] First, string[] Second)> MeasuredSpeakers()
     {
-        LineKind.OwnHonesty or LineKind.AccusedWronglyThemselves => id == VillageData.Halil,
-        LineKind.SureHalilIsHonest or LineKind.HalilIsAccusedWrongly => id != VillageData.Halil,
-        _ => true
-    });
+        const string halil = VillageData.Halil, zeynep = VillageData.Zeynep, rustem = VillageData.Rustem, nazli = VillageData.Nazli,
+            cemal = VillageData.Cemal, duran = VillageData.Duran, asiye = VillageData.Asiye, idris = VillageData.Idris,
+            veli = VillageData.Veli, hatice = VillageData.Hatice;
+        static (string[], string[]) Both(params string[] people) => (people, people);
+        return new()
+        {
+            [LineKind.Unheard] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, veli, hatice),
+            [LineKind.StaysOut] = Both(veli),
+            [LineKind.UnsureHalilSteals] = Both(rustem, nazli, cemal, asiye, hatice),
+            [LineKind.SureHalilSteals] = Both(rustem, nazli, duran, asiye),
+            [LineKind.UnsureHalilIsHonest] = (new string[0], new[] { rustem, nazli, cemal, duran, asiye, hatice }),
+            [LineKind.SureHalilIsHonest] = (new[] { zeynep, nazli, cemal, asiye, idris, hatice },
+                new[] { zeynep, rustem, nazli, cemal, asiye, idris, hatice }),
+            [LineKind.UnsureDuranSteals] = (new[] { halil, zeynep, rustem, nazli, cemal, asiye, idris, hatice }, new string[0]),
+            [LineKind.SureDuranSteals] = (new[] { halil, zeynep, rustem, nazli, cemal, asiye, idris, hatice },
+                new[] { zeynep, rustem, nazli, cemal, asiye, idris, hatice }),
+            [LineKind.UnsureAsiyeLeaves] = Both(halil, zeynep, rustem, nazli, cemal, duran),
+            [LineKind.SureAsiyeLeaves] = Both(halil, zeynep, rustem, nazli, idris),
+            [LineKind.OwnHonesty] = Both(halil),
+            [LineKind.HalilIsAccusedWrongly] = Both(zeynep, nazli, cemal, asiye, idris, hatice),
+            [LineKind.DuranIsAccusedWrongly] = Both(rustem, nazli, asiye),
+            [LineKind.AccusedWronglyThemselves] = Both(halil)
+        };
+    }
 
     /// <summary>
     /// Reads headings in square brackets with one sentence per line under them, which may start with tags in
@@ -284,7 +317,8 @@ public sealed class VillagerLines
                 throw Wrong(headingAt[kind], file.EmptyHeading, file.Headings[kind]);
             string? silent = SpeakersOf(kind).FirstOrDefault(id => !sentences.Any(sentence => sentence.Tags.IsSubsetOf(villagers[id])));
             if (silent != null)
-                throw Wrong(headingAt[kind], file.NobodyLeft, file.Headings[kind], Wording.Turkish.Name(silent));
+                throw Wrong(headingAt[kind], file.NobodyLeft, file.Headings[kind],
+                    file == LineFile.Turkish ? Wording.Turkish.Name(silent) : Wording.English.Name(silent));
         }
         return new VillagerLines(lines, villagers);
     }

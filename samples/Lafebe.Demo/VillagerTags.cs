@@ -126,8 +126,9 @@ public sealed class VillagerTags
         Villager? missing = VillageData.People.FirstOrDefault(person => !tags.ContainsKey(person.Id));
         if (missing != null)
         {
-            string name = Wording.Turkish.Name(missing.Id);
-            throw Wrong(null, $"{name} eksik. Şöyle bir satır ekle: {name}: kadın", $"{name} is missing. Add a line like this: {name}: woman");
+            string turkish = Wording.Turkish.Name(missing.Id), english = Wording.English.Name(missing.Id);
+            throw Wrong(null, $"{turkish} eksik. Şöyle bir satır ekle: {turkish}: kadın",
+                $"{english} is missing. Add a line like this: {english}: woman");
         }
         return new VillagerTags(tags);
     }
