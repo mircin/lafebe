@@ -399,3 +399,8 @@ Aşağıdaki ayrıntılar Claude'un önerisidir:
 - Her durum için birkaç cümle vardır; aynı köylü aynı durumda hep aynı cümleyi söyler. Yalan söyleyen köylünün cevabı yalan olduğunu belli etmez.
 - Soru sormak köyü değiştirmez: söylenti yayılmaz, rastgelelik kaymaz.
 - README, motorun yapay zekâsız da kullanılabildiğini kısa ve derlenen bir örnekle anlatır.
+
+Hazır cümle dosyaları (proje sahibi istedi, 2026-12-27; ayrıntılar Claude'un önerisidir):
+- Köylülerin hazır cevapları koddan çıkar, her dil için düz bir metin dosyasında durur. Kod bilmeyen biri başlığın altına satır yazarak cümle ekler, siler ya da değiştirir.
+- Cümle eklemek hiçbir testi kırmaz; iki dilde sayıların eşit olması gerekmez. Boş ya da eksik bölüm, bilinmeyen başlık gibi hatalar dosya ve satırı söyleyerek anlaşılır biçimde bildirilir.
+- Saklama kuralı korunur: "duymadım" cümleleri herkes için ortaktır.
