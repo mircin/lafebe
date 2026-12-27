@@ -274,7 +274,10 @@ public sealed class TurkishWording : Wording
 
     public override string EnglishLanguageName => "Turkish";
     public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
-        { "the", "and", "is", "are", "you", "have", "not", "i", "that", "what", "it", "to", "of", "about", "heard" };
+        {
+            "i", "i'm", "i've", "i'll", "you", "they", "the", "and", "are", "was", "have", "don't", "haven't", "can't", "that", "this",
+            "what", "who", "with", "about", "but", "from", "know", "heard", "hello", "welcome", "stranger", "bread", "people", "nothing"
+        };
 
     public override string TalkTitle => "Kendi sözlerinle konuş";
     public override string TalkNeedsModel => "Bunun için bir yapay zekâ bağlaman gerekir. Bağlamadığın sürece hiçbir yere istek gitmez.";
@@ -290,7 +293,7 @@ public sealed class TurkishWording : Wording
     public override string Explain(NotTold reason) => reason switch
     {
         NotTold.FixedStory => "Bu hikâye kendi akışında ilerler, söylediğin köyde yayılmaz. Laf yaymak için “Senin fısıltın” bölümüne geç.",
-        NotTold.NotNow => "Bu söz köye yayılmadı. Yalnız en son günde, günde bir kez fısıldayabilirsin; son gün fısıldanmaz.",
+        NotTold.NotNow => "Bu söz köye yayılmadı. Yalnız en son oynanan günde, günde bir kez fısıldayabilirsin. Hikâyenin son gününde fısıldanmaz.",
         _ => ""
     };
 
@@ -313,7 +316,7 @@ public sealed class TurkishWording : Wording
     public override string AddressNote => "Yazılı olan, bu bilgisayardaki Ollama'nın adresi. OpenAI uyumlu başka bir adres de olur. Yazdıkların ve köylünün açık metni bu adrese gönderilir.";
     public override string ModelLabel => "Modelin adı";
     public override string ServiceKeyLabel => "Anahtar (gerekiyorsa)";
-    public override string KeyNote => "Yalnız yukarıdaki adrese gönderilir. Kaydedilmez, sayfa kapanınca silinir.";
+    public override string KeyNote => "Yalnız yukarıdaki adrese gönderilir. Kaydedilmez; adresi değiştirince ya da sayfa kapanınca silinir.";
     public override string Connect => "Bağlan";
     public override string Disconnect => "Bağlantıyı kes";
 
@@ -329,5 +332,5 @@ public sealed class TurkishWording : Wording
     public override string ModelTextTitle(string villagerId) => $"{Name(villagerId)} için yapay zekâya verilen metin";
     public override string? ModelTextNote => "Bu metin İngilizce, çünkü yapay zekâya bu dilde veriliyor.";
     public override string OpenTextTitle => "Sen konuşurken verilen metin";
-    public override string OpenTextNote => "Burada yalnız köylünün açıkça söyleyeceği şeyler var. Yapay zekâ sırrı ve yalanı bilmez, bu yüzden ele veremez.";
+    public override string OpenTextNote => "Burada yalnız köylünün açıkça söyleyeceği şeyler var. Köylünün bir şey sakladığı ya da yalan söylediği yapay zekâya söylenmez.";
 }

@@ -154,9 +154,12 @@ public static class Understanding
     }
 
     // Small models take "Halil mi çalıyor?" for a statement. The question mark and the Turkish question word do not lie.
-    private static readonly Regex TurkishQuestion =
-        new(@"(?<!\p{L})m[iıuü](s[iıuü]n|s[iıuü]n[iıuü]z|y[iıuü]m|y[iıuü]z|yd[iıuü]|ym[iıuü]ş|d[iıuü]r)?(?!\p{L})", RegexOptions.CultureInvariant);
+    // The word with all its endings: mi, misin, misiniz, miyim, miyiz, miydin, miydiniz, miymişsin, midir ...
+    private static readonly Regex TurkishQuestion = new(
+        @"(?<!\p{L})m[iıuü](s[iıuü]n([iıuü]z|l[ae]r)?|y[iıuü][mz]|yd[iıuü](m|n|k|n[iıuü]z|l[ae]r)?"
+        + @"|ym[iıuü]ş([iıuü][mz]|s[iıuü]n([iıuü]z)?|l[ae]r)?|d[iıuü]r(l[ae]r)?)?(?!\p{L})", RegexOptions.CultureInvariant);
 
     /// <summary>Whether the sentence is a question by its form alone.</summary>
-    public static bool IsQuestion(string sentence) => sentence.Contains('?') || TurkishQuestion.IsMatch(sentence);
+    public static bool IsQuestion(string sentence) => sentence.Contains('?')
+        || TurkishQuestion.IsMatch(sentence.Replace('İ', 'i').Replace('I', 'ı').ToLowerInvariant());
 }

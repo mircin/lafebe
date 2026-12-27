@@ -438,6 +438,19 @@ public class FreeTalkTests
     [InlineData("Ekmeği çalan sen misin", true)]
     [InlineData("Duran hırsız mıymış", true)]
     [InlineData("Doğru mudur", true)]
+    [InlineData("Hanı satıyor muydun", true)]
+    [InlineData("Ekmeği çalan sen miydin", true)]
+    [InlineData("Hırsız siz miydiniz", true)]
+    [InlineData("Halil hırsız mıydı", true)]
+    [InlineData("Çalan onlar mıydılar", true)]
+    [InlineData("Sen de mi görmüş müydün", true)]
+    [InlineData("Gidiyor muymuşsun", true)]
+    [InlineData("Haklı mıyım", true)]
+    [InlineData("Siz görüyor musunuz", true)]
+    [InlineData("HALİL Mİ ÇALIYOR", true)]
+    [InlineData("HALİL HIRSIZ MI", true)]
+    [InlineData("Halil midilliyle ekmek taşıyıp çalıyor", false)]
+    [InlineData("Halil çalıyor, midem bulandı", false)]
     [InlineData("Does Halil steal?", true)]
     [InlineData("Halil çalıyor", false)]
     [InlineData("Halil çalıyormuş, mısır da eksikmiş", false)]
@@ -504,6 +517,86 @@ public class FreeTalkTests
         string? shown = VillagerVoice.Clean(raw, Shown(VillageData.Nazli), Turkish, "Ekmeği Halil çalıyor diyorlar ama doğru mu, bilmem.");
         Assert.Equal(fits ? raw : null, shown);
     }
+
+    // Cut at the apostrophe, "Halil'i" and "I've" would leave words of the other language.
+    [Theory]
+    [InlineData("Halil'i severim, Halil'i herkes bilir.")]
+    [InlineData("Halil’i severim, Halil’i herkes bilir.")]
+    [InlineData("Halil'e sor, Halil'in işi bu, Halil'den iyi bilen yok.")]
+    [InlineData("Rüstem'i de Zeynep'i de İdris'i de tanırım.")]
+    [InlineData("Asiye'yi bilirim, Asiye'nin hanı köyün girişinde.")]
+    [InlineData("Of of, it havlıyor yine, is kokuyor ortalık.")]
+    [InlineData("Not aldım, o iş bende. Ben de öyle dedim, a be yabancı!")]
+    [InlineData("Hoş geldin, on beş yıldır bu köydeyim, daha ne olsun.")]
+    [InlineData("Ha şu mesele mi? Hatice'ye danış, Duran'a da uğra.")]
+    [InlineData("Valla iyiyim, sen nasılsın? Cemal'e selam söyle, Veli'yi de gör.")]
+    public void Good_Turkish_is_shown(string reply)
+    {
+        Assert.Equal(reply, VillagerVoice.Clean(reply, KnowsAll, Turkish, null));
+    }
+
+    [Theory]
+    [InlineData("I've known him for years, and I've never doubted him.")]
+    [InlineData("I’ve known Halil for years, and I’ve never doubted Halil.")]
+    [InlineData("Halil's bread is good. Rustem's flour too, and Zeynep's smile.")]
+    [InlineData("They've asked me, you've asked me, we've all asked.")]
+    [InlineData("Ben? No, there is no Ben here. Talk to Veli or Idris.")]
+    [InlineData("I'm fine, thank you. Didn't you see Nazli's cat?")]
+    [InlineData("Rüstem and Nazlı are close friends, ask İdris.")]
+    [InlineData("Hello, stranger. I'd say it's a quiet day, isn't it?")]
+    public void Good_English_is_shown(string reply)
+    {
+        Assert.Equal(reply, VillagerVoice.Clean(reply, KnowsAll, English, null));
+    }
+
+    [Theory]
+    [InlineData("Hoş geldin, what do you want?")]
+    [InlineData("Halil'i tanırım, but I don't know nothing about it.")]
+    [InlineData("Welcome stranger, köyümüze hoş geldin.")]
+    [InlineData("I’m sorry, I haven’t heard.")]
+    [InlineData("Can't say, don't ask.")]
+    [InlineData("Valla can’t say, don’t ask.")]
+    public void A_mix_with_English_is_not_shown_in_Turkish(string reply)
+    {
+        Assert.Null(VillagerVoice.Clean(reply, KnowsAll, Turkish, null));
+    }
+
+    [Theory]
+    [InlineData("Hello, ben Nazlı, hoş geldin.")]
+    [InlineData("Hoş geldin, buyur otur.")]
+    [InlineData("I heard that ekmeği Halil çalıyor ama emin değilim.")]
+    [InlineData("Hiç duymadım. Sen bir şey mi duydun?")]
+    public void A_mix_with_Turkish_is_not_shown_in_English(string reply)
+    {
+        Assert.Null(VillagerVoice.Clean(reply, KnowsAll, English, null));
+    }
+
+    // Every prepared sentence has to pass, or the model could not even repeat it.
+    [Fact]
+    public void Every_prepared_sentence_would_be_shown()
+    {
+        var claims = new[] { BreadStory.HalilSteals, BreadStory.HalilIsHonest, BreadStory.DuranSteals, SecretStory.AsiyeLeaves };
+        foreach (Wording words in Wording.All)
+        {
+            foreach (string claimId in claims)
+            {
+                foreach (AnswerKind kind in Enum.GetValues<AnswerKind>())
+                {
+                    foreach (string id in new[] { VillageData.Nazli, VillageData.Halil })
+                    {
+                        Assert.All(words.Lines(new Answer(kind, claimId), id),
+                            line => Assert.Equal(line, VillagerVoice.Clean(line, Shown(id), words, line)));
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Somebody who may mention everybody.</summary>
+    private static VillagerSnapshot KnowsAll => Shown(VillageData.Nazli) with
+    {
+        OpenText = string.Join(", ", VillageData.People.Select(person => person.Name))
+    };
 
     [Fact]
     public void Names_are_recognized_with_and_without_Turkish_letters()
@@ -698,9 +791,14 @@ public class FreeTalkTests
         public FakeServer(Func<string, HttpResponseMessage> answer) => _answer = answer;
         public List<(Uri Address, string? Authorization, string Body)> Requests { get; } = new();
 
+        /// <summary>What the browser was told about the last request.</summary>
+        public IDictionary<string, object>? Fetch { get; private set; }
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
         {
             string body = await request.Content!.ReadAsStringAsync(cancel);
+            request.Options.TryGetValue(new HttpRequestOptionsKey<IDictionary<string, object>>("WebAssemblyFetchOptions"), out var fetch);
+            Fetch = fetch;
             Requests.Add((request.RequestUri!, request.Headers.Authorization?.ToString(), body));
             return _answer(body);
         }
@@ -740,6 +838,61 @@ public class FreeTalkTests
         Assert.Equal("Merhaba", await model.Complete("", "", default));
         Assert.Equal("Merhaba", await model.Complete("", "", default));
         Assert.Equal(3, server.Requests.Count);
+    }
+
+    [Fact]
+    public async Task One_bad_request_does_not_switch_the_thinking_on_for_good()
+    {
+        bool broken = true;
+        var server = new FakeServer(_ => broken ? Answered("", HttpStatusCode.BadRequest) : Answered("{\"choices\":[{\"message\":{\"content\":\"Merhaba\"}}]}"));
+        OpenAiChatModel model = Connected(server);
+        await Assert.ThrowsAsync<ModelException>(() => model.Complete("", "", default));
+        broken = false;
+        await model.Complete("", "", default);
+
+        Assert.Equal(new[] { true, false, true }, server.Requests.Select(request => request.Body.Contains("reasoning_effort")));
+    }
+
+    // Otherwise the browser would carry the sentence, and perhaps the key, to wherever the service points.
+    [Fact]
+    public async Task The_browser_follows_no_redirect_and_sends_no_cookies()
+    {
+        var server = new FakeServer(_ => Answered("{\"choices\":[{\"message\":{\"content\":\"Merhaba\"}}]}"));
+        await Connected(server).Complete("", "", default);
+
+        Assert.Equal("error", server.Fetch!["redirect"]);
+        Assert.Equal("omit", server.Fetch["credentials"]);
+        Assert.Equal("no-referrer", server.Fetch["referrerPolicy"]);
+    }
+
+    [Theory]
+    [InlineData("application/json; charset=nonsense")]
+    [InlineData("application/json; charset=\"\"")]
+    public async Task A_wrong_charset_does_no_harm(string type)
+    {
+        HttpResponseMessage Typed(string body)
+        {
+            HttpResponseMessage answer = Answered(body);
+            answer.Content.Headers.Remove("Content-Type");
+            answer.Content.Headers.TryAddWithoutValidation("Content-Type", type);
+            return answer;
+        }
+
+        Assert.Equal("Günaydın", await Connected(new FakeServer(_ => Typed("\uFEFF{\"choices\":[{\"message\":{\"content\":\"Günaydın\"}}]}")))
+            .Complete("", "", default));
+        var problem = await Assert.ThrowsAsync<ModelException>(() => Connected(new FakeServer(_ => Typed("?"))).Complete("", "", default));
+        Assert.Equal(ModelTrouble.Nonsense, problem.Trouble);
+    }
+
+    [Fact]
+    public void The_key_of_one_address_is_not_kept_for_another()
+    {
+        var form = new ConnectionForm { Model = "small", Key = Key };
+        form.Address = form.Address;
+        Assert.Equal(Key, form.Key);
+
+        form.Address = "https://other.example/v1";
+        Assert.Equal(("", "small"), (form.Key, form.Model));
     }
 
     [Theory]

@@ -200,7 +200,7 @@ public abstract class Wording
     /// <summary>The name of the language in English, for the instructions of a model.</summary>
     public abstract string EnglishLanguageName { get; }
 
-    /// <summary>Common small words that show that a reply is in another language, in small letters.</summary>
+    /// <summary>Common words that show that a reply is in another language, in small letters. None of them is a word of this one.</summary>
     public abstract IReadOnlySet<string> ForeignWords { get; }
 
     public abstract string TalkTitle { get; }

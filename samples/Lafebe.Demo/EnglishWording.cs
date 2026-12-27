@@ -226,7 +226,10 @@ public sealed class EnglishWording : Wording
 
     public override string EnglishLanguageName => "English";
     public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
-        { "bir", "ve", "bu", "ben", "değil", "ne", "var", "yok", "için", "ama", "çok", "diye", "sen", "mi", "duymadım" };
+        {
+            "bir", "ve", "bu", "ben", "bana", "benim", "sen", "sana", "değil", "ne", "var", "yok", "için", "ama", "çok", "diye", "mi", "mı",
+            "şey", "hiç", "evet", "hayır", "kim", "kimse", "bilmem", "duydum", "duymadım", "merhaba", "hoş", "geldin", "ekmek", "ekmeği"
+        };
 
     public override string TalkTitle => "Talk in your own words";
     public override string TalkNeedsModel => "This needs a language model. Until you connect one, nothing is sent anywhere.";
@@ -242,7 +245,7 @@ public sealed class EnglishWording : Wording
     public override string Explain(NotTold reason) => reason switch
     {
         NotTold.FixedStory => "This story runs by itself, so what you tell does not spread. To spread something, go to “Your whisper”.",
-        NotTold.NotNow => "This did not spread. You can whisper once a day, only on the latest day and not on the last one.",
+        NotTold.NotNow => "This did not spread. You can whisper once a day, only on the latest day you played, and not on the last day of the story.",
         _ => ""
     };
 
@@ -265,7 +268,7 @@ public sealed class EnglishWording : Wording
     public override string AddressNote => "The one filled in is Ollama on this computer. Any other address that works like OpenAI's is fine too. What you write and the open text of the villager are sent there.";
     public override string ModelLabel => "Name of the model";
     public override string ServiceKeyLabel => "Key (if needed)";
-    public override string KeyNote => "Sent only to the address above. It is not saved and is gone when the page is closed.";
+    public override string KeyNote => "Sent only to the address above. It is not saved and is gone when you change the address or close the page.";
     public override string Connect => "Connect";
     public override string Disconnect => "Disconnect";
 
@@ -281,5 +284,5 @@ public sealed class EnglishWording : Wording
     public override string ModelTextTitle(string villagerId) => $"What a language model is told to play {Name(villagerId)}";
     public override string? ModelTextNote => null;
     public override string OpenTextTitle => "What it is told while you talk";
-    public override string OpenTextNote => "Only what the villager would say openly. The model knows neither secrets nor lies and cannot give them away.";
+    public override string OpenTextNote => "Only what the villager would say openly. The model is not told what the villager hides or that they lie.";
 }

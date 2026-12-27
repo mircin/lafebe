@@ -111,6 +111,31 @@ public sealed class ModelConnection
     }
 }
 
+/// <summary>What the visitor enters to connect a model.</summary>
+public sealed class ConnectionForm
+{
+    private string _address = ModelConnection.OllamaAddress;
+
+    /// <summary>Another address empties the key, so that the key of one service never goes to another by accident.</summary>
+    public string Address
+    {
+        get => _address;
+        set
+        {
+            if (value != _address)
+                Key = "";
+            _address = value;
+        }
+    }
+
+    public string Model { get; set; } = "";
+
+    public string Key { get; set; } = "";
+
+    /// <summary>Null, and why, if this cannot work.</summary>
+    public ModelConnection? Check(out ConnectionMistake mistake) => ModelConnection.From(Address, Model, Key, out mistake);
+}
+
 /// <summary>
 /// Any service with the chat address of OpenAI; Ollama has one too. The key goes to that address and nowhere else.
 /// </summary>
@@ -132,14 +157,15 @@ public sealed class OpenAiChatModel : IChatModel
     {
         try
         {
-            (HttpStatusCode status, string body) = await Send(instructions, message, cancel);
-            if (status == HttpStatusCode.BadRequest && !_plain)
+            (HttpStatusCode status, string body) = await Send(instructions, message, _plain, cancel);
+            bool plain = _plain;
+            if (status == HttpStatusCode.BadRequest && !plain)
             {
-                // Not every service knows every wish, so ask again without them, and leave them out from now on.
-                _plain = true;
-                (status, body) = await Send(instructions, message, cancel);
+                // Not every service knows every wish, so ask again without them.
+                plain = true;
+                (status, body) = await Send(instructions, message, plain, cancel);
             }
-            return status switch
+            string text = status switch
             {
                 HttpStatusCode.OK => ContentOf(body),
                 HttpStatusCode.Unauthorized => throw new ModelException(ModelTrouble.KeyRejected),
@@ -148,6 +174,9 @@ public sealed class OpenAiChatModel : IChatModel
                 HttpStatusCode.RequestTimeout or HttpStatusCode.GatewayTimeout => throw new ModelException(ModelTrouble.TooSlow),
                 _ => throw new ModelException(ModelTrouble.Refused)
             };
+            // Only now it is certain that the wishes were the problem, and they are left out from now on.
+            _plain = plain;
+            return text;
         }
         catch (Exception problem) when (problem is HttpRequestException or IOException)
         {
@@ -156,7 +185,7 @@ public sealed class OpenAiChatModel : IChatModel
         }
     }
 
-    private async Task<(HttpStatusCode, string)> Send(string instructions, string message, CancellationToken cancel)
+    private async Task<(HttpStatusCode, string)> Send(string instructions, string message, bool plain, CancellationToken cancel)
     {
         var body = new JsonObject
         {
@@ -166,7 +195,7 @@ public sealed class OpenAiChatModel : IChatModel
                 new JsonObject { ["role"] = "user", ["content"] = message }),
             ["stream"] = false
         };
-        if (!_plain)
+        if (!plain)
         {
             // "none" switches off the thinking of models such as qwen3.5 in Ollama.
             body["reasoning_effort"] = "none";
@@ -187,7 +216,11 @@ public sealed class OpenAiChatModel : IChatModel
         request.SetBrowserRequestOption("referrerPolicy", "no-referrer");
 
         using HttpResponseMessage response = await _http.SendAsync(request, cancel);
-        return (response.StatusCode, response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(cancel) : "");
+        if (!response.IsSuccessStatusCode)
+            return (response.StatusCode, "");
+        // JSON is always UTF-8, whatever the service says about it.
+        string text = Encoding.UTF8.GetString(await response.Content.ReadAsByteArrayAsync(cancel));
+        return (response.StatusCode, text.TrimStart('\uFEFF'));
     }
 
     private static string ContentOf(string body)

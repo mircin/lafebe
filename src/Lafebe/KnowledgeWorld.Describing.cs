@@ -57,12 +57,17 @@ namespace Lafebe
         }
 
         /// <summary>
-        /// A text from which a language model can speak for the person without being able to give anything away. It
-        /// contains only what this person would say openly. A secret they keep is left out, and so is whatever they are
-        /// silent about; a lie stands there like the truth. Nothing in the text shows that something is missing or
-        /// untrue: neither their honesty, nor what they think of others, nor who told them what. Nothing changes and no
-        /// model is called.
+        /// A text from which a language model can speak for the person without being told what they hide. It
+        /// contains only what this person would say openly, the same as the answers of <see cref="WhatWouldSay"/>. A secret they keep is left out, and so is whatever they are
+        /// silent about; a lie stands there like the truth. It does not mention that something is missing or
+        /// untrue, and says nothing about their honesty, what they think of others or who told them what. Nothing changes
+        /// and no model is called.
         /// </summary>
+        /// <remarks>
+        /// The text can still change when the person learns a secret: if other claims contradict the secret, they may
+        /// believe those less, and then they also speak differently about them. Whoever compares the texts of two days
+        /// can notice that something happened.
+        /// </remarks>
         /// <param name="personId">The person to describe.</param>
         /// <param name="publicDescription">
         /// Who they are, as anybody may know it. The description from SetPersonText is not used, because it may contain

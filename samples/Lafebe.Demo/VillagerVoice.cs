@@ -5,7 +5,7 @@ namespace Lafebe.Demo;
 
 /// <summary>
 /// Lets a model speak for a villager. What the villager answers is decided before; the model only puts it into other
-/// words. It is given nothing the villager would not say openly, so it cannot give away a secret or a lie.
+/// words. It is given nothing the villager would not say openly, neither a secret nor that something is a lie.
 /// </summary>
 public static class VillagerVoice
 {
@@ -46,7 +46,7 @@ public static class VillagerVoice
     }
 
     private static readonly Regex StageDirection = new(@"\*+[^*]*\*+|\([^()]*\)|\[[^\[\]]*\]");
-    private static readonly Regex Word = new(@"\p{L}+");
+    private static readonly Regex Word = new(@"\p{L}+(?:['’]\p{L}+)*"); // "Halil'i" is one word
     private static readonly Regex OutOfRole = new(
         @"language model|\bAI\b|artificial intelligence|yapay zek[aâ]|dil modeli", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
@@ -69,10 +69,15 @@ public static class VillagerVoice
             || text.IndexOfAny(new[] { '<', '>', '{', '}', '*', '`', '#', '|' }) >= 0
             || text.Any(sign => char.IsLetter(sign) && sign > '\u024F') // not the Latin alphabet
             || OutOfRole.IsMatch(text)
-            || Word.Matches(text).Count(match => words.ForeignWords.Contains(match.Value.ToLowerInvariant())) >= 2
+            || IsForeign(text, words)
             || !NamesFit(text, villager, prepared);
         return unusable ? null : text;
     }
+
+    // Two different words that only the other language has. Rather lets something odd through than refuses a good answer.
+    private static bool IsForeign(string text, Wording words) => Word.Matches(text)
+        .Select(match => match.Value.Replace('’', '\'').ToLowerInvariant()).Distinct()
+        .Count(words.ForeignWords.Contains) >= 2;
 
     /// <summary>
     /// A prepared answer has to keep its names and get no others: "Duran" in place of "Halil" is another answer.

@@ -58,10 +58,10 @@
     @if (_open)
     {
         <form class="settings" @onsubmit="Connect" autocomplete="off">
-            <label>@Words.AddressLabel <input type="url" inputmode="url" spellcheck="false" autocomplete="off" @bind="_address" /></label>
+            <label>@Words.AddressLabel <input type="url" inputmode="url" spellcheck="false" autocomplete="off" @bind="_form.Address" /></label>
             <p class="note">@Words.AddressNote</p>
-            <label>@Words.ModelLabel <input type="text" spellcheck="false" autocapitalize="off" autocomplete="off" @bind="_model" /></label>
-            <label>@Words.ServiceKeyLabel <input type="password" autocomplete="off" @bind="_key" /></label>
+            <label>@Words.ModelLabel <input type="text" spellcheck="false" autocapitalize="off" autocomplete="off" @bind="_form.Model" /></label>
+            <label>@Words.ServiceKeyLabel <input type="password" autocomplete="off" @bind="_form.Key" /></label>
             <p class="note">@Words.KeyNote</p>
             <div role="alert">
                 @if (_mistake != ConnectionMistake.None)
@@ -79,7 +79,8 @@
 </div>
 
 @code {
-    private string _sentence = "", _address = ModelConnection.OllamaAddress, _model = "", _key = "";
+    private string _sentence = "";
+    private readonly ConnectionForm _form = new();
     private ConnectionMistake _mistake;
     private bool _open;
     private ElementReference _panel;
@@ -135,7 +136,7 @@
 
     private async Task Connect()
     {
-        if (ModelConnection.From(_address, _model, _key, out _mistake) is not ModelConnection connection)
+        if (_form.Check(out _mistake) is not ModelConnection connection)
             return;
         Talk.Connect(new OpenAiChatModel(Http, connection));
         _open = false;
@@ -146,7 +147,7 @@
     private async Task Disconnect()
     {
         Talk.Disconnect();
-        _key = "";
+        _form.Key = "";
         _open = false;
         await Changed.InvokeAsync();
         await KeepFocus();
