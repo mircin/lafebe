@@ -52,6 +52,9 @@ public sealed class StoryPlayer
     /// </summary>
     public object Moment => _days[Day];
 
+    /// <summary>Another object whenever a story begins, also when the same one begins again.</summary>
+    public object Playthrough => _story;
+
     /// <summary>The claims that can be followed and whispered. What the visitor told themselves comes after the others.</summary>
     public IReadOnlyList<string> Claims => _story.Claims;
 
@@ -168,7 +171,9 @@ public sealed class StoryPlayer
         if (!CanWhisper)
             throw new InvalidOperationException("Nothing can be whispered now.");
         string? known = Claims.FirstOrDefault(claimId => Wording.All.Any(words =>
-            OwnRumor.IsSame(words.Sentence(claimId), rumor.Text) || OwnRumor.IsSame(words.Short(claimId), rumor.Text)));
+            OwnRumor.IsSame(words.Sentence(claimId), rumor.Text)
+            // Of the visitor's own, the short form is cut off: something longer would look the same.
+            || (!OwnRumor.IsOwn(claimId) && OwnRumor.IsSame(words.Short(claimId), rumor.Text))));
         if (known != null)
         {
             Whisper(known);

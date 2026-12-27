@@ -114,6 +114,9 @@ public sealed class EnglishWording : Wording
     };
     public override string CardFilled => "The model filled this in. Correct what is wrong.";
     public override string CardNotFilled => "The model could not fill this in completely. Please do the rest.";
+    public override string CardOriginal => "Your sentence:";
+    public override string CardRewritten => "The model wrote the name instead of “you”. Check whether it is right.";
+    public override string CardShortened => "Your sentence was too long, so its end is missing. Please check it.";
     public override string CardTell => "Whisper it";
     public override string CardCancel => "Cancel";
     public override string Explain(RumorMistake mistake) => mistake switch
@@ -126,6 +129,7 @@ public sealed class EnglishWording : Wording
     public override string LookingBack => "You are looking at an earlier day. You can whisper only on the latest one.";
     public override string GoToDay(int day) => $"Go to day {day}";
     public override string AfterWhisper => "Go to the next day to see whether it travels.";
+    public override string AlreadyWhispered => "You have whispered today. You can spread one thing a day.";
     public override string LastDay => "This is the last day. Restart to whisper again.";
     public override string YouWhispered(string villagerId) => $"You whispered to {Name(villagerId)}:";
 
@@ -181,6 +185,7 @@ public sealed class EnglishWording : Wording
     public override string TalkNeedsModel => "This needs a language model. Until you connect one, nothing is sent anywhere.";
     public override string TalkLabel(string villagerId) => $"Say something to {Name(villagerId)}";
     public override string Say => "Say it";
+    public override string Spread => "Spread as gossip";
     public override string Waiting(string villagerId) => $"{Name(villagerId)} is thinking…";
     public override string StopWaiting => "Never mind";
     public override string Understood(string villagerId) => $"Are you telling {Name(villagerId)} this:";

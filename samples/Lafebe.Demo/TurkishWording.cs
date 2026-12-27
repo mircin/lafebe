@@ -147,6 +147,9 @@ public sealed class TurkishWording : Wording
     };
     public override string CardFilled => "Kartı yapay zekâ doldurdu. Yanlış olanı düzelt.";
     public override string CardNotFilled => "Yapay zekâ kartı tam dolduramadı. Eksikleri sen tamamla.";
+    public override string CardOriginal => "Senin cümlen:";
+    public override string CardRewritten => "Yapay zekâ “sen” yerine adı yazdı. Laf doğru mu, kontrol et.";
+    public override string CardShortened => "Cümlen uzun olduğu için sonu kesildi. Kontrol et.";
     public override string CardTell => "Fısılda";
     public override string CardCancel => "Vazgeç";
     public override string Explain(RumorMistake mistake) => mistake switch
@@ -159,6 +162,7 @@ public sealed class TurkishWording : Wording
     public override string LookingBack => "Geçmiş bir güne bakıyorsun. Yalnız en son günde fısıldayabilirsin.";
     public override string GoToDay(int day) => $"{day}. güne git";
     public override string AfterWhisper => "Sonraki güne geç, laf yayılıyor mu gör.";
+    public override string AlreadyWhispered => "Bugün bir laf fısıldadın. Günde bir laf yayabilirsin.";
     public override string LastDay => "Bu son gün. Yeniden fısıldamak için hikâyeyi baştan al.";
     public override string YouWhispered(string villagerId) => $"{To(villagerId)} fısıldadın:";
 
@@ -229,6 +233,7 @@ public sealed class TurkishWording : Wording
     public override string TalkNeedsModel => "Bunun için bir yapay zekâ bağlaman gerekir. Bağlamadığın sürece hiçbir yere istek gitmez.";
     public override string TalkLabel(string villagerId) => $"{To(villagerId)} bir şey söyle";
     public override string Say => "Söyle";
+    public override string Spread => "Laf olarak yay";
     public override string Waiting(string villagerId) => $"{Name(villagerId)} düşünüyor…";
     public override string StopWaiting => "Vazgeç";
     public override string Understood(string villagerId) => $"{To(villagerId)} şunu mu söylüyorsun:";

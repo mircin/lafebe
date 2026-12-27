@@ -17,6 +17,7 @@
     </div>
 </header>
 
+@{ _card.Refresh(); }
 <main>
     <section class="story" aria-label="@_words.StoryLabel">
         <p class="intro">@_words.Introduction(_player.Kind)</p>
@@ -84,9 +85,9 @@
                     @* Of the visitor's own rumors only the one being followed, or the buttons would fill the screen of a phone. *@
                     @foreach (string claimId in _player.Claims.Where(id => !OwnRumor.IsOwn(id) || id == _player.FollowedId))
                     {
-                        <button @onclick="() => _player.Whisper(claimId)">“@_words.Short(claimId)”</button>
+                        <button class="@(OwnRumor.IsOwn(claimId) ? "own-rumor" : null)" @onclick="() => _player.Whisper(claimId)">“@_words.Short(claimId)”</button>
                     }
-                    <button class="own-words" aria-expanded="@Pressed(_card != null)" @onclick="ToggleCard">@_words.OwnWords</button>
+                    <button class="own-words" aria-expanded="@Pressed(_card.Draft != null)" @onclick="_card.Toggle">@_words.OwnWords</button>
                 }
                 else if (_player.IsLookingBack)
                 {
@@ -163,9 +164,9 @@
                 }
             </div>
         </div>
-        @if (_card != null && _player.CanWhisper)
+        @if (_card.Draft is RumorDraft draft && _player.CanWhisper)
         {
-            <RumorCard @key="_card" Draft="_card" Words="_words" VillagerId="@_player.SelectedId" Told="TellCard" Cancelled="CloseCard" />
+            <RumorCard @key="draft" Draft="draft" Words="_words" VillagerId="@_player.SelectedId" Told="TellCard" Cancelled="CloseCard" />
         }
         <TalkPanel Talk="_talk" Words="_words" VillagerId="@_player.SelectedId" Changed="StateHasChanged" />
         <div class="sides">
@@ -216,6 +217,9 @@
     /// <summary>The language to show first; the first one when omitted.</summary>
     [Parameter] public Wording? Words { get; set; }
 
+    /// <summary>The card of the <see cref="Player"/> to show first; closed when omitted.</summary>
+    [Parameter] public OwnCard? Card { get; set; }
+
     /// <summary>The talk with the <see cref="Player"/> to show first; without a model when omitted.</summary>
     [Parameter] public FreeTalk? Talk { get; set; }
 
@@ -223,6 +227,7 @@
     {
         _player = Player ?? new StoryPlayer();
         _talk = Talk ?? new FreeTalk(_player);
+        _card = Card ?? new OwnCard(_player);
         _words = Words ?? Wording.All[0];
     }
 
@@ -235,25 +240,21 @@
         await Browser.SetValueAsync("document.documentElement.lang", _words.Code);
     }
 
-    /// <summary>The card that the visitor fills in without a model; null while it is closed.</summary>
-    private RumorDraft? _card;
+    private OwnCard _card = null!;
     private ElementReference _whisper;
-
-    private void ToggleCard() => _card = _card == null ? new RumorDraft() : null;
 
     private async Task TellCard()
     {
-        if (_card?.Finish() is not OwnRumor rumor || !_player.CanWhisper)
+        if (!_card.Tell())
             return;
         _talk.Stop();
-        _player.Whisper(rumor);
         await CloseCard();
     }
 
     // The card is gone; the keyboard goes back to where it was opened, and the answer of the villager is there.
     private async Task CloseCard()
     {
-        _card = null;
+        _card.Close();
         await _whisper.FocusAsync();
     }
 

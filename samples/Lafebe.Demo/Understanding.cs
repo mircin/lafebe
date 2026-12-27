@@ -174,14 +174,17 @@ public static class Understanding
     /// <summary>Asks the model.</summary>
     /// <exception cref="ModelException">No answer, or one that is not on the list.</exception>
     public static async Task<Meaning> Read(
-        IChatModel model, StoryKind kind, string villagerId, string sentence, CancellationToken cancel, IReadOnlyList<string>? own = null)
+        IChatModel model, StoryKind kind, string villagerId, string sentence, CancellationToken cancel, IReadOnlyList<string>? own = null,
+        bool asGossip = false)
     {
         string answer = await model.Complete(Instructions(kind, own), Quoted(sentence), cancel);
-        return Parse(answer, kind, villagerId, sentence, own) ?? throw new ModelException(ModelTrouble.Nonsense);
+        return Parse(answer, kind, villagerId, sentence, own, asGossip) ?? throw new ModelException(ModelTrouble.Nonsense);
     }
 
     /// <summary>What the answer of the model means; null if it is not one of the possible answers.</summary>
-    public static Meaning? Parse(string answer, StoryKind kind, string villagerId, string sentence, IReadOnlyList<string>? own = null)
+    /// <param name="asGossip">The visitor said that they tell it, so that it cannot be a question.</param>
+    public static Meaning? Parse(string answer, StoryKind kind, string villagerId, string sentence, IReadOnlyList<string>? own = null,
+        bool asGossip = false)
     {
         own ??= Array.Empty<string>();
         string? json = FirstObject(VillagerVoice.WithoutThinking(answer) ?? "");
@@ -207,7 +210,7 @@ public static class Understanding
         {
             string? named = VillageData.People.Select(person => person.Id).FirstOrDefault(VillagerVoice.NamesIn(sentence).Contains);
             Question question = Conversation.QuestionAbout(named);
-            if (!IsQuestion(WithoutOpening(sentence)))
+            if (!IsQuestion(WithoutAsides(sentence)))
                 return new Meaning(question, NothingHeard: true, IsNew: true);
             // Whoever asks about something nobody told gets no answer that a model could make up.
             return secret ? AboutSecret(kind) : new Meaning(question, NothingHeard: named == null || !IsAbout(own, named));
@@ -228,7 +231,7 @@ public static class Understanding
             meaning = new Meaning(Conversation.QuestionAbout(villagerId));
         if (meaning.NothingHeard && secret)
             meaning = AboutSecret(kind);
-        bool told = act == "tell" && entry.CanBeTold && !IsQuestion(sentence);
+        bool told = act == "tell" && entry.CanBeTold && (asGossip || !IsQuestion(sentence));
         return meaning with { ToldId = told ? meaning.ToldId : null, Exactly = meaning.Exactly || secret };
     }
 
@@ -261,7 +264,7 @@ public static class Understanding
         new[] { InTurkishSmallLetters(sentence), sentence.ToLowerInvariant() }.Any(text =>
             SecretWord.IsMatch(text) || (kind == StoryKind.Secret && AsiyeTold.IsMatch(text)));
 
-    private static string InTurkishSmallLetters(string text) => text.Replace('İ', 'i').Replace('I', 'ı').ToLowerInvariant();
+    internal static string InTurkishSmallLetters(string text) => text.Replace('İ', 'i').Replace('I', 'ı').ToLowerInvariant();
 
     // Small models take "Halil mi çalıyor?" for a statement. The question mark and the Turkish question word do not lie.
     // The word with all its endings: mi, misin, misiniz, miyim, miyiz, miydin, miydiniz, miymişsin, midir ...
@@ -273,6 +276,22 @@ public static class Understanding
     private static readonly Regex Opening = new(
         @"^\W*(hiç )?(duydun mu|duydunuz mu|biliyor musun|biliyor musunuz|haberin var mı|haberiniz var mı|did you hear|did you know|have you heard|do you know|guess what)"
         + @"(\W+(that\W+)?)(?=[\w'’]+[,\s]+\w)(?!(who|what|where|when|why|how|if|whether|about|anything)\b)", RegexOptions.CultureInvariant);
+
+    // "Cemal is leaving, have you heard?"
+    private static readonly Regex Closing = new(
+        @"(?<=\w\W+\w.*)[,.;!]\s*(duydun mu|duydunuz mu|biliyor musun|biliyor musunuz|haberin var mı|haberiniz var mı|did you hear|did you know|have you heard)\W*$",
+        RegexOptions.CultureInvariant);
+
+    /// <summary>The sentence, in small letters if anything was cut, without "have you heard" and the like around the news.</summary>
+    internal static string WithoutAsides(string sentence)
+    {
+        foreach (string text in new[] { InTurkishSmallLetters(sentence), sentence.ToLowerInvariant() })
+        {
+            if (Closing.Match(text) is { Success: true } match)
+                return text[..match.Index];
+        }
+        return WithoutOpening(sentence);
+    }
 
     private static string WithoutOpening(string sentence)
     {

@@ -5,6 +5,11 @@
     {
         <p class="note">@(Draft.IsFilled ? Words.CardFilled : Words.CardNotFilled)</p>
     }
+    @if (Draft.Original != null)
+    {
+        <p>@Words.CardOriginal <q>@Draft.Original</q></p>
+        <p class="note">@(Draft.IsRewritten ? Words.CardRewritten : Words.CardShortened)</p>
+    }
     <label>@Words.CardText
         <input type="text" maxlength="@OwnRumor.LongestText" aria-describedby="@(_id)-note" autocomplete="off" @bind="Draft.Text" @bind:event="oninput" @ref="_text" />
     </label>

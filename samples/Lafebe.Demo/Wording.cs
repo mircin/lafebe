@@ -160,6 +160,10 @@ public abstract class Wording
     public abstract string Level(RumorLevel level);
     public abstract string CardFilled { get; }
     public abstract string CardNotFilled { get; }
+    /// <summary>Before the sentence of the visitor when the card holds something else.</summary>
+    public abstract string CardOriginal { get; }
+    public abstract string CardRewritten { get; }
+    public abstract string CardShortened { get; }
     public abstract string CardTell { get; }
     public abstract string CardCancel { get; }
     public abstract string Explain(RumorMistake mistake);
@@ -168,6 +172,11 @@ public abstract class Wording
     public abstract string GoToDay(int day);
     public abstract string AfterWhisper { get; }
     public abstract string LastDay { get; }
+    public abstract string AlreadyWhispered { get; }
+
+    /// <summary>Why nothing can be whispered now; null if it can.</summary>
+    public string? WhyNoWhisper(StoryPlayer player) =>
+        player.CanWhisper ? null : player.IsLookingBack ? LookingBack : player.IsOver ? LastDay : AlreadyWhispered;
 
     /// <summary>Stands before the whispered sentence in the list of what happened.</summary>
     public abstract string YouWhispered(string villagerId);
@@ -300,6 +309,7 @@ public abstract class Wording
     public abstract string TalkNeedsModel { get; }
     public abstract string TalkLabel(string villagerId);
     public abstract string Say { get; }
+    public abstract string Spread { get; }
     public abstract string Waiting(string villagerId);
     public abstract string StopWaiting { get; }
 

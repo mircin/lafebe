@@ -67,4 +67,4 @@
 - "Duran nöbette uyuyor" sıradan 3,8, şaşırtıcı 0,8, inanılmaz 0,0 inanan. İnanılmaz lafı herkes duyuyor ama kimse inanmıyor.
 - Laf Veli'ye söylenirse orada kalıyor: 1,0 duyan, 0 inanan. Cemal'in kendisine söylenirse 8,5 duyan, 1,8 inanan.
 - Laf hemen hemen her denemede bütün köye ulaşıyor; kimin duyduğu değil, kimin inandığı değişiyor. Sayılar hikâye tutsun diye oynatılmadı.
-- Kart isteği yalnız sahte modelle denendi. Gerçek küçük modelin "yeni laf" ile selamı ayırıp ayıramadığı ve kartı doğru doldurup doldurmadığı ölçülmedi.
+- Gerçek qwen3.5:4b yeni laf ile selamı güvenle ayıramıyor (18 lafın 4'ü); "Laf olarak yay" düğmesi bu yüzden eklendi. Düzeltmeden sonra gerçek modelle yeniden denenmedi.

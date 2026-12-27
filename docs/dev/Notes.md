@@ -458,3 +458,11 @@ Yazarken alınan kararlar (İş 21, yine öneri):
 - Aynı laf karşılaştırması büyük/küçük harfe, noktalamaya ve Türkçe harflere bakmaz. Eşleşirse karttaki öteki seçimler yok sayılır, ilk söylenen geçerlidir.
 - Köylü ziyaretçinin lafıyla ilgili cevabı model bağlıyken de hazır kalıpla verir; model lafı başka sözlerle değiştirirse kod bunu denetleyemez.
 - Model cümleyi hazır fısıltılardan biri sanırsa ziyaretçi "Hayır, başka bir laf" düğmesiyle boş karta geçer.
+
+Gerçek modelle denemeden sonra düzeltilenler (2026-12-28). qwen3.5:4b 18 yeni lafın yalnız 4'ünü laf saydı ve kart doldururken cümleleri bozdu:
+- Yazı kutusunun yanında iki düğme vardır. "Söyle" (Enter da odur) sohbettir. "Laf olarak yay" modelin cümleyi ne sandığına bakmadan onaya götürür: model hazır sözlerden birini tanırsa o söz önerilir, yoksa kart açılır. Modele ulaşılamazsa kart ikinci istek gönderilmeden açılır.
+- Karttaki laf ziyaretçinin kendi cümlesidir. Modelin metni yalnız cümle dinleyene "sen" diyorsa ve metin aynı cümlenin adla yazılmış hâliyse kullanılır; kod adları, sözcükleri ve olumsuzluğu karşılaştırır. O zaman kartta asıl cümle de görünür.
+- Kod "sen"i sözcüklerden ve kesin fiil eklerinden tanır. "Koyunların hasta" tanınır, "Koyunların sütü bozuk" tanınmaz; "Annen hasta" gibi emin olunamayan cümle olduğu gibi kalır ve "kimse" önerilir.
+- Cümlede tek ad varsa laf onun hakkındadır. Birden çok ad varsa modelin seçimi bunlardan biriyse geçerlidir. Ad ve "sen" yoksa "kimse" önerilir. Küçük harfle yazılmış ad da sayılır; "duran", "veli" ve "nazlı" küçük harfle başka anlama da geldiği için o zaman model karar verir.
+- Model lafı başka birine yakıştırdıysa verdiği iyi/kötü de sayılmaz, ziyaretçi seçer.
+- Elle açılan kart köylü, deneme ya da hikâye değişince kapanır (`OwnCard.cs`).

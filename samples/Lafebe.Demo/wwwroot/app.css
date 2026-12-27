@@ -160,7 +160,9 @@ main q, main pre, .stance, .whisper button { overflow-wrap: anywhere; }
 .talk-panel .settings-button { border: 0; padding-inline: 0; color: var(--quiet); text-decoration: underline; text-underline-offset: 4px; }
 input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 16px; color: inherit; background: transparent; border: 1px solid var(--line-near); border-radius: 4px; }
 input::placeholder { color: var(--quiet); opacity: 1; }
-.say { display: flex; gap: 8px; }
+.say { display: flex; flex-wrap: wrap; gap: 8px; }
+.say input { flex: 1 1 160px; min-width: 0; }
+.say .note { width: 100%; margin: 0; }
 .say button { flex: none; }
 .exchange:not(:has(p)) { display: none; }
 .exchange { padding-left: 12px; border-left: 2px solid var(--text); overflow-wrap: anywhere; }
@@ -229,6 +231,7 @@ pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color:
     .whisper { gap: 4px 6px; }
     .whisper p { width: 100%; text-align: center; }
     .whisper .own-words { flex-basis: 100%; }
+    .whisper .own-rumor { white-space: normal; }
     .whisper button { flex: 1; padding: 0 4px; font-size: 15px; white-space: nowrap; }
 
     /* The village comes first; the small print goes to the end of the page. */

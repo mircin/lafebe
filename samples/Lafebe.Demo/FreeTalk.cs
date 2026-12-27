@@ -94,8 +94,19 @@ public sealed class FreeTalk
 
     private bool IsStillThere(Turn turn) => turn.Moment == _player.Moment && turn.VillagerId == _player.SelectedId;
 
+    /// <summary>The village that is talked with.</summary>
+    public StoryPlayer Player => _player;
+
+    /// <summary>
+    /// The visitor wants the village to talk about this. Always ends in something to confirm: a claim that the story has
+    /// already if the model recognizes one, otherwise the card. Does nothing when nothing can be whispered.
+    /// </summary>
+    public Task Spread(string sentence, Wording words) => _player.CanWhisper ? Say(sentence, words, asGossip: true) : Task.CompletedTask;
+
     /// <summary>Says something to the chosen villager. Ends when the answer is there or it is clear that none comes.</summary>
-    public async Task Say(string sentence, Wording words)
+    public Task Say(string sentence, Wording words) => Say(sentence, words, asGossip: false);
+
+    private async Task Say(string sentence, Wording words, bool asGossip)
     {
         sentence = new string(sentence.Select(sign => char.IsControl(sign) ? ' ' : sign).ToArray()).Trim();
         if (sentence.Length > LongestSentence)
@@ -107,8 +118,19 @@ public sealed class FreeTalk
         Exchange = new Exchange(sentence, IsWaiting: true);
         await Follow(turn, async () =>
         {
-            Meaning meaning = await Patiently(turn, cancel => Understanding.Read(
-                _model, _player.Kind, turn.VillagerId, sentence, cancel, _player.OwnClaims));
+            Meaning meaning;
+            // Whoever cannot be reached for the first request is not asked a second time.
+            bool canAskAgain = true;
+            try
+            {
+                meaning = await Patiently(turn, cancel => Understanding.Read(
+                    _model, _player.Kind, turn.VillagerId, sentence, cancel, _player.OwnClaims, asGossip));
+            }
+            catch (ModelException problem) when (asGossip)
+            {
+                meaning = Meaning.SmallTalk;
+                canAskAgain = problem.Trouble == ModelTrouble.Nonsense;
+            }
             if (!IsCurrent(turn))
                 return;
             if (meaning.ToldId != null && _player.CanWhisper)
@@ -116,16 +138,17 @@ public sealed class FreeTalk
                 Exchange = new Exchange(sentence, ToConfirm: meaning);
                 return;
             }
-            if (meaning.IsNew && _player.CanWhisper)
+            if ((meaning.IsNew || asGossip) && _player.CanWhisper)
             {
-                RumorDraft draft;
+                RumorDraft draft = RumorReading.Empty(sentence, isFromModel: true);
                 try
                 {
-                    draft = await Patiently(turn, cancel => RumorReading.Read(_model, turn.VillagerId, sentence, cancel));
+                    if (canAskAgain)
+                        draft = await Patiently(turn, cancel => RumorReading.Read(_model, turn.VillagerId, sentence, cancel));
                 }
                 catch (ModelException)
                 {
-                    draft = RumorReading.Empty(sentence, isFromModel: true);
+                    // The card is there without the model too.
                 }
                 if (IsCurrent(turn))
                     Exchange = new Exchange(sentence, Draft: draft);

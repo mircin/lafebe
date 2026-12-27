@@ -103,7 +103,8 @@ namespace Lafebe.Village
         /// </summary>
         public static bool IsSame(string text, string other) => Letters(text) == Letters(other);
 
-        private static string Letters(string text)
+        /// <summary>Only the letters and digits, small and without the special letters of Turkish.</summary>
+        public static string Letters(string text)
         {
             const string special = "ıİIüÜöÖşŞçÇğĞâÂîÎûÛ", simple = "iiiuuoossccggaaiiuu";
             var letters = new StringBuilder();

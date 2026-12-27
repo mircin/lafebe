@@ -43,6 +43,12 @@ public sealed class RumorDraft
     /// <summary>Whether the model filled in everything that is needed.</summary>
     public bool IsFilled { get; set; }
 
+    /// <summary>The sentence of the visitor if the card does not hold it word for word; otherwise null.</summary>
+    public string? Original { get; init; }
+
+    /// <summary>Whether a model wrote the text, because the sentence says "you". Otherwise it was only too long.</summary>
+    public bool IsRewritten { get; init; }
+
     /// <summary>Whether it is about somebody, so that good or bad matters.</summary>
     public bool IsAboutSomebody => About != "" && About != Nobody;
 

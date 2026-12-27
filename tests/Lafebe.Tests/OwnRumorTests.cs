@@ -214,6 +214,54 @@ public class OwnRumorTests
     }
 
     [Fact]
+    public void A_longer_rumor_with_the_same_beginning_is_another_one()
+    {
+        // Its short form on the button is exactly the second one.
+        const string beginning = "Cemal köyün parasını yiyor";
+        StoryPlayer player = Told(new OwnRumor(beginning + " ve sonra kaçacak.", VillageData.Cemal, Tone.Bad));
+        Assert.Equal(beginning + "…", Turkish.Short(player.OwnClaims[0]));
+        player.NextDay();
+        player.Whisper(new OwnRumor(beginning + ".", VillageData.Cemal, Tone.Bad));
+        Assert.Equal(2, player.OwnClaims.Count);
+        Assert.Equal(beginning + ".", Turkish.Sentence(player.FollowedId));
+    }
+
+    [Fact]
+    public async Task The_card_opened_by_hand_closes_with_its_villager_and_its_run()
+    {
+        foreach (Action<StoryPlayer> change in new Action<StoryPlayer>[]
+        {
+            player => player.Restart(), player => player.NewRun(), player => player.Select(VillageData.Idris),
+            player => { player.Choose(StoryKind.Secret); player.Choose(StoryKind.Whisper); }
+        })
+        {
+            var player = new StoryPlayer(StoryKind.Whisper, 1);
+            var card = new OwnCard(player);
+            Task<string> Page() => Render<App>(new() { ["Player"] = player, ["Words"] = Turkish, ["Card"] = card });
+            card.Toggle();
+            Assert.Contains("<form class=\"card\"", await Page());
+            change(player);
+            Assert.DoesNotContain("<form class=\"card\"", await Page());
+            Assert.Null(card.Draft);
+        }
+    }
+
+    [Fact]
+    public void The_card_opened_by_hand_is_told_only_when_it_is_complete()
+    {
+        var player = new StoryPlayer(StoryKind.Whisper, 1);
+        var card = new OwnCard(player);
+        card.Toggle();
+        card.Draft!.Text = CemalSteals;
+        Assert.False(card.Tell());
+        Assert.Empty(player.OwnClaims);
+        (card.Draft.About, card.Draft.Tone) = (VillageData.Cemal, Tone.Bad);
+        Assert.True(card.Tell());
+        Assert.Single(player.OwnClaims);
+        Assert.Null(card.Draft);
+    }
+
+    [Fact]
     public void A_ready_whisper_in_the_visitors_words_is_that_whisper()
     {
         foreach (string claimId in new WhisperStory().Claims)
@@ -359,7 +407,7 @@ public class OwnRumorTests
         await talk.Say(NewGossip, Turkish);
 
         RumorDraft card = talk.Exchange!.Draft!;
-        Assert.Equal((CemalSteals, VillageData.Cemal, Tone.Bad, RumorLevel.Surprising, true),
+        Assert.Equal((NewGossip, VillageData.Cemal, Tone.Bad, RumorLevel.Surprising, true),
             (card.Text, card.About, card.Tone!.Value, card.Level, card.IsFilled));
         Assert.Equal(2, model.Requests.Count);
         Assert.Equal(before, Look(player));
@@ -389,10 +437,6 @@ public class OwnRumorTests
     [InlineData("{\"text\":\"Cemal çalıyor.\",\"about\":\"Cemal, Halil\",\"tone\":\"bad\",\"level\":\"ordinary\"}")]
     [InlineData("{\"text\":\"Cemal çalıyor.\",\"about\":\"Cemal\",\"tone\":\"awful\",\"level\":\"ordinary\"}")]
     [InlineData("{\"text\":\"Cemal çalıyor.\",\"about\":\"Cemal\",\"tone\":\"bad\",\"level\":\"99\"}")]
-    [InlineData("{\"text\":\"Cemal ile Asiye çalıyor.\",\"about\":\"Cemal\",\"tone\":\"bad\",\"level\":\"ordinary\"}")] // Asiye was not named
-    [InlineData("{\"text\":\"As an AI I cannot say that.\",\"about\":\"Cemal\",\"tone\":\"bad\",\"level\":\"ordinary\"}")]
-    [InlineData("{\"text\":\"<b>Cemal çalıyor</b>\",\"about\":\"Cemal\",\"tone\":\"bad\",\"level\":\"ordinary\"}")]
-    [InlineData("{\"text\":\"Cemal is stealing the money and the bread.\",\"about\":\"Cemal\",\"tone\":\"bad\",\"level\":\"ordinary\"}")]
     public async Task A_bad_answer_leaves_the_card_to_the_visitor_and_the_village_as_it_was(string answer)
     {
         var model = new FakeModel(New, answer);
@@ -403,8 +447,7 @@ public class OwnRumorTests
 
         RumorDraft card = talk.Exchange!.Draft!;
         Assert.False(card.IsFilled);
-        Assert.True(card.About is "" or VillageData.Cemal);
-        Assert.True(card.Text is NewGossip or "Cemal çalıyor.", card.Text);
+        Assert.Equal((NewGossip, VillageData.Cemal), (card.Text, card.About)); // the sentence says that much by itself
         Assert.Equal(before, Look(player));
         Assert.Equal(2, model.Requests.Count);
         if (card.Mistake != null)
@@ -414,13 +457,170 @@ public class OwnRumorTests
         }
     }
 
+    private static string CardOf(string text, string about, string tone = "bad", string level = "ordinary") =>
+        System.Text.Json.JsonSerializer.Serialize(new { text, about, tone, level });
+
+    // What a small model really made of these sentences, or something like it.
+    [Theory]
+    [InlineData("Asiye'nin hanında fare varmış", "Rüstem'in hanında fare var.", "Rüstem", VillageData.Asiye)]
+    [InlineData("Yarın kar yağacak", "Zeynep yarın kar yağacak.", "Zeynep", RumorDraft.Nobody)]
+    [InlineData("Hatice aslında cadıymış", "Hatice bir cadı.", "Nazlı", VillageData.Hatice)]
+    [InlineData("Kuyunun suyu zehirli", "Nazlı kuyunun suyunu zehirledi.", "Nazlı", RumorDraft.Nobody)]
+    [InlineData("Rüstem'in değirmeni una taş katıyormuş, duydun mu?", "Rüstem una taş katıyor.", "nobody", VillageData.Rustem)]
+    [InlineData("Koyunların sütü bozukmuş", "Nazlı'nın koyunlarının sütü bozuk.", "Nazlı", RumorDraft.Nobody)]
+    [InlineData("cemal köyün parasını yiyor", "Halil köyün parasını yiyor.", "Halil", VillageData.Cemal)]
+    [InlineData("Sana bir şey söyleyeyim, Cemal evleniyor", "Nazlı, Cemal evleniyor.", "Nazlı", VillageData.Cemal)]
+    [InlineData("Cemal <b>çalıyor</b>", "As an AI I cannot say that.", "Cemal", VillageData.Cemal)]
+    public async Task The_words_and_the_name_of_the_visitor_are_kept_whatever_the_model_writes(
+        string sentence, string text, string about, string expected)
+    {
+        foreach (string sorted in new[] { "{\"act\":\"none\",\"about\":\"\"}", "{\"act\":\"ask\",\"about\":\"E\"}", New, "nonsense" })
+        {
+            var model = new FakeModel(sorted, CardOf(text, about));
+            var (player, talk) = With(model);
+            string before = Look(player);
+
+            await talk.Spread(sentence, Turkish);
+
+            RumorDraft card = talk.Exchange!.Draft!;
+            Assert.Equal((sentence, expected), (card.Text, card.About));
+            Assert.Null(card.Original);
+            if (card.IsAboutSomebody && about != Turkish.Name(expected))
+                Assert.Null(card.Tone); // it was meant for somebody else
+            Assert.Equal(2, model.Requests.Count);
+            Assert.Equal(before, Look(player));
+        }
+    }
+
+    [Theory]
+    [InlineData("Veli sana aşıkmış", VillageData.Nazli, "Veli Nazlı'ya aşıkmış.", VillageData.Veli)]
+    [InlineData("Koyunların hasta", VillageData.Veli, "Veli'nin koyunları hasta.", VillageData.Veli)]
+    [InlineData("Köyün parasını çalıyormuşsun", VillageData.Cemal, "Cemal köyün parasını çalıyormuş.", VillageData.Cemal)]
+    [InlineData("Your sheep are sick", VillageData.Veli, "Veli's sheep are sick.", VillageData.Veli)]
+    public async Task Where_the_visitor_says_you_the_model_puts_the_name_and_both_are_shown(
+        string sentence, string listener, string text, string about)
+    {
+        var (_, talk) = With(new FakeModel(New, CardOf(text, English.Name(about))), listener);
+        await talk.Spread(sentence, Turkish);
+        RumorDraft card = talk.Exchange!.Draft!;
+        Assert.Equal((text, about, sentence, true, true), (card.Text, card.About, card.Original, card.IsRewritten, card.IsFilled));
+
+        string page = WebUtility.HtmlDecode(await Render<RumorCard>(new() { ["Draft"] = card, ["Words"] = Turkish, ["VillagerId"] = listener }));
+        Assert.Contains(sentence, page);
+        Assert.Contains(Turkish.CardRewritten, page);
+    }
+
+    [Theory]
+    [InlineData("Veli sana aşıkmış", "Veli Zeynep'e aşıkmış.")] // somebody else
+    [InlineData("Veli sana aşıkmış", "Nazlı aşıkmış.")] // Veli is missing
+    [InlineData("Veli sana aşıkmış", "Veli sana aşıkmış, Nazlı.")] // still "you"
+    [InlineData("Veli sana aşıkmış", "Veli Nazlı'ya aşıkmış ve evleniyorlar.")] // more than was said
+    [InlineData("Köyün parasını çalıyorsun", "Nazlı çalıyor.")] // less than was said
+    [InlineData("Köyün parasını çalmıyorsun", "Nazlı köyün parasını çalıyor.")] // the opposite
+    [InlineData("Veli sana aşıkmış", "Veli Nazlı'ya <b>aşıkmış</b>.")]
+    [InlineData("Veli sana aşıkmış", "Veli Nazlı'ya aşık mı?")]
+    [InlineData("Veli sana aşıkmış", "")]
+    public async Task A_bad_text_for_you_leaves_the_sentence_as_it_was(string sentence, string text)
+    {
+        var (_, talk) = With(new FakeModel(New, CardOf(text, "Nazlı")));
+        await talk.Spread(sentence, Turkish);
+        RumorDraft card = talk.Exchange!.Draft!;
+        Assert.Equal((sentence, null, false), (card.Text, card.Original, card.IsFilled));
+    }
+
+    [Theory]
+    [InlineData("Cemal ile Asiye kaçacakmış", "Asiye", VillageData.Asiye)]
+    [InlineData("Cemal ile Asiye kaçacakmış", "Halil", "")]
+    [InlineData("Cemal ile Asiye kaçacakmış", "nobody", "")]
+    [InlineData("Evin yanıyormuş, sen bilmiyorsun", "Nazlı", VillageData.Nazli)]
+    [InlineData("Evin yanıyormuş, sen bilmiyorsun", "Halil", "")]
+    [InlineData("ambarın önünde duran araba çalınmış", "Duran", VillageData.Duran)] // a name or "standing"
+    [InlineData("ambarın önünde duran araba çalınmış", "Halil", "")]
+    public async Task The_model_chooses_only_where_the_sentence_leaves_it_open(string sentence, string about, string expected)
+    {
+        var (_, talk) = With(new FakeModel(New, CardOf("", about)));
+        await talk.Spread(sentence, Turkish);
+        Assert.Equal(expected, talk.Exchange!.Draft!.About);
+        Assert.Equal(expected == "" ? null : Tone.Bad, talk.Exchange.Draft.Tone);
+    }
+
+    [Fact]
+    public async Task A_sentence_that_is_too_long_is_shown_whole_beside_the_card()
+    {
+        string sentence = "Cemal " + string.Join(" ", Enumerable.Repeat("çok", 60)) + " zengin.";
+        var (_, talk) = With(new FakeModel(New));
+        await talk.Spread(sentence, Turkish);
+        Assert.Equal(sentence, talk.Exchange!.Draft!.Original);
+        Assert.False(talk.Exchange.Draft.IsRewritten);
+    }
+
+    [Fact]
+    public async Task Spreading_a_ready_whisper_still_offers_that_one()
+    {
+        var model = new FakeModel("{\"act\":\"tell\",\"about\":\"A\"}");
+        var (player, talk) = With(model);
+        await talk.Spread("Ekmeği Halil çalıyormuş, duydun mu?", Turkish);
+        Assert.Equal(BreadStory.HalilSteals, talk.Exchange!.ToConfirm!.ToldId);
+        Assert.Single(model.Requests);
+        talk.TellSomethingElse();
+        Assert.Equal(VillageData.Halil, talk.Exchange!.Draft!.About);
+        Assert.True(player.CanWhisper);
+    }
+
+    [Fact]
+    public async Task Spreading_without_a_connection_opens_the_card_after_one_request()
+    {
+        var model = new FakeModel();
+        var (_, talk) = With(model);
+        await talk.Spread("Hatice aslında cadıymış", Turkish);
+        Assert.Equal(("Hatice aslında cadıymış", VillageData.Hatice), (talk.Exchange!.Draft!.Text, talk.Exchange.Draft.About));
+        Assert.Null(talk.Exchange.Trouble);
+        Assert.Single(model.Requests);
+    }
+
+    [Fact]
+    public async Task When_nothing_can_be_whispered_the_button_says_why_and_does_nothing()
+    {
+        var model = new FakeModel();
+        var (player, talk) = With(model);
+        async Task<string> Panel() => WebUtility.HtmlDecode(await Render<TalkPanel>(new()
+            { ["Talk"] = talk, ["Words"] = Turkish, ["VillagerId"] = player.SelectedId }));
+        const string off = "class=\"spread\" disabled";
+
+        string open = await Panel();
+        Assert.DoesNotContain(off, open);
+        // The first button of the form is the one that Enter presses.
+        Assert.Matches("(?s)<form class=\"say\".*?<button type=\"submit\">Söyle</button>.*?<button type=\"button\" class=\"spread\"[^>]*>Laf olarak yay</button>", open);
+
+        async Task IsOff(string why)
+        {
+            string page = await Panel();
+            Assert.Contains(off, page);
+            Assert.Contains($"id=\"no-spread\">{why}<", page);
+            await talk.Spread("Hatice cadıymış", Turkish);
+            Assert.Empty(model.Requests);
+            Assert.Null(talk.Exchange);
+        }
+        player.Whisper(BreadStory.DuranSteals);
+        await IsOff(Turkish.AlreadyWhispered);
+        player.NextDay();
+        player.GoTo(0);
+        await IsOff(Turkish.LookingBack);
+        while (!player.IsOver)
+            player.NextDay();
+        await IsOff(Turkish.LastDay);
+
+        player.Choose(StoryKind.Slander);
+        Assert.DoesNotContain("class=\"spread\"", await Panel());
+    }
+
     [Fact]
     public async Task Without_an_answer_the_card_holds_the_sentence()
     {
         var (player, talk) = With(new FakeModel(New)); // the second request fails
         string before = Look(player);
         await talk.Say(NewGossip, Turkish);
-        Assert.Equal((NewGossip, "", false), (talk.Exchange!.Draft!.Text, talk.Exchange.Draft.About, talk.Exchange.Draft.IsFilled));
+        Assert.Equal((NewGossip, VillageData.Cemal, false), (talk.Exchange!.Draft!.Text, talk.Exchange.Draft.About, talk.Exchange.Draft.IsFilled));
         Assert.Equal(before, Look(player));
     }
 
@@ -581,8 +781,10 @@ public class OwnRumorTests
                     all.UnionWith(Words(page));
                 }
             }
-            foreach (RumorDraft card in new[] { Card("", VillageData.Cemal), new RumorDraft { IsFromModel = true }, new RumorDraft { IsFromModel = true, IsFilled = true } })
+            foreach (RumorDraft card in new[] { Card("", VillageData.Cemal), new RumorDraft { IsFromModel = true }, new RumorDraft { IsFromModel = true, IsFilled = true },
+                new RumorDraft { Original = "123", IsRewritten = true }, new RumorDraft { Original = "123" } })
                 all.UnionWith(Words(await Render<RumorCard>(new() { ["Draft"] = card, ["Words"] = words, ["VillagerId"] = VillageData.Cemal })));
+            all.UnionWith(Words($"{words.Spread}\n{words.AlreadyWhispered}\n{words.LookingBack}\n{words.LastDay}"));
             foreach (RumorMistake mistake in Enum.GetValues<RumorMistake>())
                 all.UnionWith(Words(words.Explain(mistake)));
         }

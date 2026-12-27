@@ -6,6 +6,15 @@
             <input type="text" aria-label="@Words.TalkLabel(VillagerId)" placeholder="@Words.TalkLabel(VillagerId)" maxlength="@FreeTalk.LongestSentence"
                    autocomplete="off" enterkeyhint="send" @bind="_sentence" @bind:event="oninput" />
             <button type="submit">@Words.Say</button>
+            @if (Talk.Player.Kind == StoryKind.Whisper)
+            {
+                string? whyNot = Words.WhyNoWhisper(Talk.Player);
+                <button type="button" class="spread" disabled="@(whyNot != null)" aria-describedby="@(whyNot == null ? null : "no-spread")" @onclick="Spread">@Words.Spread</button>
+                @if (whyNot != null)
+                {
+                    <p class="note" id="no-spread">@whyNot</p>
+                }
+            }
         </form>
     }
     else
@@ -104,10 +113,14 @@
 
     protected override void OnParametersSet() => Talk.Refresh(Words);
 
-    private async Task Say()
+    private Task Say() => Send(Talk.Say);
+
+    private Task Spread() => Send(Talk.Spread);
+
+    private async Task Send(Func<string, Wording, Task> send)
     {
         string sentence = _sentence;
-        Task saying = Talk.Say(sentence, Words);
+        Task saying = send(sentence, Words);
         await Changed.InvokeAsync();
         await saying;
         // After trouble it stays, to be sent once more.
