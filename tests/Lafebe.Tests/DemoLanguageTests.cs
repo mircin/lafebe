@@ -297,7 +297,7 @@ public class DemoLanguageTests
     [InlineData(Stance.Disbelieves, SpeechKind.CounterClaim, "Söylentiye karşı çıkar.")]
     [InlineData(Stance.Believes, SpeechKind.Claim, "Duyduğunu anlatır.")]
     [InlineData(Stance.Undecided, SpeechKind.Claim, "Emin değil ama yine de anlatır.")]
-    [InlineData(Stance.Undecided, SpeechKind.Silence, "Hiçbir şey demez, susar.")]
+    [InlineData(Stance.Undecided, SpeechKind.Silence, "Bildiğini anlatmaz.")]
     [InlineData(Stance.Unaware, SpeechKind.Silence, "Hiçbir şey. Kimse ona bundan söz etmedi.")]
     public void Turkish_explains_every_honest_answer(Stance stance, SpeechKind speech, string explanation)
     {

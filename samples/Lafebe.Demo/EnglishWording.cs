@@ -121,7 +121,7 @@ public sealed class EnglishWording : Wording
 
     public override string Explain(VillagerSnapshot villager) => villager.Speech switch
     {
-        SpeechKind.Silence => !villager.HasMetIt ? "Nothing. Nobody has told them." : "Nothing. They keep quiet.",
+        SpeechKind.Silence => !villager.HasMetIt ? "Nothing. Nobody has told them." : "They do not tell what they know.",
         SpeechKind.Lie => villager.Motive switch
         {
             LieMotive.HideGuilt => "A lie, to hide what they did.",

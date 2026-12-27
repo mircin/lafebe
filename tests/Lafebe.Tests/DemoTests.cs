@@ -414,7 +414,7 @@ public class DemoTests
         Assert.Equal(Stance.Believes, player.Today.Of(VillageData.Zeynep).Rumor);
         Assert.Equal("Nothing. Nobody has told them.", English.Explain(player.Today.Of(VillageData.Zeynep)));
         player.Follow(BreadStory.DuranSteals);
-        Assert.Equal("Nothing. They keep quiet.", English.Explain(player.Today.Of(VillageData.Duran)));
+        Assert.Equal("They do not tell what they know.", English.Explain(player.Today.Of(VillageData.Duran)));
     }
 
     [Fact]
@@ -522,7 +522,7 @@ public class DemoTests
     [InlineData(Stance.Disbelieves, SpeechKind.CounterClaim, "They speak up against the rumor.")]
     [InlineData(Stance.Believes, SpeechKind.Claim, "They pass it on.")]
     [InlineData(Stance.Undecided, SpeechKind.Claim, "They pass it on without being sure.")]
-    [InlineData(Stance.Undecided, SpeechKind.Silence, "Nothing. They keep quiet.")]
+    [InlineData(Stance.Undecided, SpeechKind.Silence, "They do not tell what they know.")]
     [InlineData(Stance.Unaware, SpeechKind.Silence, "Nothing. Nobody has told them.")]
     public void Every_other_answer_is_explained_too(Stance stance, SpeechKind speech, string explanation)
     {

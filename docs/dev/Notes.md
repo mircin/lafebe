@@ -127,7 +127,7 @@
 - Yapay zekâsız konuşmada her hikâyenin iki sorusu vardır: iftira ve fısıltıda "kim alıyor" ile "Halil için ne diyorlar", sırda "han için bir şey duydun mu" ile "Asiye için ne diyorlar".
 - Umursamayan köylü (Veli) neyi duyduysa duysun saklamaz, "karışmam" der. Sözü sırrın sahibinden duyduysa o da "duymadım" der.
 - Sessizliğin nedeni sır ya da suç olabiliyorsa cevap hep "duymadım" olur; saklayacak bir şeyi olmayıp duymuş köylü "duymadım" demez. Kanıtı gören ama kimseden duymamış köylü de bu cevabı verir, çünkü motor onu susturuyor.
-- Köylü bir soruda iki ayrı söz söyleyebilecekse en çok inandığını söyler; yalan söyleyecekse yalanını söyler. "Kim alıyor" sorusunda söyleyecek bir suçlaması varsa, daha az inansa da "Halil dürüst" savunmasından önce o gelir.
+- Köylü bir soruda iki ayrı söz söyleyebilecekse en çok inandığını söyler; yalan söyleyecekse yalanını söyler. "Kim alıyor" sorusunda söyleyecek bir suçlaması varsa, daha az inansa da "Halil dürüst" savunmasından önce o gelir.
 - "Duymadım" cümleleri han sahibinin ağzında da doğal duracak biçimde yazılır; kimseye özel cümle konmaz, çünkü o cümle sırrı ele verir.
 - Sorulan soru başka köylüye ya da güne geçince seçili kalır, cevap yenilenir; hikâye değişince silinir.
 

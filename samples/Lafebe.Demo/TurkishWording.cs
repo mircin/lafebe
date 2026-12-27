@@ -169,7 +169,7 @@ public sealed class TurkishWording : Wording
 
     public override string Explain(VillagerSnapshot villager) => villager.Speech switch
     {
-        SpeechKind.Silence => !villager.HasMetIt ? "Hiçbir şey. Kimse ona bundan söz etmedi." : "Hiçbir şey demez, susar.",
+        SpeechKind.Silence => !villager.HasMetIt ? "Hiçbir şey. Kimse ona bundan söz etmedi." : "Bildiğini anlatmaz.",
         SpeechKind.Lie => villager.Motive switch
         {
             LieMotive.HideGuilt => "Yalan. Kendi suçunu gizlemek için söyler.",
