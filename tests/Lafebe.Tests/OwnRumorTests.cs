@@ -553,6 +553,11 @@ public class OwnRumorTests
     [InlineData(VillageData.Rustem, "İdris Hatice'yi dövmüş", "about İdris or Hatice")]
     [InlineData(VillageData.Zeynep, "Veli sana aşıkmış", "about Veli or Zeynep")]
     [InlineData(VillageData.Nazli, "Yarın kar yağacak", "about nobody")]
+    [InlineData(VillageData.Veli, "Köyde hırsız var, bana Nazlı söyledi", "about nobody")]
+    [InlineData(VillageData.Veli, "Nazlı'nın dediğine göre Cemal para yiyor", "about Cemal:")]
+    [InlineData(VillageData.Veli, "Asiye'den duydum, Halil gidiyormuş", "about Halil:")]
+    [InlineData(VillageData.Veli, "Nazlı told me that Cemal is leaving", "about Cemal:")]
+    [InlineData(VillageData.Veli, "Nazlı yalan söylüyor", "about Nazlı:")]
     public void The_model_is_told_whom_the_sentence_can_be_about(string listener, string sentence, string about) =>
         Assert.Contains(about, RumorReading.Message(listener, sentence));
 

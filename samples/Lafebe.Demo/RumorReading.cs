@@ -126,9 +126,16 @@ public static class RumorReading
 
     private static readonly Regex WordStart = new(@"(?<![\p{L}'’])\p{L}", RegexOptions.CultureInvariant);
 
-    /// <summary>The villagers in a sentence; many people write names without a capital.</summary>
+    // "Nazlı told me", "according to Nazlı": where the visitor has it from, not whom it is about.
+    private static readonly Regex Source = new(
+        @"(?<!\p{L})(\p{L}+(['’]\p{L}+)? (söyledi|dedi|anlattı|söylüyor|diyor|dediğine göre|söylediğine göre|anlattığına göre|told me|said|says)"
+        + @"|\p{L}+['’]?[dt][ae]n duydum|according to \p{L}+|(heard|have) (it |this )?from \p{L}+)(?!\p{L})",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    /// <summary>The villagers in a sentence, apart from the one the visitor has it from; many people write names without a capital.</summary>
     private static (IReadOnlySet<string> Certain, IReadOnlySet<string> Possible) NamesIn(string sentence)
     {
+        sentence = Source.Replace(sentence, " ");
         IReadOnlySet<string> written = VillagerVoice.NamesIn(sentence);
         IReadOnlySet<string> all = VillagerVoice.NamesIn(WordStart.Replace(sentence, first => first.Value.ToUpperInvariant()));
         HashSet<string> certain = all.Where(id => written.Contains(id) || !AlsoWords.Contains(id)).ToHashSet();

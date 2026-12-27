@@ -68,3 +68,7 @@
 - Laf Veli'ye söylenirse orada kalıyor: 1,0 duyan, 0 inanan. Cemal'in kendisine söylenirse 8,5 duyan, 1,8 inanan.
 - Laf hemen hemen her denemede bütün köye ulaşıyor; kimin duyduğu değil, kimin inandığı değişiyor. Sayılar hikâye tutsun diye oynatılmadı.
 - Gerçek qwen3.5:4b yeni laf ile selamı güvenle ayıramıyor (18 lafın 4'ü); "Laf olarak yay" düğmesi bu yüzden eklendi. Düzeltmeden sonra gerçek modelle yeniden denenmedi.
+
+## Abartılı laftan açık konular (2026-12-28)
+- `RejectAt` en çok 100 olduğu için kural kapatılamıyor, saflara uygulanan indirim için de ayar yok. 0.1.2 ile abartı kullanan bir oyun eski davranışı geri alamaz; 0.1.3'ten önce karar verilmeli.
+- 0.1.3 sürüm notuna yazılacak: `Stance.Disbelieves` artık karşı söz olmadan da çıkabilir; `CharacterPhrases`e iki yeni cümle eklendi.
