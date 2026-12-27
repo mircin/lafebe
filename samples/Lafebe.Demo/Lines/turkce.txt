@@ -4,7 +4,7 @@
 # İstediğin cümleyi değiştirebilir ya da silebilirsin, ama her başlığın altında en az bir cümle kalsın.
 # Halil, Duran ya da Asiye hakkındaki bir başlıkta başka bir köylüyü anarsan, başlıktaki kişinin adını da yaz.
 # Bir cümleyi yalnız bazı köylüler söylesin istersen satırın başına parantez içinde etiket yaz:
-#   (kadın) Ayol ben bir şey duymadım.          Yalnız kadınlar söyler.
+#   (kadın) Ben bir şey duymadım beyim.         Yalnız kadınlar söyler.
 #   (yaşlı, sinirli) Bana ne, git işine!        Yalnız hem yaşlı hem sinirli olanlar söyler.
 #   Ben bir şey duymadım.                       Etiketi yok, herkes söyleyebilir.
 # Etiketler: kadın, erkek, yaşlı, genç
@@ -31,8 +31,8 @@ Valla benim kulağıma bir şey gelmedi.
 Bana bir şey diyen olmadı.
 Hiç duymadım. Sen bir şey mi duydun?
 Ben bir şey duymadım, hayırdır?
-(kadın) Ayol ben bir şey duymadım.
-(erkek) Duymadım hemşerim, hayırdır?
+(kadın) Ben bir şey duymadım beyim.
+(erkek) Duymadım kardeş, hayırdır?
 (yaşlı) Bana bir şey söyleyen olmadı evladım.
 (yaşlı, kadın) Duymadım yavrum, kim ne demiş ki?
 (genç) Yoo, duymadım. Ne olmuş ki?
@@ -53,8 +53,8 @@ Ben bir şey duymadım, hayırdır?
 Bir şeyler konuşuluyor ama ben karışmam.
 Kulağıma bir laf geldi de üstünde durmadım.
 Köyde laf çok. Ben kendi işime bakarım.
-(kadın) Aman, duydum bir şeyler ama bana ne ayol.
-(erkek) Bir laf duydum ama karışmam hemşerim.
+(kadın) Duydum bir şeyler beyim, ama bana düşmez.
+(erkek) Bir laf duydum ama karışmam kardeş.
 (yaşlı) Laf çok evladım. Bu yaştan sonra karışmam.
 (genç) Bir şeyler dönüyor da ben hiç bulaşmam.
 (sinirli) Duydum, ne olmuş? Beni karıştırma!
@@ -66,7 +66,8 @@ Köyde laf çok. Ben kendi işime bakarım.
 Ekmeği Halil çalıyor diyorlar ama doğru mu, bilmem.
 Ekmeği Halil çalıyormuş diye duydum. Emin değilim.
 Ekmeği çalan Halil diyorlar. Vebali söyleyenin boynuna.
-(kadın) Ekmeği Halil çalıyor diyorlar ayol, doğru mu bilmem.
+(kadın) Ekmeği Halil çalıyor diyorlar beyim, doğru mu bilmem.
+(erkek) Halil çalıyormuş kardeş, öyle diyorlar. Doğru mu, bilmem.
 (yaşlı) Halil çalıyor diyorlar evladım. Doğru mu, bilemem.
 (geveze) Dur anlatayım, ekmeği Halil çalıyormuş! Doğru mu, orasını bilmem.
 (sessiz) Halil çalıyor diyorlar. Bilmem.
@@ -75,7 +76,8 @@ Ekmeği çalan Halil diyorlar. Vebali söyleyenin boynuna.
 Ambardaki ekmeği Halil çalıyor, haberin olsun.
 Halil hırsızın teki. Ambardan ekmek çalıyor.
 Bak sana söyleyeyim, ekmeği çalan Halil.
-(kadın) Ekmeği Halil çalıyor ayol, haberin yok mu?
+(kadın) Ekmeği Halil çalıyor beyim, haberin yok mu?
+(erkek) Açık konuşayım kardeş, ekmeği Halil çalıyor.
 (sinirli) Halil var ya, ekmeği çalan o! Daha ne diyeyim!
 (geveze) Sen daha duymadın mı? Ambardaki ekmeği Halil çalıyor!
 (gururlu) Ben boşuna konuşmam. Ekmeği Halil çalıyor.
@@ -85,6 +87,8 @@ Bak sana söyleyeyim, ekmeği çalan Halil.
 Halil dürüst adam diyorlar. Doğrudur belki, ben bilemem.
 Halil için dürüst diyen var. Ben arada kaldım.
 Halil dürüst adammış, öyle duydum. Gerisini bilmem.
+(kadın) Halil dürüst adam diyorlar beyim. Doğrusunu bilmem.
+(erkek) Halil'e dürüst diyorlar kardeş, ben karar veremedim.
 (yaşlı) Halil için dürüst diyorlar evladım. Ben bilemem.
 (geveze) Halil dürüst adam diyen de var, biliyor musun? Ben karar veremedim.
 (sessiz) Halil dürüst diyorlar. Bilmem.
@@ -93,7 +97,8 @@ Halil dürüst adammış, öyle duydum. Gerisini bilmem.
 Halil dürüst adamdır, kimsenin malına el uzatmaz.
 Ben Halil'e kefilim, dürüst adamdır.
 Halil gibi dürüst adamı zor bulursun.
-(kadın) Halil'den hırsız mı olur ayol? Dürüst adamdır.
+(kadın) Halil'den hırsız olmaz beyim, dürüst adamdır.
+(erkek) Halil dürüst adamdır kardeş, günahını almasınlar.
 (yaşlı) Halil dürüsttür evladım, ona laf söyletmem.
 (genç) Halil abi dürüst adamdır, yapmaz öyle şey.
 (sinirli) Halil'e laf ettirmem! Dürüst adamdır!
@@ -104,7 +109,8 @@ Halil gibi dürüst adamı zor bulursun.
 Ekmeği Duran çalıyor diyorlar ama doğru mu, bilmem.
 Ekmeği Duran çalıyormuş diye duydum. Emin değilim.
 Ekmeği çalan Duran diyorlar. Vebali söyleyenin boynuna.
-(kadın) Ekmeği Duran çalıyor diyorlar ayol, doğru mu bilmem.
+(kadın) Ekmeği Duran çalıyor diyorlar beyim, doğru mu bilmem.
+(erkek) Duran çalıyormuş kardeş, öyle diyorlar. Doğru mu, bilmem.
 (yaşlı) Duran çalıyor diyorlar evladım. Doğru mu, bilemem.
 (geveze) Dur anlatayım, ekmeği Duran çalıyormuş! Doğru mu, orasını bilmem.
 (sessiz) Duran çalıyor diyorlar. Bilmem.
@@ -113,7 +119,8 @@ Ekmeği çalan Duran diyorlar. Vebali söyleyenin boynuna.
 Ambardaki ekmeği Duran çalıyor, haberin olsun.
 Gece bekçisi Duran var ya, ekmeği çalan o.
 Bak sana söyleyeyim, ekmeği çalan Duran.
-(kadın) Ekmeği Duran çalıyor ayol, haberin yok mu?
+(kadın) Ekmeği Duran çalıyor beyim, haberin yok mu?
+(erkek) Açık konuşayım kardeş, ekmeği Duran çalıyor.
 (sinirli) Duran var ya, ekmeği çalan o! Daha ne diyeyim!
 (geveze) Sen daha duymadın mı? Ambardaki ekmeği Duran çalıyor!
 (gururlu) Ben boşuna konuşmam. Ekmeği Duran çalıyor.
@@ -123,7 +130,8 @@ Bak sana söyleyeyim, ekmeği çalan Duran.
 Asiye hanı satıp gitmeyi düşünüyormuş. Aslı var mı, bilmem.
 Asiye köyden gidecek diyorlar, hanı da satacakmış. Emin değilim.
 Bir laf dolaşıyor, Asiye hanı satmayı düşünüyormuş. Doğru mu, bilemem.
-(kadın) Asiye hanı satıp gidecekmiş ayol, doğru mu bilmem.
+(kadın) Asiye hanı satıp gidecekmiş beyim, doğru mu bilmem.
+(erkek) Asiye hanı satıp gidecekmiş kardeş, aslı var mı bilmem.
 (yaşlı) Asiye hanı satıp gidecek diyorlar evladım. Ben bilemem.
 (geveze) Duydun mu, Asiye hanı satıp gitmeyi düşünüyormuş! Aslı var mı, bilmem.
 (sessiz) Asiye gidecekmiş, hanı da satacakmış. Bilmem.
@@ -132,7 +140,8 @@ Bir laf dolaşıyor, Asiye hanı satmayı düşünüyormuş. Doğru mu, bilemem.
 Asiye hanı satıp köyden gitmeyi düşünüyor.
 Duymadın mı? Asiye hanı satmayı düşünüyor, köyden de gidecek.
 Bak sana söyleyeyim, Asiye hanı satıp gitmeyi düşünüyor.
-(kadın) Asiye hanı satıp gitmeyi düşünüyor ayol.
+(kadın) Asiye hanı satıp gitmeyi düşünüyor beyim.
+(erkek) Asiye hanı satıp gitmeyi düşünüyor kardeş.
 (genç) Asiye abla hanı satıp gitmeyi düşünüyor.
 (geveze) Sana bir şey diyeyim mi? Asiye hanı satıp gitmeyi düşünüyor!
 (sessiz) Asiye gitmeyi düşünüyor. Hanı satmayı da.

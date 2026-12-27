@@ -4,7 +4,7 @@
 # You can change or delete any sentence, but leave at least one under every heading.
 # If you mention another villager under a heading about Halil, Duran or Asiye, mention the one from the heading too.
 # If only some villagers should say a sentence, start the line with tags in round brackets:
-#   (woman) Oh dear, I haven't heard a thing.   Only women say it.
+#   (woman) I haven't heard a thing, sir.       Only women say it.
 #   (old, hot-tempered) Go and bother others!   Only those who are both old and hot-tempered say it.
 #   I haven't heard anything.                   No tag, anybody can say it.
 # The tags: woman, man, old, young
@@ -31,7 +31,7 @@ I can't say I've heard anything.
 Nobody has said anything to me.
 I haven't heard a thing. Have you?
 I haven't heard anything. Why do you ask?
-(woman) Oh dear, I haven't heard a thing.
+(woman) I haven't heard a thing, sir.
 (man) Haven't heard a thing, friend. What's going on?
 (old) Nobody has told me anything, my child.
 (old, woman) I haven't heard, dearie. Who said what?
@@ -53,7 +53,7 @@ I haven't heard anything. Why do you ask?
 There is some talk, but I stay out of it.
 I did hear something, but I gave it no thought.
 People talk a lot here. I mind my own business.
-(woman) Oh, I heard this and that, but what's it to me, dear?
+(woman) I heard this and that, sir, but it's not my place to talk.
 (man) I heard some talk, friend, but I stay out of it.
 (old) There's always talk, my child. At my age I stay out of it.
 (young) Something's going on, but I'm not getting mixed up in it.
@@ -66,7 +66,8 @@ People talk a lot here. I mind my own business.
 They say Halil steals the bread, but I don't know if it's true.
 I heard that Halil takes the bread. I'm not sure.
 Halil is the bread thief, they say. Don't take my word for it.
-(woman) Oh dear, they say Halil steals the bread. I don't know if it's true.
+(woman) They say Halil steals the bread, sir. I don't know if it's true.
+(man) Halil steals the bread, friend, or so they say. I don't know.
 (old) They say Halil steals, my child. Whether it's true, I can't tell.
 (talkative) Wait till you hear this: Halil steals the bread, they say! If it's true, well, that I don't know.
 (quiet) They say Halil steals. I don't know.
@@ -75,7 +76,8 @@ Halil is the bread thief, they say. Don't take my word for it.
 Halil steals the bread from the storehouse, just so you know.
 Halil is a thief. The bread from the storehouse goes to Halil.
 Let me tell you, it's Halil who steals the bread.
-(woman) Oh dear, didn't you know? Halil steals the bread.
+(woman) Didn't you know, sir? Halil steals the bread.
+(man) I'll be plain with you, friend. Halil steals the bread.
 (hot-tempered) Halil? That's the bread thief! What more can I say!
 (talkative) You haven't heard yet? Halil steals the bread from the storehouse!
 (proud) I don't waste my words. Halil steals the bread.
@@ -85,6 +87,8 @@ Let me tell you, it's Halil who steals the bread.
 They say Halil is honest. Maybe so, I can't tell.
 Some people call Halil honest. I can't make up my mind.
 Halil is honest, or so I heard. That's all I know.
+(woman) They say Halil is honest, sir. I couldn't tell you.
+(man) They call Halil honest, friend. I can't make up my mind.
 (old) They say Halil is honest, my child. I can't tell.
 (talkative) Some do call Halil honest, did you know? I can't make up my mind.
 (quiet) They say Halil is honest. I don't know.
@@ -93,7 +97,8 @@ Halil is honest, or so I heard. That's all I know.
 Halil is honest and would never touch what belongs to others.
 I'll vouch for Halil. An honest soul.
 You won't easily find anyone as honest as Halil.
-(woman) Halil, a thief? Oh, come now, dear. Halil is honest.
+(woman) Halil is no thief, sir. Halil is honest.
+(man) Halil is honest, friend. People should be ashamed of that talk.
 (old) Halil is honest, my child. I won't hear a word against Halil.
 (young) Halil's honest. No way Halil would do that.
 (hot-tempered) Not one word against Halil! Halil is honest!
@@ -104,7 +109,8 @@ You won't easily find anyone as honest as Halil.
 They say Duran steals the bread, but I don't know if it's true.
 I heard that Duran takes the bread. I'm not sure.
 Duran is the bread thief, they say. Don't take my word for it.
-(woman) Oh dear, they say Duran steals the bread. I don't know if it's true.
+(woman) They say Duran steals the bread, sir. I don't know if it's true.
+(man) Duran steals the bread, friend, or so they say. I don't know.
 (old) They say Duran steals, my child. Whether it's true, I can't tell.
 (talkative) Wait till you hear this: Duran steals the bread, they say! If it's true, well, that I don't know.
 (quiet) They say Duran steals. I don't know.
@@ -113,7 +119,8 @@ Duran is the bread thief, they say. Don't take my word for it.
 Duran steals the bread from the storehouse, just so you know.
 You know Duran, the night watchman? That's the bread thief.
 Let me tell you, it's Duran who steals the bread.
-(woman) Oh dear, didn't you know? Duran steals the bread.
+(woman) Didn't you know, sir? Duran steals the bread.
+(man) I'll be plain with you, friend. Duran steals the bread.
 (hot-tempered) Duran? That's the bread thief! What more can I say!
 (talkative) You haven't heard yet? Duran steals the bread from the storehouse!
 (proud) I don't waste my words. Duran steals the bread.
@@ -123,7 +130,8 @@ Let me tell you, it's Duran who steals the bread.
 They say Asiye is thinking of selling the inn and leaving. I don't know if it's true.
 I heard that Asiye may sell the inn and leave the village. I'm not sure.
 There is talk that Asiye wants to sell the inn. Don't take my word for it.
-(woman) Oh dear, they say Asiye wants to sell the inn and leave. I don't know if it's true.
+(woman) They say Asiye wants to sell the inn and leave, sir. I don't know if it's true.
+(man) They say Asiye may sell the inn and leave, friend. I can't say if it's true.
 (old) They say Asiye may sell the inn and leave, my child. I can't tell.
 (talkative) Have you heard? Asiye is thinking of selling the inn and leaving, they say! If there's anything to it, I don't know.
 (quiet) They say Asiye may leave and sell the inn. I don't know.
@@ -132,7 +140,8 @@ There is talk that Asiye wants to sell the inn. Don't take my word for it.
 Asiye is thinking of selling the inn and leaving the village.
 Haven't you heard? Asiye is thinking of selling the inn and moving away.
 Let me tell you, Asiye is thinking of selling the inn and leaving.
-(woman) Oh dear, Asiye is thinking of selling the inn and leaving.
+(woman) Asiye is thinking of selling the inn and leaving, sir.
+(man) Asiye is thinking of selling the inn and leaving, friend.
 (young) Asiye's thinking of selling the inn and moving away.
 (talkative) Shall I tell you something? Asiye is thinking of selling the inn and leaving!
 (quiet) Asiye is thinking of leaving. Selling the inn, too.

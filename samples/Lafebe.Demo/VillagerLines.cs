@@ -330,7 +330,7 @@ public sealed class VillagerLines
         Tag?[] Read(string names) => names.Split(',').Select(name => VillagerTags.Find(name, file.Tags)).ToArray();
         if (line[0] != '(')
         {
-            // "kadın) Ayol ..." is a tag with a forgotten bracket, "Duymadım :)" is not.
+            // "kadın) Ben ..." is a tag with a forgotten bracket, "Duymadım :)" is not.
             if (end >= 0 && Read(line[..end]).All(tag => tag != null))
                 throw wrong(file.BrokenTags, new object[] { line });
             return (new HashSet<Tag>(), line);
