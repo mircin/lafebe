@@ -131,6 +131,7 @@ public sealed class TurkishWording : Wording
     public override string OwnWords => "Kendi lafın…";
     public override string CardTitle(string villagerId) => $"{To(villagerId)} kendi lafını söyle";
     public override string CardText => "Laf";
+    public override string CardByModel => "Kimin hakkında olduğunu, iyi mi kötü mü olduğunu ve ne kadar inanılmaz olduğunu yapay zekâ bulur.";
     public override string CardTextNote => "Kişinin adını yazarak tam bir cümle kur. Örnek: Cemal köyün parasını yiyor.";
     public override string CardAbout => "Kimin hakkında?";
     public override string CardChoose => "Seç";

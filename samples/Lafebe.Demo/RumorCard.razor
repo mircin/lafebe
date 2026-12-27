@@ -14,6 +14,12 @@
         <input type="text" maxlength="@OwnRumor.LongestText" aria-describedby="@(_id)-note" autocomplete="off" @bind="Draft.Text" @bind:event="oninput" @bind:after="Draft.SuggestAbout" @ref="_text" />
     </label>
     <p class="note" id="@(_id)-note">@Words.CardTextNote</p>
+    @if (OnlyText)
+    {
+        <p class="note">@Words.CardByModel</p>
+    }
+    else
+    {
     <label>@Words.CardAbout
         <select @bind="Draft.About">
             <option value="">@Words.CardChoose</option>
@@ -41,8 +47,9 @@
         </fieldset>
     }
     <p class="note">@Words.ConfirmNote</p>
+    }
     <div role="alert">
-        @if (_tried && Draft.Mistake is RumorMistake mistake)
+        @if (_tried && Mistake is RumorMistake mistake)
         {
             <p class="trouble">@Words.Explain(mistake)</p>
         }
@@ -61,6 +68,11 @@
     [Parameter, EditorRequired] public Wording Words { get; set; } = null!;
     [Parameter, EditorRequired] public string VillagerId { get; set; } = "";
 
+    /// <summary>Whether a model works out everything but the text.</summary>
+    [Parameter] public bool OnlyText { get; set; }
+
+    private RumorMistake? Mistake => OnlyText && Draft.Mistake != RumorMistake.NoText ? null : Draft.Mistake;
+
     /// <summary>Called when the card is complete and the visitor confirms it.</summary>
     [Parameter] public EventCallback Told { get; set; }
 
@@ -76,7 +88,7 @@
     private async Task Tell()
     {
         _tried = true;
-        if (Draft.Mistake == null)
+        if (Mistake == null)
             await Told.InvokeAsync();
     }
 }

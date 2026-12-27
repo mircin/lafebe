@@ -98,6 +98,7 @@ public sealed class EnglishWording : Wording
     public override string OwnWords => "Your own words…";
     public override string CardTitle(string villagerId) => $"Tell {Name(villagerId)} something of your own";
     public override string CardText => "What you tell";
+    public override string CardByModel => "The model works out whom it is about, whether it is good or bad and how hard it is to believe.";
     public override string CardTextNote => "A full sentence with the name in it, such as: Cemal keeps the money of the village.";
     public override string CardAbout => "Whom is it about?";
     public override string CardChoose => "Choose";

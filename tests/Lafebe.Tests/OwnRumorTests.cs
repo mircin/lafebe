@@ -613,6 +613,24 @@ public class OwnRumorTests
     }
 
     [Fact]
+    public async Task With_a_model_the_card_opened_by_hand_asks_only_for_the_text()
+    {
+        var (player, talk) = With(new FakeModel());
+        var card = new OwnCard(player);
+        card.Toggle();
+        async Task<string> Page() => WebUtility.HtmlDecode(await Render<App>(new()
+            { ["Player"] = player, ["Words"] = Turkish, ["Card"] = card, ["Talk"] = talk }));
+        string page = await Page();
+        Assert.Contains(Turkish.CardByModel, page);
+        Assert.DoesNotContain(Turkish.CardAbout, page);
+        Assert.DoesNotContain(Turkish.CardLevel, page);
+        talk.Disconnect();
+        page = await Page();
+        Assert.DoesNotContain(Turkish.CardByModel, page);
+        Assert.Contains(Turkish.CardAbout, page);
+    }
+
+    [Fact]
     public void The_card_chooses_the_villager_in_the_text_until_the_visitor_does()
     {
         var card = new RumorDraft { Text = "Duran geceleri insanları izliyor" };

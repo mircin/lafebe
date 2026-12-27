@@ -171,7 +171,7 @@
         </div>
         @if (_card.Draft is RumorDraft draft && _player.CanWhisper)
         {
-            <RumorCard @key="draft" Draft="draft" Words="_words" VillagerId="@_player.SelectedId" Told="TellCard" Cancelled="CloseCard" />
+            <RumorCard @key="draft" Draft="draft" Words="_words" VillagerId="@_player.SelectedId" OnlyText="_talk.IsConnected" Told="TellCard" Cancelled="CloseCard" />
         }
         <TalkPanel Talk="_talk" Words="_words" VillagerId="@_player.SelectedId" Changed="StateHasChanged" />
         <div class="sides">
@@ -250,6 +250,15 @@
 
     private async Task TellCard()
     {
+        if (_talk.IsConnected && _card.Draft is RumorDraft { Text: string text })
+        {
+            // The model finds out the rest. What comes of it shows below, where the card was.
+            _card.Close();
+            Task spreading = _talk.Spread(text, _words);
+            await _whisper.FocusAsync(preventScroll: true);
+            await spreading;
+            return;
+        }
         if (!_card.Tell())
             return;
         _talk.Stop();

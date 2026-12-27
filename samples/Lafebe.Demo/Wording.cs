@@ -150,6 +150,7 @@ public abstract class Wording
     public abstract string CardTitle(string villagerId);
     public abstract string CardText { get; }
     public abstract string CardTextNote { get; }
+    public abstract string CardByModel { get; }
     public abstract string CardAbout { get; }
     public abstract string CardChoose { get; }
     public abstract string CardNobody { get; }
