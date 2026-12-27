@@ -470,3 +470,18 @@ Gerçek modelle denemeden sonra düzeltilenler (2026-12-28). qwen3.5:4b 18 yeni 
 - Geri alma, motor unutamadığı için aynı denemeyi son fısıltı olmadan baştan oynatır (`StoryPlayer.TakeBack`); yalnız aynı gün, laf yayılmadan yapılabilir. Elle doldurulan kartta da cümledeki ad kendiliğinden seçilir.
 - "Söyle"ye yazılan laf yine onay ister, çünkü orada ziyaretçi yalnız sohbet ediyor olabilir.
 - Gerçek denemede (2026-12-28, qwen3.5:4b) 19 lafın 18'i kart açılmadan söylendi, 13'ünde kişi, iyi/kötü ve inanılmazlık doğruydu. Kişi hiç yanlış çıkmadı. Zayıf kalan yer inanılmazlık: "hortlak varmış", "uçarak ambara giriyormuş" sıradan sayıldı. Bu lafların beşi istek ayarlanırken de kullanılmıştı.
+
+### 22. Olmaz öyle şey
+Proje sahibi "Veli peygamber olmuş" lafını denedi; bütün köy "emin değil" çıktı. Kararı (2026-12-28): abartılı lafa tepki huya göre olsun. Şüpheci "olmaz öyle şey" der, saf inanabilir, çoğu inanmaz.
+
+Ölçüm (150 tohum, laf Nazlı'ya, hakkında Veli, iyi): inanılmazlık 0'da 5,5 kişi inanıyor, 40'ta 2,3, 75'te hiç kimse. Hiçbir seviyede kimse "inanmıyor" olmuyor, çünkü motor bunu yalnız aksine inanana veriyor.
+
+Aşağıdaki kural Claude'un önerisidir:
+- **Reddetme:** lafa inanmayan, aksine de inanmayan kişi, laf `Exaggeration` 0'dan büyükse ve `Exaggeration + Skepticism` en az 100 ise "inanmıyor" olur. Yoksa "emin değil" kalır. Sınır `EngineSettings` içinde bir ayardır. 75'te şüpheciliği 25 ve üstü, 40'ta 60 ve üstü olan reddeder.
+- **Saf inanabilir:** abartının inanmayı azaltan etkisi şüpheciliğe bağlanır. Şüphecilik 50 ve üstünde bugünkü gibi tam işler, 0'da yarısı kadar işler, arası düz artar.
+- `Exaggeration` 0 olan lafta hiçbir şey değişmez; iftira, sır ve hazır fısıltılar birebir aynı kalmalıdır.
+- Gözüyle kanıt gören ya da zaten inanan bu kuraldan etkilenmez.
+- Reddeden kişi lafı yine anlatabilir; yayılma, güven ve yalan kuralları onu bugün "emin değil" olan kişi gibi görür. Karşı söz olmadığı için yalanlama üretmez.
+- Karakter metninde bu hâl ayrı söylenir: duydu, ama inanılmayacak kadar abartılı buluyor. Saklama kuralları değişmez.
+- Demoda bu cevap için ayrı bir cümle başlığı olur ("Yok artık, “{laf}” diyorlar! Olmaz öyle şey."), etiket alabilir.
+- Eşikler sonuca bakılarak oynatılmaz; tuhaf sonuç ölçülüp yazılır.
