@@ -361,9 +361,21 @@ public class ClaimVoiceTests
 
         // Drawing the page again asks nobody.
         await talk.Asked.Update(Turkish);
-        Assert.Single(model.Requests);
+        int each = answer is "throw" or "never" ? 1 : 2; // a bad sentence is worth another try, no connection is not
+        Assert.Equal(each, model.Requests.Count);
         await Press(player, talk, Question.Bread, Turkish);
-        Assert.Equal(2, model.Requests.Count);
+        Assert.Equal(2 * each, model.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_good_second_answer_is_shown_after_a_bad_first_one()
+    {
+        int asked = 0;
+        var model = new FakeModel(message => Task.FromResult(asked++ == 0 ? "" : FreeTalkTests.Told(message)!));
+        var (player, talk) = With(model);
+        string? shown = await Press(player, talk, Question.Bread, Turkish);
+        Assert.Equal(2, asked);
+        Assert.Equal(FreeTalkTests.Told(model.Requests[1].Message), shown);
     }
 
     private static StoryPlayer Asking(StoryPlayer player)

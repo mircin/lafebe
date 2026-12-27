@@ -849,7 +849,7 @@ public class OwnRumorTests
     }
 
     [Fact]
-    public async Task A_greeting_works_as_before_and_no_sentence_needs_more_than_two_requests()
+    public async Task A_greeting_works_as_before_and_no_sentence_needs_more_than_three_requests()
     {
         foreach (string sorted in new[] { "{\"act\":\"none\",\"about\":\"\"}", New, "{\"act\":\"tell\",\"about\":\"A\"}", "{\"act\":\"ask\",\"about\":\"E\"}" })
         {
@@ -861,7 +861,7 @@ public class OwnRumorTests
                     player.Whisper(BreadStory.DuranSteals);
                 string before = Look(player);
                 await talk.Say("Merhaba, kolay gelsin", Turkish);
-                Assert.InRange(model.Requests.Count, 1, 2);
+                Assert.InRange(model.Requests.Count, 1, 3); // the third only after a sentence that could not be shown
                 Assert.Equal(before, Look(player));
                 if (sorted.Contains("none"))
                     Assert.Equal("Hoş geldin.", talk.Exchange!.Reply);

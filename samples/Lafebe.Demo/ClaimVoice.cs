@@ -32,10 +32,13 @@ public static class ClaimVoice
                 _ => false
             });
 
-    /// <summary>Asks the model.</summary>
-    /// <exception cref="ModelException">No answer, or one that cannot be shown.</exception>
-    public static async Task<string> Speak(IChatModel model, AnswerKey key, CancellationToken cancel) =>
-        Clean(await model.Complete(Instructions(key), Message(key), cancel), key) ?? throw new ModelException(ModelTrouble.Nonsense);
+    /// <summary>Asks the model, and once more if its first answer cannot be shown; a small model often gets it right then.</summary>
+    /// <exception cref="ModelException">No answer, or none that can be shown.</exception>
+    public static async Task<string> Speak(IChatModel model, AnswerKey key, CancellationToken cancel)
+    {
+        async Task<string?> Try() => Clean(await model.Complete(Instructions(key), Message(key), cancel), key);
+        return await Try() ?? await Try() ?? throw new ModelException(ModelTrouble.Nonsense);
+    }
 
     private static VoiceWords WordsOf(AnswerKey key) => VoiceWords.Of(key.Words);
 
