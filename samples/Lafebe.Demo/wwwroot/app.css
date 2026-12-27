@@ -106,6 +106,11 @@ nav button[aria-pressed=true] { color: var(--text); border-color: var(--text); }
 .follow button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 0; }
 .follow button[aria-pressed=true] { color: var(--text); border-color: var(--talk); }
 
+/* The visitor can write one endless word. */
+main q, main pre, .stance, .whisper button { overflow-wrap: anywhere; }
+.follow.many { flex-wrap: wrap; white-space: normal; }
+.follow.many button { max-width: 100%; overflow-wrap: anywhere; }
+
 /* Stays in sight below the village, however small the window is. */
 .dock { position: sticky; bottom: 0; z-index: 1; padding: 8px 0 24px; background: var(--ink); }
 .whisper { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; min-height: 44px; margin-bottom: 8px; }
@@ -155,7 +160,9 @@ nav button[aria-pressed=true] { color: var(--text); border-color: var(--text); }
 .talk-panel .settings-button { border: 0; padding-inline: 0; color: var(--quiet); text-decoration: underline; text-underline-offset: 4px; }
 input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 16px; color: inherit; background: transparent; border: 1px solid var(--line-near); border-radius: 4px; }
 input::placeholder { color: var(--quiet); opacity: 1; }
-.say { display: flex; gap: 8px; }
+.say { display: flex; flex-wrap: wrap; gap: 8px; }
+.say input { flex: 1 1 160px; min-width: 0; }
+.say .note { width: 100%; margin: 0; }
 .say button { flex: none; }
 .exchange:not(:has(p)) { display: none; }
 .exchange { padding-left: 12px; border-left: 2px solid var(--text); overflow-wrap: anywhere; }
@@ -164,6 +171,16 @@ input::placeholder { color: var(--quiet); opacity: 1; }
 .theirs q { font-size: 18px; line-height: 1.45; }
 .confirm { border-color: var(--talk); }
 .trouble { font-size: 14px; padding: 6px 10px; border: 1px solid var(--talk); border-radius: 4px; }
+.card { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-bottom: 20px; padding: 12px; border: 1px solid var(--talk); border-radius: 4px; }
+.talk-panel .card { margin-bottom: 0; }
+.card p, .card label, .card fieldset, .card [role=alert] { width: 100%; margin: 0; }
+.card [role=alert]:empty { display: none; }
+.card-title { font: 18px/1.3 var(--serif); }
+.card fieldset { min-width: 0; padding: 0; border: 0; }
+.card fieldset label { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 44px; margin-right: 24px; }
+.card input[type=radio] { width: 20px; min-height: 20px; height: 20px; margin: 0; accent-color: var(--talk); }
+.card button { padding: 8px 12px; }
+select { display: block; width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--text); background: var(--ink); border: 1px solid var(--line-near); border-radius: 4px; }
 .settings { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
 .settings label, .settings p, .settings [role=alert] { width: 100%; }
 .settings .note { margin: 0; }
@@ -213,6 +230,8 @@ pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color:
     .controls { row-gap: 20px; }
     .whisper { gap: 4px 6px; }
     .whisper p { width: 100%; text-align: center; }
+    .whisper .own-words { flex-basis: 100%; }
+    .whisper .own-rumor { white-space: normal; }
     .whisper button { flex: 1; padding: 0 4px; font-size: 15px; white-space: nowrap; }
 
     /* The village comes first; the small print goes to the end of the page. */

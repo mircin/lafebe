@@ -17,6 +17,7 @@
     </div>
 </header>
 
+@{ _card.Refresh(); }
 <main>
     <section class="story" aria-label="@_words.StoryLabel">
         <p class="intro">@_words.Introduction(_player.Kind)</p>
@@ -26,11 +27,11 @@
     <section class="@(_player.Kind == StoryKind.Whisper ? "stage whispering" : "stage")" aria-label="@_words.VillageLabel">
         @if (_player.Kind == StoryKind.Whisper)
         {
-            <div class="follow" role="group" aria-label="@_words.FollowLabel">
+            <div class="@(_player.OwnClaims.Count == 0 ? "follow" : "follow many")" role="group" aria-label="@_words.FollowLabel">
                 <span>@_words.Follow</span>
                 @foreach (string claimId in _player.Claims)
                 {
-                    <button aria-pressed="@Pressed(claimId == _player.FollowedId)" @onclick="() => _player.Follow(claimId)">@_words.Short(claimId)</button>
+                    <button aria-pressed="@Pressed(claimId == _player.FollowedId)" title="@(OwnRumor.IsOwn(claimId) ? _words.Sentence(claimId) : null)" @onclick="() => _player.Follow(claimId)">@_words.Short(claimId)</button>
                 }
             </div>
         }
@@ -76,15 +77,17 @@
         <div class="dock">
         @if (_player.Kind == StoryKind.Whisper)
         {
-            <div class="whisper" role="group" aria-label="@_words.WhisperLabel">
+            <div class="whisper" role="group" aria-label="@_words.WhisperLabel" tabindex="-1" @ref="_whisper">
                 @if (_player.CanWhisper)
                 {
                     var (before, listener, after) = _words.WhisperTo(_player.SelectedId);
                     <p>@before<strong>@listener</strong>@after</p>
-                    @foreach (string claimId in _player.Claims)
+                    @* Of the visitor's own rumors only the one being followed, or the buttons would fill the screen of a phone. *@
+                    @foreach (string claimId in _player.Claims.Where(id => !OwnRumor.IsOwn(id) || id == _player.FollowedId))
                     {
-                        <button @onclick="() => _player.Whisper(claimId)">“@_words.Short(claimId)”</button>
+                        <button class="@(OwnRumor.IsOwn(claimId) ? "own-rumor" : null)" @onclick="() => _player.Whisper(claimId)">“@_words.Short(claimId)”</button>
                     }
+                    <button class="own-words" aria-expanded="@Pressed(_card.Draft != null)" @onclick="_card.Toggle">@_words.OwnWords</button>
                 }
                 else if (_player.IsLookingBack)
                 {
@@ -161,6 +164,10 @@
                 }
             </div>
         </div>
+        @if (_card.Draft is RumorDraft draft && _player.CanWhisper)
+        {
+            <RumorCard @key="draft" Draft="draft" Words="_words" VillagerId="@_player.SelectedId" Told="TellCard" Cancelled="CloseCard" />
+        }
         <TalkPanel Talk="_talk" Words="_words" VillagerId="@_player.SelectedId" Changed="StateHasChanged" />
         <div class="sides">
             <div>
@@ -210,6 +217,9 @@
     /// <summary>The language to show first; the first one when omitted.</summary>
     [Parameter] public Wording? Words { get; set; }
 
+    /// <summary>The card of the <see cref="Player"/> to show first; closed when omitted.</summary>
+    [Parameter] public OwnCard? Card { get; set; }
+
     /// <summary>The talk with the <see cref="Player"/> to show first; without a model when omitted.</summary>
     [Parameter] public FreeTalk? Talk { get; set; }
 
@@ -217,6 +227,7 @@
     {
         _player = Player ?? new StoryPlayer();
         _talk = Talk ?? new FreeTalk(_player);
+        _card = Card ?? new OwnCard(_player);
         _words = Words ?? Wording.All[0];
     }
 
@@ -227,6 +238,24 @@
             return;
         _told = _words;
         await Browser.SetValueAsync("document.documentElement.lang", _words.Code);
+    }
+
+    private OwnCard _card = null!;
+    private ElementReference _whisper;
+
+    private async Task TellCard()
+    {
+        if (!_card.Tell())
+            return;
+        _talk.Stop();
+        await CloseCard();
+    }
+
+    // The card is gone; the keyboard goes back to where it was opened, and the answer of the villager is there.
+    private async Task CloseCard()
+    {
+        _card.Close();
+        await _whisper.FocusAsync();
     }
 
     private void Ask(Question question)

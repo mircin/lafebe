@@ -52,8 +52,14 @@ public sealed class StoryPlayer
     /// </summary>
     public object Moment => _days[Day];
 
-    /// <summary>The claims that can be followed and whispered.</summary>
+    /// <summary>Another object whenever a story begins, also when the same one begins again.</summary>
+    public object Playthrough => _story;
+
+    /// <summary>The claims that can be followed and whispered. What the visitor told themselves comes after the others.</summary>
     public IReadOnlyList<string> Claims => _story.Claims;
+
+    /// <summary>What the visitor made up and told, in that order.</summary>
+    public IReadOnlyList<string> OwnClaims => Claims.Where(OwnRumor.IsOwn).ToList();
 
     /// <summary>The claim whose way through the village is shown.</summary>
     public string FollowedId { get; private set; } = "";
@@ -145,11 +151,40 @@ public sealed class StoryPlayer
     {
         if (!CanWhisper)
             throw new InvalidOperationException("Nothing can be whispered now.");
-        Reaction reaction = ((WhisperStory)_story).Whisper(SelectedId, claimId);
+        Show(claimId, ((WhisperStory)_story).Whisper(SelectedId, claimId));
+    }
+
+    private void Show(string claimId, Reaction reaction)
+    {
         _saidLast.Add(new Said(VillageData.Player, SelectedId, claimId, LieMotive.None, reaction.Stance,
             IsWhisper: true, IsRepeat: !reaction.IsNew));
         _days[Day] = DaySnapshot.Take(_story, _saidLast, Day == 0 ? null : _days[Day - 1]);
         FollowedId = claimId;
+    }
+
+    /// <summary>
+    /// Whispers something of the visitor's own to the chosen villager. If the story has it already, in either language, it
+    /// is that claim and nothing new begins.
+    /// </summary>
+    public void Whisper(OwnRumor rumor)
+    {
+        if (!CanWhisper)
+            throw new InvalidOperationException("Nothing can be whispered now.");
+        string? known = Claims.FirstOrDefault(claimId => Wording.All.Any(words =>
+            OwnRumor.IsSame(words.Sentence(claimId), rumor.Text)
+            // Of the visitor's own, the short form is cut off: something longer would look the same.
+            || (!OwnRumor.IsOwn(claimId) && OwnRumor.IsSame(words.Short(claimId), rumor.Text))));
+        if (known != null)
+        {
+            Whisper(known);
+            return;
+        }
+
+        string listener = SelectedId;
+        Reaction reaction = ((WhisperStory)_story).Whisper(listener, rumor);
+        for (int day = 0; day < _days.Count; day++)
+            _days[day] = DaySnapshot.With(_days[day], rumor.ClaimId);
+        Show(rumor.ClaimId, reaction);
     }
 
     /// <summary>Asks the chosen villager something. Nothing in the village changes.</summary>

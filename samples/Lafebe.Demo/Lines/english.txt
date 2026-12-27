@@ -20,7 +20,7 @@
 #   Under one heading every villager gets at most two, one for each of the two questions in a story.
 #   While there is room, every sentence that fits is used by somebody. None is used twice before all of them are used.
 #   If there is no room for all, those with more tags come first, then those further down under the heading.
-#   Not everybody says everything: only Veli ever stays out of it, so two sentences of that heading are heard.
+#   Not everybody says everything: in the stories only Veli stays out of it, so two sentences of that heading are heard.
 # Write your new sentence at the end of the heading, then ask a few villagers both questions.
 # Save the file as UTF-8. To see the change, stop the demo and start it again.
 
@@ -161,3 +161,54 @@ People say: Duran is stealing the bread from the village storehouse. That is a l
 
 [Halil speaking: they call me a thief, that is a lie]
 They call me a thief. That is a lie.
+
+# The headings from here on are for what the visitor makes up in "Your whisper". It goes where {rumor} stands, as it was
+# written but without the full stop at its end. Every sentence has to contain {rumor} once.
+[Your rumor, I am not sure]
+They say “{rumor}”, but I don't know if it's true.
+There is talk: “{rumor}.” If there's anything to it, I can't tell.
+I heard “{rumor}”. I'm not sure about it.
+(woman) They say “{rumor}”, sir. I don't know if it's true.
+(man) They say “{rumor}”, friend. If it's true, I don't know.
+(old) They say “{rumor}”, my child. I can't tell.
+(talkative) Wait till you hear this: “{rumor}”, they say! If it's true, that I don't know.
+(quiet) They say “{rumor}”. I don't know.
+
+[Your rumor, I am sure]
+Let me tell you: {rumor}.
+Just so you know: {rumor}.
+Haven't you heard? {rumor}.
+(woman) Didn't you know, sir? {rumor}.
+(man) I'll be frank with you, friend: {rumor}.
+(old) Listen, my child: {rumor}.
+(talkative) You haven't heard yet? {rumor}!
+(proud) I don't waste my words. {rumor}.
+(quiet) {rumor}.
+
+[Your rumor is a lie, I am not sure]
+They say “{rumor}”, and some say that's a lie. I can't tell.
+I heard that “{rumor}” is a lie. I'm not sure.
+Some say “{rumor}”, some say that's a lie. I can't make up my mind.
+(old) They said “{rumor}”, my child, and it seems that's a lie. I can't tell.
+(quiet) “{rumor}” is a lie, they say. I don't know.
+
+[Your rumor is a lie, I am sure]
+They say “{rumor}”. That's a lie.
+Don't believe it when they say “{rumor}”. It's a lie.
+Pay no heed to those who say “{rumor}”. They are lying.
+(woman) They say “{rumor}”, sir. That's a lie, don't believe it.
+(man) They say “{rumor}”, friend. That's a plain lie.
+(hot-tempered) “{rumor}” is a lie! Who makes up such things!
+(quiet) “{rumor}” is a lie.
+
+[Your rumor is about me, a lie]
+They say “{rumor}” about me. That's a lie.
+“{rumor}” is a lie. Anybody who knows me can tell you.
+(woman) They say “{rumor}” about me, sir. That's a lie.
+(man) They say “{rumor}” about me, friend. That's a lie.
+(hot-tempered) “{rumor}”? A lie! Let them say that to my face!
+(old) They say “{rumor}” about me, my child. That's a lie.
+
+[Your rumor is about me, something good]
+They say “{rumor}” about me. Bless them.
+“{rumor}”, they say about me. What can I say, that's kind of them.

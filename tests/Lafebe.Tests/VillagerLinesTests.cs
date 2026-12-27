@@ -250,8 +250,10 @@ public class VillagerLinesTests
         VillagerLines lines = VillagerLines.Parse(FileOf(language).Read(), FileOf(language));
         foreach (LineKind kind in Enum.GetValues<LineKind>())
         {
-            Assert.All(lines[kind], line => Assert.NotNull(VillagerVoice.Clean(line, nazli, words, line)));
-            Assert.All(lines[LineKind.HalilIsAccusedWrongly], denial => Assert.All(lines[kind],
+            // What the visitor made up stands where the file has its placeholder.
+            List<string> shown = lines[kind].Select(line => line.Replace(FileOf(language).Placeholder, "Cemal")).ToList();
+            Assert.All(shown, line => Assert.NotNull(VillagerVoice.Clean(line, nazli, words, line)));
+            Assert.All(lines[LineKind.HalilIsAccusedWrongly], denial => Assert.All(shown,
                 line => Assert.NotNull(VillagerVoice.Clean($"{denial} {line}", nazli, words, $"{denial} {line}"))));
         }
     }

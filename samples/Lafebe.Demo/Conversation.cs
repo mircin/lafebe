@@ -15,7 +15,21 @@ public enum Question
     Inn,
 
     /// <summary>What people say about Asiye.</summary>
-    Asiye
+    Asiye,
+
+    // From here on only about what the visitor told in the village.
+    /// <summary>What is talked about in the village, apart from what is said about somebody.</summary>
+    News,
+
+    /// <summary>What people say about one of the others.</summary>
+    Zeynep,
+    Rustem,
+    Nazli,
+    Cemal,
+    Duran,
+    Idris,
+    Veli,
+    Hatice
 }
 
 /// <summary>How a villager answers.</summary>
@@ -58,24 +72,55 @@ public static class Conversation
 {
     /// <summary>The questions that fit a story.</summary>
     public static IReadOnlyList<Question> QuestionsFor(VillageStory story) =>
-        Enum.GetValues<Question>().Where(question => ClaimsOf(question).All(story.Claims.Contains)).ToList();
+        Enum.GetValues<Question>().Where(question => question < Question.News && ClaimsOf(question).All(story.Claims.Contains)
+            || OwnClaimsOf(story, question).Any()).ToList();
 
-    /// <summary>The claims a question is about.</summary>
+    /// <summary>
+    /// Also the questions that cannot be asked yet but have an answer already: once the visitor tells something about
+    /// that villager, somebody who looks back at this day can ask them.
+    /// </summary>
+    internal static IEnumerable<Question> QuestionsToKeep(VillageStory story) =>
+        QuestionsFor(story).Union(Enum.GetValues<Question>().Where(question => ClaimsOf(question).Any(story.Claims.Contains)));
+
+    private static readonly IReadOnlyDictionary<string, Question> ByPerson = new Dictionary<string, Question>
+    {
+        [VillageData.Halil] = Question.Halil, [VillageData.Zeynep] = Question.Zeynep, [VillageData.Rustem] = Question.Rustem,
+        [VillageData.Nazli] = Question.Nazli, [VillageData.Cemal] = Question.Cemal, [VillageData.Duran] = Question.Duran,
+        [VillageData.Asiye] = Question.Asiye, [VillageData.Idris] = Question.Idris, [VillageData.Veli] = Question.Veli,
+        [VillageData.Hatice] = Question.Hatice
+    };
+
+    /// <summary>What people say about this villager; about nobody it is what the village talks about.</summary>
+    public static Question QuestionAbout(string? villagerId) => villagerId == null ? Question.News : ByPerson[villagerId];
+
+    /// <summary>The villager whom a question asks about; null if it is about something else.</summary>
+    public static string? PersonOf(Question question) =>
+        ByPerson.Where(one => one.Value == question).Select(one => one.Key).SingleOrDefault();
+
+    /// <summary>What the visitor told that belongs to a question.</summary>
+    private static IEnumerable<string> OwnClaimsOf(VillageStory story, Question question) => story.Claims.Where(claimId =>
+        OwnRumor.TryRead(claimId, out _, out string? about, out _) && QuestionAbout(about) == question);
+
+    /// <summary>The claims a question is about, without those of the visitor.</summary>
     public static IReadOnlyList<string> ClaimsOf(Question question) => question switch
     {
         Question.Bread => new[] { BreadStory.HalilSteals, BreadStory.DuranSteals },
         Question.Halil => new[] { BreadStory.HalilSteals, BreadStory.HalilIsHonest },
-        _ => new[] { SecretStory.AsiyeLeaves }
+        Question.Inn or Question.Asiye => new[] { SecretStory.AsiyeLeaves },
+        Question.Duran => new[] { BreadStory.DuranSteals },
+        _ => Array.Empty<string>()
     };
 
     /// <summary>What a villager answers with what they know right now.</summary>
     public static Answer Ask(VillageStory story, string villagerId, Question question)
     {
         KnowledgeWorld world = story.World;
-        IReadOnlyList<string> claims = ClaimsOf(question);
+        List<string> claims = ClaimsOf(question).Where(story.Claims.Contains).Concat(OwnClaimsOf(story, question)).ToList();
 
         // Liars stick to their lie. Who asks for the thief gets a name before a good word for somebody else;
         // apart from that the villagers say what they believe most.
+        // If they believe two things equally, the newest rumor of the visitor comes first.
+        claims = claims.Where(OwnRumor.IsOwn).Reverse().Concat(claims.Where(claimId => !OwnRumor.IsOwn(claimId))).ToList();
         Speech? speech = claims.Select(claimId => world.WhatWouldSay(villagerId, claimId))
             .Where(speech => speech.ClaimId != null)
             .OrderByDescending(speech => speech.Kind == SpeechKind.Lie)
@@ -92,9 +137,9 @@ public static class Conversation
 
     /// <summary>
     /// Whether a silent villager can admit that they heard the claim. The engine does not say why somebody is silent,
-    /// so this rules out what they may have to hide: an accusation against themselves that they do not reject, and a
-    /// secret that is their own or that its owner told them. All that is left is that they do not care or do not
-    /// believe it.
+    /// so this rules out what they may have to hide: an accusation against themselves that they do not reject (whoever
+    /// the visitor accuses always rejects it), and a secret that is their own or that its owner told them. All that is
+    /// left is that they do not care or do not believe it.
     /// </summary>
     private static bool StaysOutOf(VillageStory story, string villagerId, string claimId)
     {

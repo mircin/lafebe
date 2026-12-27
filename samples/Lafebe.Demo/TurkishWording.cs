@@ -79,10 +79,12 @@ public sealed class TurkishWording : Wording
     };
 
     public override string Hint(StoryKind kind) => kind == StoryKind.Whisper
-        ? "Buradaki yabancı sensin. Günde bir kez fısıldayabilirsin. Köylü bunu ertesi günden itibaren başkalarına anlatabilir, anlatmayabilir de. Soru sormak ise serbest, laf yaymaz."
+        ? "Buradaki yabancı sensin. Günde bir kez fısıldayabilirsin, istersen kendi uydurduğun bir lafı. Köylü bunu ertesi günden itibaren başkalarına anlatabilir, anlatmayabilir de. Soru sormak ise serbest, laf yaymaz."
         : "Herkes yalnız duyduğunu bilir. Bir köylü seç, ne düşündüğüne bak ya da ona bir soru sor.";
 
-    public override string Sentence(string claimId) => claimId switch
+    protected override string IsALie(string text) => $"‘{text}’ diyorlar, yalan.";
+
+    protected override string StorySentence(string claimId) => claimId switch
     {
         BreadStory.HalilSteals => "Ambardaki ekmeği Halil çalıyor.",
         BreadStory.HalilIsHonest => "Halil dürüst adamdır.",
@@ -91,7 +93,7 @@ public sealed class TurkishWording : Wording
         _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
     };
 
-    public override string Short(string claimId) => claimId switch
+    protected override string StoryShort(string claimId) => claimId switch
     {
         BreadStory.HalilSteals => "Halil hırsız",
         BreadStory.HalilIsHonest => "Halil dürüst",
@@ -126,9 +128,41 @@ public sealed class TurkishWording : Wording
     public override string DayButton(int day, bool proofSeen) => $"{day}. gün{(proofSeen ? ", kanıt görüldü" : "")}";
 
     public override (string Before, string Villager, string After) WhisperTo(string villagerId) => ("", To(villagerId), " fısılda");
+    public override string OwnWords => "Kendi lafın…";
+    public override string CardTitle(string villagerId) => $"{To(villagerId)} kendi lafını söyle";
+    public override string CardText => "Laf";
+    public override string CardTextNote => "Kişinin adını yazarak tam bir cümle kur. Örnek: Cemal köyün parasını yiyor.";
+    public override string CardAbout => "Kimin hakkında?";
+    public override string CardChoose => "Seç";
+    public override string CardNobody => "Kimse";
+    public override string CardTone => "Onun için iyi mi, kötü mü?";
+    public override string CardGood => "İyi";
+    public override string CardBad => "Kötü";
+    public override string CardLevel => "Ne kadar inanılmaz?";
+    public override string Level(RumorLevel level) => level switch
+    {
+        RumorLevel.Ordinary => "Sıradan",
+        RumorLevel.Surprising => "Şaşırtıcı",
+        _ => "İnanılmaz"
+    };
+    public override string CardFilled => "Kartı yapay zekâ doldurdu. Yanlış olanı düzelt.";
+    public override string CardNotFilled => "Yapay zekâ kartı tam dolduramadı. Eksikleri sen tamamla.";
+    public override string CardOriginal => "Senin cümlen:";
+    public override string CardRewritten => "Yapay zekâ “sen” yerine adı yazdı. Laf doğru mu, kontrol et.";
+    public override string CardShortened => "Cümlen uzun olduğu için sonu kesildi. Kontrol et.";
+    public override string CardTell => "Fısılda";
+    public override string CardCancel => "Vazgeç";
+    public override string Explain(RumorMistake mistake) => mistake switch
+    {
+        RumorMistake.NoText => "Ne söyleyeceğini yaz.",
+        RumorMistake.NoPerson => "Kimin hakkında olduğunu seç. Kimse hakkında değilse “Kimse”yi seç.",
+        _ => "İyi mi, kötü mü olduğunu seç."
+    };
+
     public override string LookingBack => "Geçmiş bir güne bakıyorsun. Yalnız en son günde fısıldayabilirsin.";
     public override string GoToDay(int day) => $"{day}. güne git";
     public override string AfterWhisper => "Sonraki güne geç, laf yayılıyor mu gör.";
+    public override string AlreadyWhispered => "Bugün bir laf fısıldadın. Günde bir laf yayabilirsin.";
     public override string LastDay => "Bu son gün. Yeniden fısıldamak için hikâyeyi baştan al.";
     public override string YouWhispered(string villagerId) => $"{To(villagerId)} fısıldadın:";
 
@@ -187,13 +221,11 @@ public sealed class TurkishWording : Wording
 
     public override string AskTitle(string villagerId) => $"{To(villagerId)} sor";
 
-    public override string Ask(Question question, string villagerId) => question switch
-    {
-        Question.Bread => "Ambardan ekmek eksiliyormuş. Kim alıyor?",
-        Question.Halil => villagerId == VillageData.Halil ? "Senin için ne diyorlar?" : "Halil için ne diyorlar?",
-        Question.Inn => "Han için bir şey duydun mu?",
-        _ => villagerId == VillageData.Asiye ? "Senin için ne diyorlar?" : "Asiye için ne diyorlar?"
-    };
+    protected override string AskWhoTakesBread => "Ambardan ekmek eksiliyormuş. Kim alıyor?";
+    protected override string AskAboutInn => "Han için bir şey duydun mu?";
+    protected override string AskForNews => "Köyde ne konuşuluyor?";
+    protected override string AskAboutYou => "Senin için ne diyorlar?";
+    protected override string AskAbout(string personId) => $"{Name(personId)} için ne diyorlar?";
 
     public override string EnglishLanguageName => "Turkish";
 
@@ -201,12 +233,14 @@ public sealed class TurkishWording : Wording
     public override string TalkNeedsModel => "Bunun için bir yapay zekâ bağlaman gerekir. Bağlamadığın sürece hiçbir yere istek gitmez.";
     public override string TalkLabel(string villagerId) => $"{To(villagerId)} bir şey söyle";
     public override string Say => "Söyle";
+    public override string Spread => "Laf olarak yay";
     public override string Waiting(string villagerId) => $"{Name(villagerId)} düşünüyor…";
     public override string StopWaiting => "Vazgeç";
     public override string Understood(string villagerId) => $"{To(villagerId)} şunu mu söylüyorsun:";
     public override string ConfirmNote => "Onaylarsan bugünkü fısıltın bu olur ve köyde yayılabilir.";
     public override string Confirm => "Evet, söyle";
     public override string OnlyAsking => "Hayır, yalnız soruyorum";
+    public override string SomethingElse => "Hayır, başka bir laf";
 
     public override string Explain(NotTold reason) => reason switch
     {

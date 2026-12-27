@@ -36,7 +36,9 @@ public sealed record Proof(string VillagerId, string ClaimId);
 /// <param name="DeniesId">The accusation they would mention along with it and call a lie; null if none.</param>
 /// <param name="Motive">Why they would lie; None if they would not.</param>
 /// <param name="OwnsRumor">Whether that claim is their own secret.</param>
-/// <param name="Text">The text for the language model, unchanged.</param>
+/// <param name="Text">
+/// The text for the language model, unchanged. Only a rumor of the visitor that has not reached the one it is about is left out.
+/// </param>
 /// <param name="OpenText">The text for a model that talks to the visitor: without secrets, and lies look like the truth.</param>
 public sealed record VillagerSnapshot(
     Villager Person, Stance Rumor, bool HasMetIt, IReadOnlyList<string> Beliefs,
@@ -60,6 +62,22 @@ public sealed class DaySnapshot
     private readonly HashSet<(string, string)> _seen;
     private readonly IReadOnlyDictionary<(string, Question), Answer> _answers;
 
+    /// <summary>A day from the side of a claim that nobody had said by then.</summary>
+    private DaySnapshot(DaySnapshot other, string claimId)
+    {
+        _seen = other._seen;
+        _answers = other._answers;
+        Day = other.Day;
+        RumorId = claimId;
+        Proofs = other.Proofs;
+        Talks = other.Talks.Select(talk => talk with { Bearing = Bearing.Beside }).ToList();
+        Villagers = other.Villagers.Select(villager => villager with
+        {
+            Rumor = Stance.Unaware, HasMetIt = false, Speech = SpeechKind.Silence, SaysId = null, DeniesId = null,
+            Motive = LieMotive.None, OwnsRumor = false
+        }).ToList();
+    }
+
     private DaySnapshot(VillageStory story, string claimId, IEnumerable<Said> said, DaySnapshot? before,
         IReadOnlyDictionary<(string, Question), Answer> answers)
     {
@@ -75,7 +93,7 @@ public sealed class DaySnapshot
 
         var seen = VillageData.People
             .SelectMany(person => story.World.GetKnown(person.Id)
-                .Where(belief => belief.SawProof).Select(belief => (person.Id, belief.ClaimId)))
+                .Where(belief => belief.SawProof && !OwnRumor.IsOwn(belief.ClaimId)).Select(belief => (person.Id, belief.ClaimId)))
             .ToList();
         // What people knew from the start is not something that happens on a day.
         Proofs = before == null
@@ -103,7 +121,15 @@ public sealed class DaySnapshot
     public VillagerSnapshot Of(string villagerId) => Villagers.Single(villager => villager.Person.Id == villagerId);
 
     /// <summary>What a villager answers at the end of this day. It does not depend on the claim being followed.</summary>
-    public Answer Ask(string villagerId, Question question) => _answers[(villagerId, question)];
+    public Answer Ask(string villagerId, Question question) =>
+        _answers.TryGetValue((villagerId, question), out Answer? answer) ? answer
+        // Something that the visitor only told on a later day.
+        : question >= Question.News || question == Question.Asiye ? Answer.Unheard
+        : throw new ArgumentException($"'{question}' does not fit this story.", nameof(question));
+
+    /// <summary>The same day, also from the side of a claim that was first told later.</summary>
+    internal static IReadOnlyDictionary<string, DaySnapshot> With(IReadOnlyDictionary<string, DaySnapshot> day, string claimId) =>
+        day.ContainsKey(claimId) ? day : new Dictionary<string, DaySnapshot>(day) { [claimId] = new(day.Values.First(), claimId) };
 
     /// <summary>The village as it is now, once for each claim of the story.</summary>
     internal static IReadOnlyDictionary<string, DaySnapshot> Take(
@@ -112,7 +138,7 @@ public sealed class DaySnapshot
         // Answered now and kept, because the village moves on and old days can still be looked at.
         var answers = (
             from person in VillageData.People
-            from question in Conversation.QuestionsFor(story)
+            from question in Conversation.QuestionsToKeep(story)
             select (person.Id, question)).ToDictionary(asked => asked, asked => Conversation.Ask(story, asked.Id, asked.question));
         return story.Claims.ToDictionary(
             claimId => claimId, claimId => new DaySnapshot(story, claimId, said, before?[claimId], answers));
@@ -134,18 +160,37 @@ public sealed class DaySnapshot
         KnowledgeWorld world = story.World;
         Belief belief = world.GetBelief(person.Id, claimId);
         Speech speech = world.WhatWouldSay(person.Id, claimId);
+        // Whoever is accused knows that it is a lie before the accusation reaches them, but not that anybody says it.
+        List<string> unsaid = story.Claims.Where(id => OwnRumor.TryRead(id, out _, out string? about, out _) && about == person.Id
+            && world.GetBelief(person.Id, id).Hearings.Count == 0).Select(OwnRumor.DenialOf).Where(story.HasText).ToList();
         return new VillagerSnapshot(
             person,
             belief.Stance,
             belief.Hearings.Count > 0 || belief.SawProof,
-            world.GetKnown(person.Id).Where(known => known.Stance == Stance.Believes)
+            world.GetKnown(person.Id).Where(known => known.Stance == Stance.Believes && !unsaid.Contains(known.ClaimId))
                 .Select(known => known.ClaimId).ToList(),
             speech.Kind,
             speech.ClaimId,
             speech.DeniedClaimId,
             speech.Motive,
             claimId == story.Rumor && person.Id == story.RumorOwner,
-            world.DescribeCharacter(person.Id),
+            Without(unsaid.Select(story.TextOf), world.DescribeCharacter(person.Id)),
             world.DescribeOpenly(person.Id, VillagerTags.FromFile.Describe(person)));
+    }
+
+    /// <summary>A text of the engine without what it says about certain claims.</summary>
+    private static string Without(IEnumerable<string> sentences, string text)
+    {
+        foreach (string sentence in sentences)
+        {
+            string start = $"\n- \"{sentence}\"\n";
+            int from = text.IndexOf(start, StringComparison.Ordinal);
+            if (from < 0)
+                continue;
+            int to = text.IndexOf('\n', from + start.Length);
+            text = text[..from] + (to < 0 ? "" : text[to..]);
+        }
+        // Without anything under it, the title has to go too.
+        return text.Replace("\n\n" + new CharacterPhrases().KnowledgeTitle + "\n\n", "\n\n");
     }
 }

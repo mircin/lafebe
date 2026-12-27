@@ -62,7 +62,9 @@ public class ConversationTests
     {
         foreach (Villager person in VillageData.People)
         {
-            foreach (Question question in Enum.GetValues<Question>())
+            // The other questions are only there after the visitor named that villager.
+            foreach (Question question in new VillageStory[] { new SlanderStory(), new SecretStory(), new WhisperStory() }
+                .SelectMany(Conversation.QuestionsFor).Distinct())
             {
                 Assert.DoesNotContain("Duran", FixedWording.Turkish.Ask(question, person.Id) + FixedWording.English.Ask(question, person.Id));
                 Assert.DoesNotContain("sat", FixedWording.Turkish.Ask(question, person.Id));

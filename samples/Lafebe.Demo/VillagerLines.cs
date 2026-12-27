@@ -25,7 +25,19 @@ public enum LineKind
     DuranIsAccusedWrongly,
 
     /// <summary>The accused about the accusation.</summary>
-    AccusedWronglyThemselves
+    AccusedWronglyThemselves,
+
+    // About what the visitor made up; the words of the visitor stand in the place of LineFile.Placeholder.
+    UnsureOwn,
+    SureOwn,
+    UnsureOwnIsWrong,
+    OwnIsWrong,
+
+    /// <summary>Something bad about the speaker.</summary>
+    OwnAboutSpeakerIsWrong,
+
+    /// <summary>Something good about the speaker.</summary>
+    OwnPraisesSpeaker
 }
 
 /// <summary>
@@ -49,9 +61,17 @@ public sealed class LineFile
         [LineKind.OwnHonesty] = "Halil konuşuyor: ben dürüstüm",
         [LineKind.HalilIsAccusedWrongly] = "Halil'e hırsız diyorlar, yalan",
         [LineKind.DuranIsAccusedWrongly] = "Duran'a hırsız diyorlar, yalan",
-        [LineKind.AccusedWronglyThemselves] = "Halil konuşuyor: bana hırsız diyorlar, yalan"
+        [LineKind.AccusedWronglyThemselves] = "Halil konuşuyor: bana hırsız diyorlar, yalan",
+        [LineKind.UnsureOwn] = "Senin lafın, emin değilim",
+        [LineKind.SureOwn] = "Senin lafın, eminim",
+        [LineKind.UnsureOwnIsWrong] = "Senin lafın yalanmış, emin değilim",
+        [LineKind.OwnIsWrong] = "Senin lafın yalan, eminim",
+        [LineKind.OwnAboutSpeakerIsWrong] = "Senin lafın benim hakkımda, yalan",
+        [LineKind.OwnPraisesSpeaker] = "Senin lafın benim hakkımda, iyi bir laf"
     })
     {
+        Placeholder = "{laf}",
+        NoPlaceholder = "Bu başlıktaki her cümlede {0} bir kez geçmeli, laf oraya yerleşir: “{1}”",
         AtLine = "satır {0}",
         UnknownHeading = "“{0}” diye bir başlık yok. Olabilecek başlıklar: {1}",
         RepeatedHeading = "“{0}” başlığı ikinci kez yazılmış. Cümleleri ilkinin altında topla.",
@@ -92,9 +112,17 @@ public sealed class LineFile
         [LineKind.OwnHonesty] = "Halil speaking: I am honest",
         [LineKind.HalilIsAccusedWrongly] = "They call Halil a thief, that is a lie",
         [LineKind.DuranIsAccusedWrongly] = "They call Duran a thief, that is a lie",
-        [LineKind.AccusedWronglyThemselves] = "Halil speaking: they call me a thief, that is a lie"
+        [LineKind.AccusedWronglyThemselves] = "Halil speaking: they call me a thief, that is a lie",
+        [LineKind.UnsureOwn] = "Your rumor, I am not sure",
+        [LineKind.SureOwn] = "Your rumor, I am sure",
+        [LineKind.UnsureOwnIsWrong] = "Your rumor is a lie, I am not sure",
+        [LineKind.OwnIsWrong] = "Your rumor is a lie, I am sure",
+        [LineKind.OwnAboutSpeakerIsWrong] = "Your rumor is about me, a lie",
+        [LineKind.OwnPraisesSpeaker] = "Your rumor is about me, something good"
     })
     {
+        Placeholder = "{rumor}",
+        NoPlaceholder = "Every sentence under this heading has to contain {0} once; the rumor goes there: “{1}”",
         AtLine = "line {0}",
         UnknownHeading = "There is no heading “{0}”. Possible headings: {1}",
         RepeatedHeading = "The heading “{0}” is there twice. Put all its sentences under the first one.",
@@ -129,6 +157,10 @@ public sealed class LineFile
 
     public IReadOnlyDictionary<LineKind, string> Headings { get; }
 
+    /// <summary>Where the words of the visitor go in the sentences about them.</summary>
+    public string Placeholder { get; private init; } = "";
+
+    internal string NoPlaceholder { get; private init; } = "";
     internal string AtLine { get; private init; } = "";
     internal string UnknownHeading { get; private init; } = "";
     internal string RepeatedHeading { get; private init; } = "";
@@ -252,7 +284,13 @@ public sealed class VillagerLines
             [LineKind.OwnHonesty] = Both(halil),
             [LineKind.HalilIsAccusedWrongly] = Both(zeynep, nazli, cemal, asiye, idris, hatice),
             [LineKind.DuranIsAccusedWrongly] = Both(rustem, nazli, asiye),
-            [LineKind.AccusedWronglyThemselves] = Both(halil)
+            [LineKind.AccusedWronglyThemselves] = Both(halil),
+            [LineKind.UnsureOwn] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, hatice),
+            [LineKind.SureOwn] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, hatice),
+            [LineKind.UnsureOwnIsWrong] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, hatice),
+            [LineKind.OwnIsWrong] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, hatice),
+            [LineKind.OwnAboutSpeakerIsWrong] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, veli, hatice),
+            [LineKind.OwnPraisesSpeaker] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, veli, hatice)
         };
     }
 
@@ -297,6 +335,13 @@ public sealed class VillagerLines
                 if (text.Length > LongestSentence)
                     throw Wrong(number, file.TooLong, LongestSentence, text[..40] + "…");
                 string spoken = VillagerVoice.WithoutStageDirections(text);
+                if (kind >= LineKind.UnsureOwn)
+                {
+                    if (spoken.Split(file.Placeholder).Length != 2)
+                        throw Wrong(number, file.NoPlaceholder, file.Placeholder, line);
+                    // Any word will do for the checks below.
+                    spoken = spoken.Replace(file.Placeholder, "Laf");
+                }
                 if (VillagerVoice.FindBadSign(spoken) is string sign)
                     throw Wrong(number, file.BadSign, sign, line);
                 if (!VillagerVoice.IsSpeech(spoken))
