@@ -431,3 +431,22 @@ Aşağıdaki ayrıntılar Claude'un önerisidir:
 - Yer yalnız o sözü o soruda söyleyebilen köylüye ayrılır (`VillagerLines` içindeki tablo). Tablo ölçümdür: üç hikâye, rastgele fısıltılarla binlerce deneme. "Duydum ama karışmam" cevabını yalnız Veli verdiği için o başlıktan iki cümle çıkar. Tabloda olmayan biri yine de o duruma düşerse kendine uyan bir cümle söyler.
 - Cümle hangi soruya cevap olduğunu bilmez; bu yüzden cümleler "Kim alıyor?" ve "Halil için ne diyorlar?" sorularının ikisine de uymalıdır.
 - Modele cinsiyet ve yaş "You are an old woman." diye verilir. Meslek köylünün tanımında zaten vardır; dosyada başka bir meslek yazılırsa o da eklenir.
+
+### 21. Kendi lafın
+Proje sahibinin kararları (2026-12-28):
+- Ziyaretçi köylüye tamamen kendi yazdığı bir lafı söyler, laf köyde yayılır. Üç hazır fısıltı örnek olarak kalır.
+- Laf yayılırken aynı kalır; kulaktan kulağa abartılması bu işte yok, sonraya bırakıldı.
+- Yapay zekâyla da yapay zekâsız da çalışır. Yapay zekâ cümleyi okuyup kartı doldurur; yapay zekâ yoksa ziyaretçi kartı elle doldurur. İki yolda da laf köye ancak ziyaretçi kartı onaylayınca girer.
+- Günde bir laf sınırı kalır. Bir laf en çok bir köylü hakkındadır.
+- "Senin fısıltın" bölümünde olur; iftira ve sır hikâyeleri sabit kalır.
+
+Aşağıdaki ayrıntılar Claude'un önerisidir:
+- Kartta dört şey vardır ve hepsi değiştirilebilir: laf (tam cümle, üçüncü kişiyle, "Cemal köyün parasını yiyor."), kimin hakkında (on köylüden biri ya da "kimse"), iyi mi kötü mü (kimse seçiliyse sorulmaz), ne kadar inanılmaz (sıradan, şaşırtıcı, inanılmaz; motorda `exaggeration`).
+- Kime inanılacağına, kimin anlatacağına yalnız motor karar verir. Model yalnız kartı doldurur; geçersiz ya da eksik çıktı kartı boş bırakır, cümle elle doldurulur.
+- Hakkında kötü laf çıkan köylü bunun yalan olduğunu bilir ve duyunca yalanlar, tıpkı Halil gibi: motora "bu doğru değil" anlamında, ona çelişen ve köylünün kanıtını gördüğü bir söz eklenir. Yalanlama da yayılabilir. Lafın gerçekten doğru olup olmadığını oyun bilmez.
+- Köylüler tanıdıkları kişiye olan güvenlerine göre onu sever; hiç bağı olmayan kişi için duygu ortadadır. Bu yalnız kendi laf için kurulur, var olan hikâyelerin sonucu değişmez.
+- Laf söylendikten sonra köylülere "Cemal için ne diyorlar?" diye sorulabilir; kimse hakkında olmayan lafta "Köyde ne konuşuluyor?". Cevap yapay zekâsız da çıkar: hazır kalıba laf olduğu gibi yerleşir. Kalıplar öteki cümleler gibi `Lines` dosyalarındadır ve etiket alabilir.
+- Sır kuralı değişmez: hiç duymamış, saklayan ve karışmayan köylü ele vermez; köylü yalnız kendi duyduğunu söyler.
+- Aynı laf yeniden söylenirse yeni söz açılmaz. Laf var olan üç sözden biriyse o kullanılır.
+- Lafın dili çevrilmez; sayfanın dili değişse de yazıldığı gibi kalır. Laf yalnız bellekte durur ve modelden başka yere gitmez.
+- Motor değişmez. Değişmesi gerekirse yazar durur ve sorar.
