@@ -116,7 +116,7 @@ world.SetImportance("mara", "horse", 80);
 
 The first claim is about Finn and speaks badly of Finn, so people who like Finn find it harder to believe. The contradiction tells the engine that both cannot be true. It never guesses that on its own.
 
-`AddClaim` can also take an `exaggeration` (the higher, the harder to believe; in versions after 0.1.2, skeptical people reject such a claim and gullible ones may still believe it) and a `believability` (the higher, the less skepticism matters). `SetSecret` makes a claim somebody's secret.
+`AddClaim` can also take an `exaggeration` (the higher, the harder to believe; since 0.1.3, skeptical people reject such a claim and gullible ones may still believe it) and a `believability` (the higher, the less skepticism matters). `SetSecret` makes a claim somebody's secret.
 
 ## 5. Tell the engine what happens
 
@@ -211,7 +211,7 @@ Use this text as the instructions (the system prompt) of the model that plays Gr
 
 The description in `SetPersonText` appears only in the character's own text, so it may contain secrets. To change the fixed sentences or their language, pass your own `CharacterPhrases` to `DescribeCharacter`.
 
-This text tells the model about secrets and lies, and a clever player can get them out of it. If the player can write anything, use `DescribeOpenly` instead (in versions after 0.1.2). It contains only what the character would say openly, the same as the answers of `WhatWouldSay`: what they are silent about is missing, and a lie is not marked as one. The text can still change when the character learns a secret, if other claims contradict that secret, or if it makes them think worse of somebody: the character may then speak differently about other claims. It takes a description without secrets, because it does not use the one from `SetPersonText`.
+This text tells the model about secrets and lies, and a clever player can get them out of it. If the player can write anything, use `DescribeOpenly` instead (since 0.1.3). It contains only what the character would say openly, the same as the answers of `WhatWouldSay`: what they are silent about is missing, and a lie is not marked as one. The text can still change when the character learns a secret, if other claims contradict that secret, or if it makes them think worse of somebody: the character may then speak differently about other claims. It takes a description without secrets, because it does not use the one from `SetPersonText`.
 
 ## Saving
 

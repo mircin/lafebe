@@ -57,7 +57,7 @@ Not guaranteed:
 
 - **What the model makes up.** It can still invent things or guess right by accident.
 - **What you add.** A secret in the description of a character, or in the rest of your prompt, reaches the model.
-- **Characters who do know the secret.** The text for Anna contains it, together with the instruction to avoid the subject. A model can ignore an instruction. If the player can say anything to such a character, use `DescribeOpenly` instead (in versions after 0.1.2): it contains only what the character would say openly, and does not mention that something is a lie. You pass it a description without secrets.
+- **Characters who do know the secret.** The text for Anna contains it, together with the instruction to avoid the subject. A model can ignore an instruction. If the player can say anything to such a character, use `DescribeOpenly` instead (since 0.1.3): it contains only what the character would say openly, and does not mention that something is a lie. You pass it a description without secrets.
 
 ## How do rumors spread between NPCs?
 
@@ -93,7 +93,7 @@ Chance decides who talks on which day. It comes from the seed: the same seed wit
 
 By rules, not by a model. It depends on how much they trust the speaker, how skeptical they are, whether they like the person it is about, how far-fetched it sounds and what they believed before. Believing something bad about a person costs that person affection and trust. Finding out that somebody told you something wrong costs the teller trust.
 
-If a claim is far-fetched (its `exaggeration`), it depends on the character (in versions after 0.1.2): a skeptical one says that it cannot be true, a gullible one is unsure or even believes it. Whoever rejects a claim only for that reason still talks about it, but has nothing to say against it.
+If a claim is far-fetched (its `exaggeration`), it depends on the character (since 0.1.3): a skeptical one says that it cannot be true, a gullible one is unsure or even believes it. Whoever rejects a claim only for that reason still talks about it, but has nothing to say against it.
 
 ## Can NPCs lie?
 

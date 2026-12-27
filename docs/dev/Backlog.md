@@ -70,5 +70,4 @@
 - Gerçek qwen3.5:4b yeni laf ile selamı güvenle ayıramıyor (18 lafın 4'ü); "Laf olarak yay" düğmesi bu yüzden eklendi. Düzeltmeden sonra gerçek modelle yeniden denenmedi.
 
 ## Abartılı laftan açık konular (2026-12-28)
-- `RejectAt` en çok 100 olduğu için kural kapatılamıyor, saflara uygulanan indirim için de ayar yok. 0.1.2 ile abartı kullanan bir oyun eski davranışı geri alamaz; 0.1.3'ten önce karar verilmeli.
-- 0.1.3 sürüm notuna yazılacak: `Stance.Disbelieves` artık karşı söz olmadan da çıkabilir; `CharacterPhrases`e iki yeni cümle eklendi.
+- `RejectAt` en çok 100 olduğu için kural kapatılamıyor. Proje sahibi 0.1.3'ün kapatma ayarı olmadan çıkmasına karar verdi (2026-12-28), çünkü paketi kullanan oyun henüz yok.
