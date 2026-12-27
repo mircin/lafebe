@@ -411,3 +411,17 @@ Hazır cümle dosyaları (proje sahibi istedi, 2026-12-27; ayrıntılar Claude'u
 - Testler kendi sabit cümlelerini kullanır (`FixedWording.cs`); dosyalar yalnız biçim, köylünün ağzından gösterilebilme ve yanlış kişi adı için denetlenir. Yanlış ad, Halil, Duran ya da Asiye hakkındaki başlıkta yalnız başka bir köylünün anılmasıdır; öteki başlıklarda ad serbesttir.
 - Bir cümle en çok 199 karakterdir: yalanlamayla yan yana gelince modelin 400 karakterlik sınırına sığar. UTF-8 olmayan dosya satır numarasıyla geri çevrilir.
 - Sır, gizli şey ya da (sır hikâyesinde) Asiye'nin ne anlattığı sorulunca cevabı kod verir. Bunun için listede madde vardır; model selam sayarsa sözcüklere bakılarak yine yakalanır. Bu cevabı model yeniden söylemez, cümle dosyadaki gibi gösterilir: gerçek denemede qwen "Bir şey mi saklıyorsun?" sorusuna "Evet" diye başladı. Model "ask" deyip konuyu boş bırakırsa cümle selam sayılır. "Senin için ne diyorlar?" sorusuna, hakkında söz olmayan köylü adına da kod "duymadım" der.
+
+### 20. Köylü etiketleri
+Proje sahibinin kararları (2026-12-27):
+- Köylünün konuşması kadın/erkek, yaşlı/genç, huy ve mesleğe göre değişir. Cümlenin başına etiket yazılır: `(kadın)`, `(yaşlı, sinirli)`. Etiketsiz cümleyi herkes söyleyebilir.
+- Huy etiketi motordaki puanlardan kendiliğinden gelir, elle yazılmaz.
+- Kadın: Nazlı, Zeynep, Asiye, Hatice. Erkek: Halil, Rüstem, Cemal, Duran, İdris, Veli. Yaşlı: Hatice, Cemal. Genç: Zeynep, Veli.
+- İlk cümleleri Claude yazar, proje sahibi eler.
+
+Aşağıdaki ayrıntılar Claude'un önerisidir:
+- Köylülerin cinsiyeti, yaşı ve mesleği de düz bir metin dosyasında durur ve oradan değiştirilebilir.
+- Bir cümlede birden çok etiket varsa hepsi köylüye uymalıdır. Köylüye uyan etiketli cümle varsa o seçilir, yoksa etiketsiz olan. Köylüler olabildiğince farklı cümleler söyler.
+- Etiketler köylünün ne bildiğinden, yalan söylediğinden ya da sır sakladığından etkilenmez. Aynı köylü hiç duymadığında da sakladığında da aynı cümleyi söyler.
+- Yapay zekâ bağlıysa köylünün etiketleri modele de verilir, o da buna göre konuşur.
+- Motor değişmez; etiketler demodadır.
