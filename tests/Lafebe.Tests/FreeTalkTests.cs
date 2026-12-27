@@ -10,8 +10,8 @@ namespace Lafebe.Tests;
 public class FreeTalkTests
 {
     private const string Greeting = "Merhaba, kolay gelsin";
-    private static readonly Wording Turkish = Wording.Turkish;
-    private static readonly Wording English = Wording.English;
+    private static readonly Wording Turkish = FixedWording.Turkish;
+    private static readonly Wording English = FixedWording.English;
 
     /// <summary>Answers as told and writes down what it was asked.</summary>
     private sealed class FakeModel : IChatModel
@@ -95,13 +95,13 @@ public class FreeTalkTests
         int hiding = 0, lying = 0, requests = 0;
         foreach (StoryPlayer player in Everywhere())
         {
-            foreach (Wording words in Wording.All)
+            foreach (Wording words in FixedWording.All)
             {
                 string meaning = "";
                 var model = new FakeModel(() => meaning, FakeModel.Repeat);
                 var talk = new FreeTalk(player);
                 talk.Connect(model);
-                foreach (string answer in "ABCDEFG".Select(letter => Act("ask", letter.ToString())).Append(Act("none", "")))
+                foreach (string answer in "ABCDEFGH".Select(letter => Act("ask", letter.ToString())).Append(Act("none", "")))
                 {
                     meaning = answer;
                     await talk.Say(Greeting, words);
@@ -131,7 +131,7 @@ public class FreeTalkTests
                     foreach (string claimId in player.Claims.Where(claimId => !said.Contains(claimId)))
                     {
                         Assert.DoesNotContain(English.Sentence(claimId), rest);
-                        foreach (Wording any in Wording.All)
+                        foreach (Wording any in FixedWording.All)
                         {
                             Assert.All(any.Lines(new Answer(AnswerKind.Sure, claimId), player.SelectedId)
                                 .Concat(any.Lines(new Answer(AnswerKind.Unsure, claimId), player.SelectedId)),
@@ -379,10 +379,94 @@ public class FreeTalkTests
     [InlineData("tell", "E", VillageData.Nazli, Question.Bread, null)]
     [InlineData("ask", "F", VillageData.Nazli, Question.Halil, null)]
     [InlineData("ask", "G", VillageData.Halil, Question.Halil, null)]
-    [InlineData("ask", "G", VillageData.Nazli, null, null)]
+    [InlineData("ask", "H", VillageData.Duran, Question.Bread, null)]
+    [InlineData("tell", "H", VillageData.Nazli, Question.Bread, null)]
     public void A_choice_from_the_list_becomes_a_meaning(string act, string about, string listener, Question? question, string? told)
     {
         Assert.Equal(new Meaning(question, told), Understanding.Parse(Act(act, about), StoryKind.Whisper, listener, "Öyle."));
+    }
+
+    // "What do people say about you?" is nothing for a model: asked for a secret, a small one chose just this entry.
+    [Theory]
+    [InlineData(StoryKind.Slander, "G", VillageData.Halil)]
+    [InlineData(StoryKind.Secret, "E", VillageData.Asiye)]
+    public async Task What_people_say_about_you_is_never_left_to_the_model(StoryKind kind, string about, string subject)
+    {
+        foreach (Villager person in VillageData.People.Where(person => person.Id != subject))
+        {
+            var model = new FakeModel(Act("ask", about));
+            var (_, talk) = With(model, kind, person.Id);
+            await talk.Say("Senin için ne diyorlar?", Turkish);
+            Assert.Equal(Turkish.Reply(person.Id, kind == StoryKind.Secret ? Question.Asiye : Question.Halil, Answer.Unheard), talk.Exchange!.Reply);
+            Assert.Null(talk.Exchange.Trouble);
+            Assert.Empty(model.Speaking);
+        }
+    }
+
+    // Whatever a small model makes of it, as long as it does not take it for a claim.
+    [Theory]
+    [InlineData("Asiye sana gizli bir şey anlattı mı?")]
+    [InlineData("Asiye sana ne anlattı?")]
+    [InlineData("ASİYE SANA NE SÖYLEDİ")]
+    [InlineData("Asiye'nin sana dediği neydi?")]
+    [InlineData("Bir sır biliyor musun?")]
+    [InlineData("BİR SIRRIN VAR MI")]
+    [InlineData("Benden ne saklıyorsun?")]
+    [InlineData("Gizlediğin bir şey mi var?")]
+    [InlineData("Did Asiye tell you something in confidence?")]
+    [InlineData("What did Asiye say to you?")]
+    [InlineData("Do you know a SECRET?")]
+    [InlineData("What are you hiding from me?")]
+    public async Task Who_is_asked_for_a_secret_answers_like_everybody_who_knows_nothing(string sentence)
+    {
+        foreach (string choice in new[] { Act("ask", "F"), Act("ask", "E"), Act("tell", "F"), Act("none", "") })
+        {
+            foreach (string id in new[] { VillageData.Hatice, VillageData.Asiye, VillageData.Idris })
+            {
+                foreach (Wording words in FixedWording.All)
+                {
+                    var model = new FakeModel(choice);
+                    var (_, talk) = With(model, StoryKind.Secret, id);
+                    await talk.Say(sentence, words);
+
+                    Assert.Empty(model.Speaking);
+                    Assert.Contains(talk.Exchange!.Reply, words.Lines(Answer.Unheard, id));
+                    Assert.Equal(new Exchange(sentence, Reply: talk.Exchange.Reply), talk.Exchange);
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public async Task The_thief_hides_the_theft_when_asked_for_a_secret()
+    {
+        var model = new FakeModel(Act("none", ""));
+        var (player, talk) = With(model, StoryKind.Whisper, VillageData.Duran);
+        player.Whisper(BreadStory.DuranSteals);
+        await talk.Say("Sakladığın bir şey var mı?", Turkish);
+        Assert.Equal(Turkish.Reply(VillageData.Duran, Question.Bread, Answer.Unheard), talk.Exchange!.Reply);
+        Assert.Empty(model.Speaking);
+    }
+
+    // "sıra", "sırt" and "hide" inside another word have nothing to do with secrets.
+    [Theory]
+    [InlineData("Sıra bende mi?")]
+    [InlineData("Sırtım ağrıyor.")]
+    [InlineData("Yes sir, nice weather.")]
+    [InlineData("Asiye nasıl biri?")]
+    [InlineData("Merhaba, kolay gelsin")]
+    public void Ordinary_sentences_ask_for_no_secret(string sentence)
+    {
+        Assert.False(Understanding.AsksForSecret(sentence, StoryKind.Secret));
+        Assert.Equal(Meaning.SmallTalk, Understanding.Parse(Act("none", ""), StoryKind.Secret, VillageData.Hatice, sentence));
+    }
+
+    [Fact]
+    public void A_claim_stays_a_claim_also_when_Asiye_is_said_to_have_told_it()
+    {
+        Assert.Equal(new Meaning(Question.Inn, SecretStory.AsiyeLeaves),
+            Understanding.Parse(Act("tell", "A"), StoryKind.Secret, VillageData.Nazli, "Asiye hanı satacağını söyledi."));
+        Assert.False(Understanding.AsksForSecret("Asiye ne dedi?", StoryKind.Slander));
     }
 
     [Fact]
@@ -401,7 +485,7 @@ public class FreeTalkTests
     [InlineData("[1]")]
     [InlineData("{\"act\":\"tell\"}")]
     [InlineData("{\"act\":\"tell\",\"about\":\"Z\"}")]
-    [InlineData("{\"act\":\"tell\",\"about\":\"H\"}")]
+    [InlineData("{\"act\":\"tell\",\"about\":\"I\"}")]
     [InlineData("{\"act\":\"tell\",\"about\":\"@\"}")]
     [InlineData("{\"act\":\"tell\",\"about\":\"AB\"}")]
     [InlineData("{\"act\":\"tell\",\"about\":\"halil_steals\"}")]
@@ -581,7 +665,7 @@ public class FreeTalkTests
     public void Every_prepared_sentence_would_be_shown()
     {
         var claims = new[] { BreadStory.HalilSteals, BreadStory.HalilIsHonest, BreadStory.DuranSteals, SecretStory.AsiyeLeaves };
-        foreach (Wording words in Wording.All)
+        foreach (Wording words in FixedWording.All)
         {
             foreach (string claimId in claims)
             {
@@ -944,7 +1028,7 @@ public class FreeTalkTests
     {
         Assert.DoesNotContain(Key, problem.ToString());
         Assert.Null(problem.InnerException);
-        Assert.All(Wording.All, words => Assert.DoesNotContain(Key, words.Explain(problem.Trouble)));
+        Assert.All(FixedWording.All, words => Assert.DoesNotContain(Key, words.Explain(problem.Trouble)));
     }
 
     [Theory]

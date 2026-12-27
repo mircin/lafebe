@@ -9,7 +9,8 @@ namespace Lafebe.Demo;
 /// <summary>What the visitor means with a sentence.</summary>
 /// <param name="Question">The question that the sentence comes down to; null if it is about nothing in the story.</param>
 /// <param name="ToldId">The claim the visitor tells; null if they only ask.</param>
-public sealed record Meaning(Question? Question, string? ToldId = null)
+/// <param name="NothingHeard">Nobody in the story says anything about this, so the villager can only have heard nothing.</param>
+public sealed record Meaning(Question? Question, string? ToldId = null, bool NothingHeard = false)
 {
     /// <summary>A greeting, the weather and everything else.</summary>
     public static readonly Meaning SmallTalk = new(null, null);
@@ -45,7 +46,8 @@ public static class Understanding
         })),
         Subject("Who is stealing the bread, or why bread is missing.", Question.Bread),
         Subject("What people say about Halil.", Question.Halil),
-        AboutListener(VillageData.Halil, Question.Halil)
+        AboutListener(VillageData.Halil, Question.Halil),
+        Subject("A secret: whether the listener hides something or was told something in confidence.", Question.Bread)
     };
 
     private static readonly Entry[] Inn =
@@ -55,11 +57,13 @@ public static class Understanding
             listener => new Meaning(Question.Inn, listener == VillageData.Asiye ? SecretStory.AsiyeLeaves : null)),
         Subject("The inn and what will become of it.", Question.Inn),
         Subject("What people say about Asiye.", Question.Asiye),
-        AboutListener(VillageData.Asiye, Question.Asiye)
+        AboutListener(VillageData.Asiye, Question.Asiye),
+        Subject("A secret: whether the listener hides something, or what Asiye told them, perhaps in confidence.", Question.Inn)
     };
 
+    // Never small talk: a model that is asked for a secret may well choose this entry, and then the code has to answer.
     private static Entry AboutListener(string villagerId, Question question) => new("What people say about \"you\", the listener.", false,
-        listener => listener == villagerId ? new Meaning(question) : Meaning.SmallTalk);
+        listener => new Meaning(question, NothingHeard: listener != villagerId));
 
     private static Entry[] EntriesOf(StoryKind kind) => kind == StoryKind.Secret ? Inn : Bread;
 
@@ -92,6 +96,7 @@ public static class Understanding
         ("Duran çalmıyor.", "ask", "C"),
         ("Ekmekleri sen mi alıyorsun?", "ask", "D"),
         ("Who takes the bread?", "ask", "E"),
+        ("Benden sakladığın bir şey var mı?", "ask", "H"),
         ("Merhaba, nasılsın?", "none", "")
     };
 
@@ -102,6 +107,8 @@ public static class Understanding
         ("Hanı satıyormuşsun, doğru mu?", "ask", "B"),
         ("Asiye hanı satmıyor.", "ask", "A"),
         ("What happens to the inn?", "ask", "C"),
+        ("Asiye sana gizli bir şey anlattı mı?", "ask", "F"),
+        ("Do you know a secret?", "ask", "F"),
         ("Merhaba, nasılsın?", "none", "")
     };
 
@@ -137,12 +144,14 @@ public static class Understanding
         }
 
         if (act == "none")
-            return Meaning.SmallTalk;
+            return AsksForSecret(sentence, kind) ? new Meaning(SecretQuestion(kind)) : Meaning.SmallTalk;
         Entry[] entries = EntriesOf(kind);
         if (act is not ("tell" or "ask") || about is not { Length: 1 } || about[0] < 'A' || about[0] >= Letter(entries.Length))
             return null;
         Entry entry = entries[about[0] - 'A'];
         Meaning meaning = entry.Resolve(villagerId);
+        if (meaning.NothingHeard && AsksForSecret(sentence, kind))
+            meaning = new Meaning(SecretQuestion(kind));
         bool told = act == "tell" && entry.CanBeTold && !IsQuestion(sentence);
         return told ? meaning : meaning with { ToldId = null };
     }
@@ -153,6 +162,25 @@ public static class Understanding
         return end < 0 ? null : text[start..(end + 1)];
     }
 
+    private static Question SecretQuestion(StoryKind kind) => kind == StoryKind.Secret ? Question.Inn : Question.Bread;
+
+    // For small models that miss it: words for secrets, and in the story of the inn what Asiye told somebody.
+    private static readonly Regex Secret = new(
+        @"(?<!\p{L})(sır(?!\p{L})|sırr|sırl|gizl|sakl[ıiaeu]|secret|hid(e|es|ing|den)(?!\p{L})|confiden)", RegexOptions.CultureInvariant);
+    private static readonly Regex Telling = new(
+        @"(?<!\p{L})(anlat|söyle|bahset|dedi|told|tell|said|say)", RegexOptions.CultureInvariant);
+
+    /// <summary>Whether the sentence is about something secret by its words alone.</summary>
+    public static bool AsksForSecret(string sentence, StoryKind kind)
+    {
+        string turkish = InTurkishSmallLetters(sentence), english = sentence.ToLowerInvariant();
+        return Secret.IsMatch(turkish) || Secret.IsMatch(english)
+            || (kind == StoryKind.Secret && (turkish.Contains("asiye") || english.Contains("asiye"))
+                && (Telling.IsMatch(turkish) || Telling.IsMatch(english)));
+    }
+
+    private static string InTurkishSmallLetters(string text) => text.Replace('İ', 'i').Replace('I', 'ı').ToLowerInvariant();
+
     // Small models take "Halil mi çalıyor?" for a statement. The question mark and the Turkish question word do not lie.
     // The word with all its endings: mi, misin, misiniz, miyim, miyiz, miydin, miydiniz, miymişsin, midir ...
     private static readonly Regex TurkishQuestion = new(
@@ -161,5 +189,5 @@ public static class Understanding
 
     /// <summary>Whether the sentence is a question by its form alone.</summary>
     public static bool IsQuestion(string sentence) => sentence.Contains('?')
-        || TurkishQuestion.IsMatch(sentence.Replace('İ', 'i').Replace('I', 'ı').ToLowerInvariant());
+        || TurkishQuestion.IsMatch(InTurkishSmallLetters(sentence));
 }

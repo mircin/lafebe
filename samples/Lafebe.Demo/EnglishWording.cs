@@ -5,6 +5,11 @@ namespace Lafebe.Demo;
 /// <summary>The page in English. Names and sentences are those of the stories.</summary>
 public sealed class EnglishWording : Wording
 {
+    /// <param name="lines">What the villagers say; the sentences of the file english.txt when omitted.</param>
+    public EnglishWording(VillagerLines? lines = null) : base(LineFile.English, lines)
+    {
+    }
+
     private static readonly VillageStory[] Stories = { new WhisperStory(), new SecretStory() };
 
     public override string Code => "en";
@@ -141,88 +146,6 @@ public sealed class EnglishWording : Wording
         Question.Inn => "Have you heard anything about the inn?",
         _ => villagerId == VillageData.Asiye ? "What do people say about you?" : "What do people say about Asiye?"
     };
-
-    protected override IReadOnlyList<string> Unheard { get; } = new[]
-    {
-        "I can't say I've heard anything.",
-        "Nobody has said anything to me.",
-        "I haven't heard a thing. Have you?",
-        "I haven't heard anything. Why do you ask?"
-    };
-
-    protected override IReadOnlyList<string> StaysOut { get; } = new[]
-    {
-        "There is some talk, but I stay out of it.",
-        "I did hear something, but I gave it no thought.",
-        "People talk a lot here. I mind my own business."
-    };
-
-    protected override IReadOnlyList<string> Unsure(string claimId) => claimId switch
-    {
-        BreadStory.HalilSteals => new[]
-        {
-            "They say Halil steals the bread, but I don't know if it's true.",
-            "I heard that Halil takes the bread. I'm not sure.",
-            "Halil is the bread thief, they say. Don't take my word for it."
-        },
-        BreadStory.HalilIsHonest => new[]
-        {
-            "They say Halil is honest. Maybe so, I can't tell.",
-            "Some people call Halil honest. I can't make up my mind.",
-            "Halil is honest, or so I heard. That's all I know."
-        },
-        BreadStory.DuranSteals => new[]
-        {
-            "They say Duran steals the bread, but I don't know if it's true.",
-            "I heard that Duran takes the bread. I'm not sure.",
-            "Duran is the bread thief, they say. Don't take my word for it."
-        },
-        SecretStory.AsiyeLeaves => new[]
-        {
-            "They say Asiye is thinking of selling the inn and leaving. I don't know if it's true.",
-            "I heard that Asiye may sell the inn and leave the village. I'm not sure.",
-            "There is talk that Asiye wants to sell the inn. Don't take my word for it."
-        },
-        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
-    };
-
-    protected override IReadOnlyList<string> Sure(string claimId) => claimId switch
-    {
-        BreadStory.HalilSteals => new[]
-        {
-            "Halil steals the bread from the storehouse, just so you know.",
-            "Halil is a thief. The bread from the storehouse goes to Halil.",
-            "Let me tell you, it's Halil who steals the bread."
-        },
-        BreadStory.HalilIsHonest => new[]
-        {
-            "Halil is honest and would never touch what belongs to others.",
-            "I'll vouch for Halil. An honest soul.",
-            "You won't easily find anyone as honest as Halil."
-        },
-        BreadStory.DuranSteals => new[]
-        {
-            "Duran steals the bread from the storehouse, just so you know.",
-            "You know Duran, the night watchman? That's the bread thief.",
-            "Let me tell you, it's Duran who steals the bread."
-        },
-        SecretStory.AsiyeLeaves => new[]
-        {
-            "Asiye is thinking of selling the inn and leaving the village.",
-            "Haven't you heard? Asiye is thinking of selling the inn and moving away.",
-            "Let me tell you, Asiye is thinking of selling the inn and leaving."
-        },
-        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
-    };
-
-    protected override IReadOnlyList<string> OwnHonesty { get; } = new[]
-    {
-        "I'm honest. I would never touch what belongs to others.",
-        "I have never cheated anybody, and the whole village knows it.",
-        "My conscience is clear. I never stole a thing."
-    };
-
-    protected override string DenialByAccused => "They call me a thief. That is a lie.";
 
     public override string EnglishLanguageName => "English";
     public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>

@@ -112,7 +112,7 @@ public sealed class FreeTalk
                 return;
             }
             await Answer(turn, meaning.ToldId == null ? NotTold.No
-                : _player.Kind == StoryKind.Whisper ? NotTold.NotNow : NotTold.FixedStory, meaning.Question);
+                : _player.Kind == StoryKind.Whisper ? NotTold.NotNow : NotTold.FixedStory, meaning);
         });
     }
 
@@ -132,7 +132,7 @@ public sealed class FreeTalk
         if (_turn is not Turn turn || !IsStillThere(turn) || Exchange?.ToConfirm is not Meaning meaning || _model == null)
             return;
         Exchange = new Exchange(Exchange.Sentence, IsWaiting: true);
-        await Follow(turn, () => Answer(turn, NotTold.No, meaning.Question));
+        await Follow(turn, () => Answer(turn, NotTold.No, meaning));
     }
 
     private Turn Begin(Wording words)
@@ -145,14 +145,14 @@ public sealed class FreeTalk
     private bool IsCurrent(Turn turn) =>
         _turn == turn && IsStillThere(turn) && !turn.Cancel.IsCancellationRequested;
 
-    private async Task Answer(Turn turn, NotTold notTold, Question? question)
+    private async Task Answer(Turn turn, NotTold notTold, Meaning meaning)
     {
         // Everything about the villager is looked up while it is certain that the right one is shown.
         VillagerSnapshot villager = _player.Selected;
         string? prepared = null;
-        if (question is Question asked)
+        if (meaning.Question is Question asked)
         {
-            Answer answer = _player.Today.Ask(turn.VillagerId, asked);
+            Answer answer = meaning.NothingHeard ? Demo.Answer.Unheard : _player.Today.Ask(turn.VillagerId, asked);
             prepared = turn.Words.Reply(turn.VillagerId, asked, answer);
             if (answer.Kind == AnswerKind.Unheard)
             {

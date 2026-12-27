@@ -5,6 +5,11 @@ namespace Lafebe.Demo;
 /// <summary>The page in everyday Turkish.</summary>
 public sealed class TurkishWording : Wording
 {
+    /// <param name="lines">What the villagers say; the sentences of the file turkce.txt when omitted.</param>
+    public TurkishWording(VillagerLines? lines = null) : base(LineFile.Turkish, lines)
+    {
+    }
+
     // Written out instead of worked out: a rule for the endings gets words like Cemal wrong.
     private static readonly Dictionary<string, (string Name, string To, string Of)> Names = new()
     {
@@ -189,88 +194,6 @@ public sealed class TurkishWording : Wording
         Question.Inn => "Han için bir şey duydun mu?",
         _ => villagerId == VillageData.Asiye ? "Senin için ne diyorlar?" : "Asiye için ne diyorlar?"
     };
-
-    protected override IReadOnlyList<string> Unheard { get; } = new[]
-    {
-        "Valla benim kulağıma bir şey gelmedi.",
-        "Bana bir şey diyen olmadı.",
-        "Hiç duymadım. Sen bir şey mi duydun?",
-        "Ben bir şey duymadım, hayırdır?"
-    };
-
-    protected override IReadOnlyList<string> StaysOut { get; } = new[]
-    {
-        "Bir şeyler konuşuluyor ama ben karışmam.",
-        "Kulağıma bir laf geldi de üstünde durmadım.",
-        "Köyde laf çok. Ben kendi işime bakarım."
-    };
-
-    protected override IReadOnlyList<string> Unsure(string claimId) => claimId switch
-    {
-        BreadStory.HalilSteals => new[]
-        {
-            "Ekmeği Halil çalıyor diyorlar ama doğru mu, bilmem.",
-            "Ekmeği Halil çalıyormuş diye duydum. Emin değilim.",
-            "Ekmeği çalan Halil diyorlar. Vebali söyleyenin boynuna."
-        },
-        BreadStory.HalilIsHonest => new[]
-        {
-            "Halil dürüst adam diyorlar. Doğrudur belki, ben bilemem.",
-            "Halil için dürüst diyen var. Ben arada kaldım.",
-            "Halil dürüst adammış, öyle duydum. Gerisini bilmem."
-        },
-        BreadStory.DuranSteals => new[]
-        {
-            "Ekmeği Duran çalıyor diyorlar ama doğru mu, bilmem.",
-            "Ekmeği Duran çalıyormuş diye duydum. Emin değilim.",
-            "Ekmeği çalan Duran diyorlar. Vebali söyleyenin boynuna."
-        },
-        SecretStory.AsiyeLeaves => new[]
-        {
-            "Asiye hanı satıp gitmeyi düşünüyormuş. Aslı var mı, bilmem.",
-            "Asiye köyden gidecek diyorlar, hanı da satacakmış. Emin değilim.",
-            "Bir laf dolaşıyor, Asiye hanı satmayı düşünüyormuş. Doğru mu, bilemem."
-        },
-        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
-    };
-
-    protected override IReadOnlyList<string> Sure(string claimId) => claimId switch
-    {
-        BreadStory.HalilSteals => new[]
-        {
-            "Ambardaki ekmeği Halil çalıyor, haberin olsun.",
-            "Halil hırsızın teki. Ambardan ekmek çalıyor.",
-            "Bak sana söyleyeyim, ekmeği çalan Halil."
-        },
-        BreadStory.HalilIsHonest => new[]
-        {
-            "Halil dürüst adamdır, kimsenin malına el uzatmaz.",
-            "Ben Halil'e kefilim, dürüst adamdır.",
-            "Halil gibi dürüst adamı zor bulursun."
-        },
-        BreadStory.DuranSteals => new[]
-        {
-            "Ambardaki ekmeği Duran çalıyor, haberin olsun.",
-            "Gece bekçisi Duran var ya, ekmeği çalan o.",
-            "Bak sana söyleyeyim, ekmeği çalan Duran."
-        },
-        SecretStory.AsiyeLeaves => new[]
-        {
-            "Asiye hanı satıp köyden gitmeyi düşünüyor.",
-            "Duymadın mı? Asiye hanı satmayı düşünüyor, köyden de gidecek.",
-            "Bak sana söyleyeyim, Asiye hanı satıp gitmeyi düşünüyor."
-        },
-        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
-    };
-
-    protected override IReadOnlyList<string> OwnHonesty { get; } = new[]
-    {
-        "Ben dürüst adamım, kimsenin malına el uzatmam.",
-        "Ben kimsenin hakkını yemem, bütün köy bilir.",
-        "Benim alnım açık, kimseden bir şey çalmadım."
-    };
-
-    protected override string DenialByAccused => "Bana hırsız diyorlar, yalan.";
 
     public override string EnglishLanguageName => "Turkish";
     public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>

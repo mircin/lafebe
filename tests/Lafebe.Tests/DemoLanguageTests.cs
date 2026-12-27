@@ -13,8 +13,8 @@ namespace Lafebe.Tests;
 /// <summary>The whole demo page in its two languages.</summary>
 public class DemoLanguageTests
 {
-    private static readonly Wording Turkish = Wording.Turkish;
-    private static readonly Wording English = Wording.English;
+    private static readonly Wording Turkish = FixedWording.Turkish;
+    private static readonly Wording English = FixedWording.English;
 
     // The page only tells the browser something after it was drawn, which does not happen here.
     private sealed class NoBrowser : IJSRuntime
@@ -216,7 +216,7 @@ public class DemoLanguageTests
         // Besides names only the beginning of an address and a word that both languages have.
         Assert.Equal(new[] { "Halil", "Zeynep", "http", "https", "model" },
             (await Said(Turkish)).Intersect(await Said(English)).Order(StringComparer.Ordinal));
-        foreach (Wording words in Wording.All)
+        foreach (Wording words in FixedWording.All)
         {
             Assert.Equal(Enum.GetValues<ModelTrouble>().Length, Enum.GetValues<ModelTrouble>().Select(words.Explain).Distinct().Count());
             Assert.Equal(Enum.GetValues<ConnectionMistake>().Length, Enum.GetValues<ConnectionMistake>().Select(words.Explain).Distinct().Count());
@@ -305,7 +305,7 @@ public class DemoLanguageTests
     {
         var player = new StoryPlayer();
 
-        Assert.Equal(await Render(new[] { player }, Turkish), await Render(new[] { player }, null));
+        Assert.Equal(await Render(new[] { player }, Wording.Turkish), await Render(new[] { player }, null));
         Assert.Equal("tr", Wording.All[0].Code);
     }
 
@@ -367,7 +367,7 @@ public class DemoLanguageTests
     [Fact]
     public void Every_claim_has_a_sentence_in_every_language()
     {
-        foreach (Wording words in Wording.All)
+        foreach (Wording words in FixedWording.All)
         {
             var sentences = new WhisperStory().Claims.Concat(new SecretStory().Claims).Select(words.Sentence).ToList();
             Assert.Equal(sentences.Count, sentences.Distinct().Count());

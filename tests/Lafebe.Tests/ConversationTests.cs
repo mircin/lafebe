@@ -64,14 +64,14 @@ public class ConversationTests
         {
             foreach (Question question in Enum.GetValues<Question>())
             {
-                Assert.DoesNotContain("Duran", Wording.Turkish.Ask(question, person.Id) + Wording.English.Ask(question, person.Id));
-                Assert.DoesNotContain("sat", Wording.Turkish.Ask(question, person.Id));
-                Assert.DoesNotContain("sell", Wording.English.Ask(question, person.Id));
+                Assert.DoesNotContain("Duran", FixedWording.Turkish.Ask(question, person.Id) + FixedWording.English.Ask(question, person.Id));
+                Assert.DoesNotContain("sat", FixedWording.Turkish.Ask(question, person.Id));
+                Assert.DoesNotContain("sell", FixedWording.English.Ask(question, person.Id));
             }
         }
-        Assert.Equal("Senin için ne diyorlar?", Wording.Turkish.Ask(Question.Halil, VillageData.Halil));
-        Assert.Equal("Asiye için ne diyorlar?", Wording.Turkish.Ask(Question.Asiye, VillageData.Halil));
-        Assert.Equal("What do people say about you?", Wording.English.Ask(Question.Asiye, VillageData.Asiye));
+        Assert.Equal("Senin için ne diyorlar?", FixedWording.Turkish.Ask(Question.Halil, VillageData.Halil));
+        Assert.Equal("Asiye için ne diyorlar?", FixedWording.Turkish.Ask(Question.Asiye, VillageData.Halil));
+        Assert.Equal("What do people say about you?", FixedWording.English.Ask(Question.Asiye, VillageData.Asiye));
     }
 
     // Keeping quiet
@@ -141,7 +141,7 @@ public class ConversationTests
     [Fact]
     public void The_thief_says_the_same_before_and_after_hearing_of_the_theft()
     {
-        foreach (Wording words in Wording.All)
+        foreach (Wording words in FixedWording.All)
         {
             var player = new StoryPlayer(StoryKind.Whisper);
             player.Select(VillageData.Duran);
@@ -253,7 +253,7 @@ public class ConversationTests
             Assert.Equal(Stance.Believes, story.World.GetBelief(lie.PersonId, BreadStory.HalilSteals).Stance);
 
             Answer meant = Conversation.Ask(story, lie.PersonId, lie.Question);
-            Assert.All(Wording.All, words => Assert.Equal(
+            Assert.All(FixedWording.All, words => Assert.Equal(
                 words.Reply(lie.PersonId, lie.Question, meant), words.Reply(lie.PersonId, lie.Question, lie.Answer)));
         });
     }
@@ -362,34 +362,22 @@ public class ConversationTests
     private static IEnumerable<Answer> Answers() => new[] { Answer.Unheard, Answer.StaysOut }
         .Concat(Claims.SelectMany(claimId => new[] { new Answer(AnswerKind.Unsure, claimId), new Answer(AnswerKind.Sure, claimId) }));
 
+    // The languages do not need equally many sentences.
     [Fact]
-    public void Every_situation_has_several_sentences_of_its_own_and_as_many_in_every_language()
+    public void The_sentence_depends_on_the_villager_and_the_question_and_nothing_else()
     {
-        foreach (Villager person in VillageData.People)
+        foreach (Wording words in FixedWording.All)
         {
-            foreach (Wording words in Wording.All)
+            for (int i = 0; i < VillageData.People.Count; i++)
             {
-                var all = Answers().SelectMany(answer => words.Lines(answer, person.Id)).ToList();
-                Assert.Equal(all.Count, all.Distinct().Count());
-                Assert.All(Answers(), answer => Assert.True(words.Lines(answer, person.Id).Count >= 3));
-            }
-            Assert.All(Answers(), answer => Assert.Equal(
-                Wording.English.Lines(answer, person.Id).Count, Wording.Turkish.Lines(answer, person.Id).Count));
-        }
-    }
-
-    [Fact]
-    public void The_same_villager_uses_the_same_sentence_in_both_languages()
-    {
-        foreach (Villager person in VillageData.People)
-        {
-            foreach (Question question in Enum.GetValues<Question>())
-            {
-                foreach (Answer answer in Answers())
+                string id = VillageData.People[i].Id;
+                foreach (Question question in Enum.GetValues<Question>())
                 {
-                    int[] chosen = Wording.All.Select(words =>
-                        words.Lines(answer, person.Id).ToList().IndexOf(words.Reply(person.Id, question, answer))).ToArray();
-                    Assert.True(chosen[0] >= 0 && chosen[0] == chosen[1]);
+                    foreach (Answer answer in Answers())
+                    {
+                        IReadOnlyList<string> lines = words.Lines(answer, id);
+                        Assert.Equal(lines[(i + 10 * (int)question) % lines.Count], words.Reply(id, question, answer));
+                    }
                 }
             }
         }
@@ -405,13 +393,13 @@ public class ConversationTests
         Answer answer = new StoryPlayer(StoryKind.Slander).Today.Ask(id, Question.Bread);
 
         Assert.Equal((turkish, english),
-            (Wording.Turkish.Reply(id, Question.Bread, answer), Wording.English.Reply(id, Question.Bread, answer)));
+            (FixedWording.Turkish.Reply(id, Question.Bread, answer), FixedWording.English.Reply(id, Question.Bread, answer)));
     }
 
     [Fact]
     public void Not_everybody_uses_the_same_sentence()
     {
-        Assert.True(VillageData.People.Select(person => Wording.Turkish.Reply(person.Id, Question.Bread, Answer.Unheard)).Distinct().Count() > 2);
+        Assert.True(VillageData.People.Select(person => FixedWording.Turkish.Reply(person.Id, Question.Bread, Answer.Unheard)).Distinct().Count() > 2);
     }
 
     [Fact]
@@ -420,12 +408,12 @@ public class ConversationTests
         var answer = new Answer(AnswerKind.Sure, BreadStory.HalilIsHonest, BreadStory.HalilSteals);
 
         Assert.Equal("Bana hırsız diyorlar, yalan. Ben dürüst adamım, kimsenin malına el uzatmam.",
-            Wording.Turkish.Reply(VillageData.Halil, Question.Bread, answer));
-        Assert.StartsWith("Halil'e hırsız diyorlar, yalan. ", Wording.Turkish.Reply(VillageData.Zeynep, Question.Bread, answer));
+            FixedWording.Turkish.Reply(VillageData.Halil, Question.Bread, answer));
+        Assert.StartsWith("Halil'e hırsız diyorlar, yalan. ", FixedWording.Turkish.Reply(VillageData.Zeynep, Question.Bread, answer));
         Assert.All(Moments().Where(moment => moment.PersonId == VillageData.Halil), moment =>
         {
-            Assert.DoesNotContain("Halil", Wording.Turkish.Reply(VillageData.Halil, moment.Question, moment.Answer));
-            Assert.DoesNotContain("Halil", Wording.English.Reply(VillageData.Halil, moment.Question, moment.Answer));
+            Assert.DoesNotContain("Halil", FixedWording.Turkish.Reply(VillageData.Halil, moment.Question, moment.Answer));
+            Assert.DoesNotContain("Halil", FixedWording.English.Reply(VillageData.Halil, moment.Question, moment.Answer));
         });
     }
 }

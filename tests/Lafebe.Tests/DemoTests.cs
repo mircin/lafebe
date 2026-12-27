@@ -10,7 +10,7 @@ namespace Lafebe.Tests;
 /// <summary>What the demo page shows, without the page itself.</summary>
 public class DemoTests
 {
-    private static readonly Wording English = Wording.English;
+    private static readonly Wording English = FixedWording.English;
 
     private static StoryPlayer Played(StoryKind kind, int days, int run = StoryPlayer.FirstRun)
     {
@@ -635,7 +635,7 @@ public class DemoTests
     [InlineData("tr", 74)]
     public void No_arrowhead_is_under_the_name_of_the_listener(string language, int lieWidth)
     {
-        Wording words = Wording.All.Single(one => one.Code == language);
+        Wording words = FixedWording.All.Single(one => one.Code == language);
         const double pixel = VillageMap.Width / 343.0;
         var pairs = VillageData.Ties.SelectMany(tie => new[] { (tie.FirstId, tie.SecondId), (tie.SecondId, tie.FirstId) })
             .Concat(VillageData.People.Select(person => (VillageData.Player, person.Id)))

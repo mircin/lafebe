@@ -404,3 +404,8 @@ Hazır cümle dosyaları (proje sahibi istedi, 2026-12-27; ayrıntılar Claude'u
 - Köylülerin hazır cevapları koddan çıkar, her dil için düz bir metin dosyasında durur. Kod bilmeyen biri başlığın altına satır yazarak cümle ekler, siler ya da değiştirir.
 - Cümle eklemek hiçbir testi kırmaz; iki dilde sayıların eşit olması gerekmez. Boş ya da eksik bölüm, bilinmeyen başlık gibi hatalar dosya ve satırı söyleyerek anlaşılır biçimde bildirilir.
 - Saklama kuralı korunur: "duymadım" cümleleri herkes için ortaktır.
+- Dosyalar `samples/Lafebe.Demo/Lines/turkce.txt` ve `english.txt`; programa gömülür, sayfa onlar için istek atmaz. Hata iletisi dosyanın dilindedir ve sayfa açılırken de verilir.
+- Sayılar eşit olmadığı için köylünün Türkçe ve İngilizce cümlesi artık birbirinin çevirisi olmayabilir. Cümle ekleyince ya da silince öteki köylülerin cümleleri de yer değiştirebilir.
+- Bir hikâyenin iki sorusu on köylüyle yirmi ayrı cümle çıkarabilir; bir başlığın altında yirmiden fazlası görünmez. Az kişinin söylediği başlıklarda (Halil'in kendisi için söyledikleri) sınır daha düşüktür.
+- Testler kendi sabit cümlelerini kullanır (`FixedWording.cs`); dosyalar yalnız biçim ve yanlış kişi adı için denetlenir.
+- Sır, gizli şey ya da (sır hikâyesinde) Asiye'nin ne anlattığı sorulunca cevabı kod verir. Bunun için listede madde vardır; model selam sayarsa sözcüklere bakılarak yine yakalanır. "Senin için ne diyorlar?" sorusuna, hakkında söz olmayan köylü adına da kod "duymadım" der.

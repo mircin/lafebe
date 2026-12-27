@@ -85,13 +85,13 @@ public static class VillagerVoice
     /// </summary>
     private static bool NamesFit(string text, VillagerSnapshot villager, string? prepared)
     {
-        HashSet<string> used = NamesIn(text), known = NamesIn(prepared ?? villager.OpenText);
+        IReadOnlySet<string> used = NamesIn(text), known = NamesIn(prepared ?? villager.OpenText);
         return (prepared == null || known.IsSubsetOf(used))
             && used.All(id => known.Contains(id) || id == villager.Person.Id);
     }
 
     /// <summary>The villagers who are mentioned, however their names are spelled or bent.</summary>
-    private static HashSet<string> NamesIn(string text) => (
+    public static IReadOnlySet<string> NamesIn(string text) => (
         from Match word in Word.Matches(text)
         where char.IsUpper(word.Value[0]) // "duran" is also an ordinary Turkish word
         let plain = word.Value.Replace('ü', 'u').Replace('ı', 'i').Replace('İ', 'I').ToLowerInvariant()
