@@ -504,3 +504,16 @@ Sonuç (150 tohum, 10 gün, aynı laf; on köylüde ortalama):
 | 75 | 0,6 | 1,0 | 7,5 |
 
 Kalan bir kişi Veli'dir: kimse birine kendi övgüsünü haber diye götürmez. 75'te yalnız Rüstem (150'de 79) ve Nazlı (5) inanıyor; emin olmayan yalnız Nazlı. 40'ta Cemal hep, Hatice ile Zeynep çoğunlukla, İdris yarıdan çok reddediyor. İftira, sır, hazır fısıltılar ve abartısız kendi laf eski sürümle 170 denemede birebir aynı çıktı.
+
+### 23. Cümleyi yapay zekâ kursun
+Proje sahibi (2026-12-28): hazır cümleler yerine cümleleri yapay zekâ kursun, çünkü "Veli peygamber olmuş diyorlar" yazılınca köylü "“Veli peygamber olmuş diyorlar” diyorlar" diyor.
+
+Deneme (qwen3.5:4b): modele hazır cümleyi verip "kendi sözlerinle söyle" demek kötü sonuç verdi; dil bozuldu, bir cevabın anlamı tersine döndü ("kimse demiyor"). Lafı, köylünün tavrını (inanıyor, emin değil, inanmıyor) ve birkaç örnek söz vermek daha iyi: 16 cevabın 16'sı lafı taşıdı, çift "diyorlar" çıkmadı, cevap yaklaşık 2 saniye sürdü. Kalan kusurlar: örnekleri tekrarlama, ara sıra uydurma ("gördüm, kendisi yapmış") ve bozuk ek.
+
+Aşağıdakiler Claude'un önerisidir:
+- Ne söyleneceğini yine kod seçer. Model bağlıysa bir laf anlatan cevabın (`Sure`, `Unsure`, `Impossible`) cümlesini model kurar; modele yalnız laf, tavır, huy, hitap ve örnekler gider. İnanç, sır, yalan söylediği bilgisi gitmez.
+- "Duymadım", "karışmam", kendisi hakkındaki laf ve yalanlama hazır cümleyle kalır. "Duymadım" diyen ile saklayan böylece ayırt edilemez.
+- Model çalışırken "düşünüyor" görünür. Hata, boş ya da süzgeçten geçmeyen cevapta hazır cümle görünür; kullanıcı hata mesajı görmez.
+- Süzgeç: bugünkü `Clean` kuralları, artı tanıklık iddiası ("gördüm") ve tavrın tersi reddedilir.
+- Aynı gün, aynı köylü, aynı soru için cevap saklanır; model yeniden çağrılmaz.
+- Yapay zekâ yokken de çift "diyorlar" olmamalı: ziyaretçinin lafının sonundaki "diyorlar", "diyolar", "deniyor", baştaki "They say" gibi aktarma sözü laf alınırken atılır. Lafın gerisi değişmez.
