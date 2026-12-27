@@ -61,6 +61,24 @@ internal static class FixedWording
         Duran'a hırsız diyorlar, yalan.
         [Halil konuşuyor: bana hırsız diyorlar, yalan]
         Bana hırsız diyorlar, yalan.
+        [Senin lafın, emin değilim]
+        “{laf}” diyorlar ama doğru mu, bilmem.
+        Bir laf dolaşıyor: “{laf}.” Aslı var mı, bilemem.
+        [Senin lafın, eminim]
+        Bak sana söyleyeyim: {laf}.
+        Haberin olsun: {laf}.
+        [Senin lafın yalanmış, emin değilim]
+        “{laf}” diyorlar, yalan diyen de var. Ben bilemem.
+        “{laf}” lafı yalanmış, öyle duydum. Emin değilim.
+        [Senin lafın yalan, eminim]
+        “{laf}” diyorlar, yalan.
+        İnanma sen, “{laf}” lafı yalan.
+        [Senin lafın benim hakkımda, yalan]
+        Benim için “{laf}” diyorlar, yalan.
+        “{laf}” lafı yalan. Beni tanıyan bilir.
+        [Senin lafın benim hakkımda, iyi bir laf]
+        Benim için “{laf}” diyorlar, sağ olsunlar.
+        “{laf}” diyorlarmış benim için. Ne diyeyim, eksik olmasınlar.
         """;
 
     public const string EnglishLines = """
@@ -115,6 +133,24 @@ internal static class FixedWording
         People say: Duran is stealing the bread from the village storehouse. That is a lie.
         [Halil speaking: they call me a thief, that is a lie]
         They call me a thief. That is a lie.
+        [Your rumor, I am not sure]
+        They say “{rumor}”, but I don't know if it's true.
+        There is talk: “{rumor}.” If there's anything to it, I can't tell.
+        [Your rumor, I am sure]
+        Let me tell you: {rumor}.
+        Just so you know: {rumor}.
+        [Your rumor is a lie, I am not sure]
+        They say “{rumor}”, and some say that's a lie. I can't tell.
+        I heard that “{rumor}” is a lie. I'm not sure.
+        [Your rumor is a lie, I am sure]
+        They say “{rumor}”. That's a lie.
+        Don't believe it when they say “{rumor}”. It's a lie.
+        [Your rumor is about me, a lie]
+        They say “{rumor}” about me. That's a lie.
+        “{rumor}” is a lie. Anybody who knows me can tell you.
+        [Your rumor is about me, something good]
+        They say “{rumor}” about me. Bless them.
+        “{rumor}”, they say about me. What can I say, that's kind of them.
         """;
 
     public static readonly Wording Turkish = new TurkishWording(VillagerLines.Parse(TurkishLines, LineFile.Turkish));
@@ -267,6 +303,24 @@ internal static class FixedWording
         Duran'a hırsız diyorlar, yalan.
         [Halil konuşuyor: bana hırsız diyorlar, yalan]
         Bana hırsız diyorlar, yalan.
+        [Senin lafın, emin değilim]
+        “{laf}” diyorlar ama doğru mu, bilmem.
+        Bir laf dolaşıyor: “{laf}.” Aslı var mı, bilemem.
+        [Senin lafın, eminim]
+        Bak sana söyleyeyim: {laf}.
+        Haberin olsun: {laf}.
+        [Senin lafın yalanmış, emin değilim]
+        “{laf}” diyorlar, yalan diyen de var. Ben bilemem.
+        “{laf}” lafı yalanmış, öyle duydum. Emin değilim.
+        [Senin lafın yalan, eminim]
+        “{laf}” diyorlar, yalan.
+        İnanma sen, “{laf}” lafı yalan.
+        [Senin lafın benim hakkımda, yalan]
+        Benim için “{laf}” diyorlar, yalan.
+        “{laf}” lafı yalan. Beni tanıyan bilir.
+        [Senin lafın benim hakkımda, iyi bir laf]
+        Benim için “{laf}” diyorlar, sağ olsunlar.
+        “{laf}” diyorlarmış benim için. Ne diyeyim, eksik olmasınlar.
         """.Replace("\r", "");
 
     public static readonly VillagerTags Tags = VillagerTags.Parse(Villagers);

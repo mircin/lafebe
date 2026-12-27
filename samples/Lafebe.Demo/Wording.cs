@@ -104,11 +104,28 @@ public abstract class Wording
     /// <summary>What else is good to know before starting.</summary>
     public abstract string Hint(StoryKind kind);
 
-    /// <summary>What somebody says when they tell a claim.</summary>
-    public abstract string Sentence(string claimId);
+    /// <summary>What somebody says when they tell a claim. What the visitor made up is never translated.</summary>
+    public string Sentence(string claimId) => !OwnRumor.TryRead(claimId, out string text, out _, out bool isDenial) ? StorySentence(claimId)
+        : isDenial ? IsALie(WithoutStop(text)) : text;
+
+    protected abstract string StorySentence(string claimId);
+
+    /// <summary>Says that people say something and that it is a lie. The page puts it into double quotation marks.</summary>
+    protected abstract string IsALie(string text);
 
     /// <summary>A claim of the bread stories in a few words, for buttons.</summary>
-    public abstract string Short(string claimId);
+    public string Short(string claimId)
+    {
+        const int longest = 28;
+        if (!OwnRumor.TryRead(claimId, out string text, out _, out _))
+            return StoryShort(claimId);
+        text = WithoutStop(text);
+        return text.Length <= longest ? text : text[..(longest - 1)].TrimEnd() + "…";
+    }
+
+    protected abstract string StoryShort(string claimId);
+
+    private static string WithoutStop(string text) => text.EndsWith('.') && !text.EndsWith("..") ? text[..^1] : text;
 
     // People
     public abstract string Name(string personId);
@@ -126,6 +143,27 @@ public abstract class Wording
     // Whispering
     /// <summary>The invitation to whisper, with the part about the villager to stand out.</summary>
     public abstract (string Before, string Villager, string After) WhisperTo(string villagerId);
+
+    // The card for something of the visitor's own
+    /// <summary>On the button that opens the card.</summary>
+    public abstract string OwnWords { get; }
+    public abstract string CardTitle(string villagerId);
+    public abstract string CardText { get; }
+    public abstract string CardTextNote { get; }
+    public abstract string CardAbout { get; }
+    public abstract string CardChoose { get; }
+    public abstract string CardNobody { get; }
+    public abstract string CardTone { get; }
+    public abstract string CardGood { get; }
+    public abstract string CardBad { get; }
+    public abstract string CardLevel { get; }
+    public abstract string Level(RumorLevel level);
+    public abstract string CardFilled { get; }
+    public abstract string CardNotFilled { get; }
+    public abstract string CardTell { get; }
+    public abstract string CardCancel { get; }
+    public abstract string Explain(RumorMistake mistake);
+
     public abstract string LookingBack { get; }
     public abstract string GoToDay(int day);
     public abstract string AfterWhisper { get; }
@@ -168,7 +206,7 @@ public abstract class Wording
 
     /// <summary>The same words for what somebody would say.</summary>
     public string Quote(string claimId, string? deniedId) =>
-        deniedId == null ? Sentence(claimId) : $"{Denial(deniedId)} {Sentence(claimId)}";
+        deniedId == null || OwnRumor.IsOwn(claimId) ? Sentence(claimId) : $"{Denial(deniedId)} {Sentence(claimId)}";
 
     /// <summary>Mentions an accusation and calls it a lie.</summary>
     protected abstract string Denial(string claimId);
@@ -184,7 +222,19 @@ public abstract class Wording
     public abstract string AskTitle(string villagerId);
 
     /// <summary>A question as the visitor asks it; people are asked about themselves with "you".</summary>
-    public abstract string Ask(Question question, string villagerId);
+    public string Ask(Question question, string villagerId) => question switch
+    {
+        Question.Bread => AskWhoTakesBread,
+        Question.Inn => AskAboutInn,
+        Question.News => AskForNews,
+        _ => Conversation.PersonOf(question) is string person && person != villagerId ? AskAbout(person) : AskAboutYou
+    };
+
+    protected abstract string AskWhoTakesBread { get; }
+    protected abstract string AskAboutInn { get; }
+    protected abstract string AskForNews { get; }
+    protected abstract string AskAboutYou { get; }
+    protected abstract string AskAbout(string personId);
 
     /// <summary>
     /// The words of an answer. The same villager always gives the same answer to the same question in the same words, and
@@ -194,7 +244,19 @@ public abstract class Wording
     {
         VillagerLines lines = _lines.Value;
         string line = lines.Choose(KindOf(answer, villagerId), villagerId, question);
+        if (OwnRumor.TryRead(answer.ClaimId, out string text, out _, out _))
+            return Fill(line, WithoutStop(text));
         return answer.DeniedId == null ? line : $"{lines.Choose(DenialOf(answer.DeniedId, villagerId), villagerId, question)} {line}";
+    }
+
+    /// <summary>Puts the words of the visitor in their place. No full stop follows after "!" and "?", and no sign twice.</summary>
+    private string Fill(string line, string text)
+    {
+        int at = line.IndexOf(_file.Placeholder, StringComparison.Ordinal);
+        string rest = line[(at + _file.Placeholder.Length)..];
+        if (text[^1] is '!' or '?' or '.' or '…' && (rest.StartsWith('.') || rest.StartsWith(text[^1])))
+            rest = rest[1..];
+        return line[..at] + text + rest;
     }
 
     /// <summary>Every sentence with which this villager can give an answer, without the accusation they deny.</summary>
@@ -205,6 +267,9 @@ public abstract class Wording
     {
         (AnswerKind.Unheard, _) => LineKind.Unheard,
         (AnswerKind.StaysOut, _) => LineKind.StaysOut,
+        var (kind, claimId) when OwnRumor.TryRead(claimId, out _, out string? about, out bool isDenial) => isDenial
+            ? about == villagerId ? LineKind.OwnAboutSpeakerIsWrong : kind == AnswerKind.Sure ? LineKind.OwnIsWrong : LineKind.UnsureOwnIsWrong
+            : about == villagerId ? LineKind.OwnPraisesSpeaker : kind == AnswerKind.Sure ? LineKind.SureOwn : LineKind.UnsureOwn,
         (AnswerKind.Unsure, BreadStory.HalilSteals) => LineKind.UnsureHalilSteals,
         (AnswerKind.Unsure, BreadStory.HalilIsHonest) => LineKind.UnsureHalilIsHonest,
         (AnswerKind.Unsure, BreadStory.DuranSteals) => LineKind.UnsureDuranSteals,
@@ -243,6 +308,9 @@ public abstract class Wording
     public abstract string ConfirmNote { get; }
     public abstract string Confirm { get; }
     public abstract string OnlyAsking { get; }
+
+    /// <summary>The model took what the visitor tells for something else.</summary>
+    public abstract string SomethingElse { get; }
     public abstract string Explain(NotTold reason);
     public abstract string Explain(ModelTrouble trouble);
     public abstract string PreparedInstead { get; }

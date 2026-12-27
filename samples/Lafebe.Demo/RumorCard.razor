@@ -1,0 +1,77 @@
+@* The card for something of the visitor's own. Nothing is told before the visitor presses the button on it. *@
+<form class="card" aria-label="@Words.CardTitle(VillagerId)" @onsubmit="Tell" autocomplete="off">
+    <p class="card-title">@Words.CardTitle(VillagerId)</p>
+    @if (Draft.IsFromModel)
+    {
+        <p class="note">@(Draft.IsFilled ? Words.CardFilled : Words.CardNotFilled)</p>
+    }
+    <label>@Words.CardText
+        <input type="text" maxlength="@OwnRumor.LongestText" aria-describedby="@(_id)-note" autocomplete="off" @bind="Draft.Text" @bind:event="oninput" @ref="_text" />
+    </label>
+    <p class="note" id="@(_id)-note">@Words.CardTextNote</p>
+    <label>@Words.CardAbout
+        <select @bind="Draft.About">
+            <option value="">@Words.CardChoose</option>
+            <option value="@RumorDraft.Nobody">@Words.CardNobody</option>
+            @foreach (Villager person in VillageData.People)
+            {
+                <option value="@person.Id">@Words.Name(person.Id)</option>
+            }
+        </select>
+    </label>
+    <label>@Words.CardLevel
+        <select @bind="Draft.Level">
+            @foreach (RumorLevel level in Enum.GetValues<RumorLevel>())
+            {
+                <option value="@level">@Words.Level(level)</option>
+            }
+        </select>
+    </label>
+    @if (Draft.IsAboutSomebody)
+    {
+        <fieldset>
+            <legend>@Words.CardTone</legend>
+            <label><input type="radio" name="@(_id)-tone" checked="@(Draft.Tone == Tone.Good)" @onchange="() => Draft.Tone = Tone.Good" /> @Words.CardGood</label>
+            <label><input type="radio" name="@(_id)-tone" checked="@(Draft.Tone == Tone.Bad)" @onchange="() => Draft.Tone = Tone.Bad" /> @Words.CardBad</label>
+        </fieldset>
+    }
+    <p class="note">@Words.ConfirmNote</p>
+    <div role="alert">
+        @if (_tried && Draft.Mistake is RumorMistake mistake)
+        {
+            <p class="trouble">@Words.Explain(mistake)</p>
+        }
+    </div>
+    <button type="submit" class="confirm">@Words.CardTell</button>
+    <button type="button" @onclick="Cancelled">@Words.CardCancel</button>
+</form>
+
+@code {
+    private readonly string _id = "card-" + Interlocked.Increment(ref _count);
+    private static int _count;
+    private bool _tried;
+    private ElementReference _text;
+
+    [Parameter, EditorRequired] public RumorDraft Draft { get; set; } = null!;
+    [Parameter, EditorRequired] public Wording Words { get; set; } = null!;
+    [Parameter, EditorRequired] public string VillagerId { get; set; } = "";
+
+    /// <summary>Called when the card is complete and the visitor confirms it.</summary>
+    [Parameter] public EventCallback Told { get; set; }
+
+    [Parameter] public EventCallback Cancelled { get; set; }
+
+    // The visitor asked for the card, so the keyboard goes there; this also brings it into sight.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await _text.FocusAsync();
+    }
+
+    private async Task Tell()
+    {
+        _tried = true;
+        if (Draft.Mistake == null)
+            await Told.InvokeAsync();
+    }
+}

@@ -60,3 +60,11 @@
 - Unity 6000.6 (düzenleyici, Windows Mono oyunu, IL2CPP ile web oyunu) ve Godot 4.8 .NET (Windows) içinde denendi; `docs/guide/install.md` tablosu bunu söyler. Telefon, konsol, macOS, Linux ve eski sürümler denenmedi; en eski sürüm olarak yazılan Unity 2021.2 de denenmedi.
 - Aynı tohumun başka bir işletim sisteminde aynı sonucu verdiği denenmedi. Kod yalnız tam sayı ve kendi rastgele üretecini kullanır.
 - Hız .NET 10'da ve Unity 6000.6'da (Windows Mono, web IL2CPP) ölçüldü, sayılar README'de. Telefonda ölçülmedi. 300 ve 1000 kişi 50 sözde bir gün Unity'de bir kareye sığmaz.
+
+## Kendi laftan açık konular (2026-12-28)
+- Her laf 1000 tohumla 10 gün çalıştırıldı. Sayılar on köylü içindeki ortalama; "inanan" son günün hâli.
+- "Cemal köyün parasını yiyor" (Nazlı'ya, kötü): 10,0 duyan, 3,4 inanan. "Hatice çok cömerttir" (iyi): 9,0 ve 5,8. "Kuyuda altın var" (kimse): 10,0 ve 5,0.
+- "Duran nöbette uyuyor" sıradan 3,8, şaşırtıcı 0,8, inanılmaz 0,0 inanan. İnanılmaz lafı herkes duyuyor ama kimse inanmıyor.
+- Laf Veli'ye söylenirse orada kalıyor: 1,0 duyan, 0 inanan. Cemal'in kendisine söylenirse 8,5 duyan, 1,8 inanan.
+- Laf hemen hemen her denemede bütün köye ulaşıyor; kimin duyduğu değil, kimin inandığı değişiyor. Sayılar hikâye tutsun diye oynatılmadı.
+- Kart isteği yalnız sahte modelle denendi. Gerçek küçük modelin "yeni laf" ile selamı ayırıp ayıramadığı ve kartı doğru doldurup doldurmadığı ölçülmedi.

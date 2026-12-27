@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Lafebe.Village
 {
@@ -13,6 +14,7 @@ namespace Lafebe.Village
         public const int Length = 10;
 
         private readonly Dictionary<string, string> _sentences = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> _texts = new Dictionary<string, string>();
         private readonly List<string> _claims = new List<string>();
         private readonly List<(string, string)> _contradictions = new List<(string, string)>();
 
@@ -63,7 +65,13 @@ namespace Lafebe.Village
         /// <summary>The sentence of a claim of this story, as in the character texts.</summary>
         public string SentenceOf(string claimId) => _sentences[claimId];
 
-        /// <summary>The ids of all claims of this story.</summary>
+        /// <summary>The sentence of any claim in the character texts, also of one that says that a rumor of the player is a lie.</summary>
+        public string TextOf(string claimId) => _texts[claimId];
+
+        /// <summary>Whether there is such a claim.</summary>
+        public bool HasText(string claimId) => _texts.ContainsKey(claimId);
+
+        /// <summary>The ids of the claims of this story; what somebody says against a rumor of the player is not one of them.</summary>
         public IReadOnlyList<string> Claims => _claims;
 
         /// <summary>Whether two claims of this story cannot both be true.</summary>
@@ -80,6 +88,12 @@ namespace Lafebe.Village
         {
             _claims.Add(claimId);
             _sentences.Add(claimId, sentence);
+            SetText(claimId, sentence);
+        }
+
+        private protected void SetText(string claimId, string sentence)
+        {
+            _texts.Add(claimId, sentence);
             World.SetClaimText(claimId, sentence);
         }
 
@@ -167,6 +181,10 @@ namespace Lafebe.Village
     /// </summary>
     public sealed class WhisperStory : BreadStory
     {
+        // Neither liking nor disliking, which is what the engine assumes about people it was told nothing about.
+        private const int Neutral = 50;
+
+        private readonly HashSet<string> _feelingsSet = new HashSet<string>();
         private int? _lastWhisperDay;
 
         /// <summary>Starts the story; the same seed with the same whispers always plays the same way.</summary>
@@ -187,6 +205,65 @@ namespace Lafebe.Village
             Reaction reaction = World.Tell(VillageData.Player, villagerId, claimId, Day);
             _lastWhisperDay = Day;
             return reaction;
+        }
+
+        /// <summary>
+        /// The player tells a villager something of their own. It becomes a claim of the story, unless it already is one.
+        /// Nothing about the village changes before the first such rumor.
+        /// </summary>
+        public Reaction Whisper(string villagerId, OwnRumor rumor)
+        {
+            if (!CanWhisper)
+                throw new InvalidOperationException("The player can whisper once a day and not on the last day.");
+            if (VillageData.People.All(person => person.Id != villagerId))
+                throw new ArgumentException($"There is no villager '{villagerId}'.", nameof(villagerId));
+            if (!Claims.Contains(rumor.ClaimId))
+                Add(rumor);
+            return Whisper(villagerId, rumor.ClaimId);
+        }
+
+        private void Add(OwnRumor rumor)
+        {
+            // Every rumor is a topic of its own, because it matters more to the one it is about than to the others.
+            string topic = rumor.ClaimId;
+            foreach (Villager person in VillageData.People)
+            {
+                int importance = person.Id == rumor.AboutId ? 100 : Math.Min(person.TheftImportance, person.InnImportance);
+                World.SetImportance(person.Id, topic, importance);
+            }
+            if (rumor.AboutId == null)
+                World.AddClaim(rumor.ClaimId, topic, rumor.Exaggeration);
+            else
+            {
+                World.AddClaim(rumor.ClaimId, topic, rumor.AboutId, rumor.Tone, rumor.Exaggeration);
+                SetFeelingsFor(rumor.AboutId);
+            }
+            SetSentence(rumor.ClaimId, rumor.Text);
+
+            if (rumor.IsAccusation)
+            {
+                // Like Halil in the story of the bread: whoever is accused knows better and says so when they hear it.
+                World.AddClaim(rumor.DenialId, topic, rumor.AboutId!, Tone.Good);
+                SetText(rumor.DenialId, "It is a lie when people say: " + rumor.Text);
+                SetContradiction(rumor.ClaimId, rumor.DenialId);
+                World.ShowProof(rumor.AboutId!, rumor.DenialId);
+            }
+        }
+
+        /// <summary>
+        /// The village data say only how people feel about Halil. Whoever talks to somebody else likes them as much as they
+        /// trust them. Feelings that a story has already changed stay as they are.
+        /// </summary>
+        private void SetFeelingsFor(string aboutId)
+        {
+            if (aboutId == VillageData.Halil || !_feelingsSet.Add(aboutId))
+                return;
+            foreach (VillageTie tie in VillageData.Ties)
+            {
+                string? person = tie.FirstId == aboutId ? tie.SecondId : tie.SecondId == aboutId ? tie.FirstId : null;
+                if (person != null && World.GetAffection(person, aboutId) == Neutral)
+                    World.SetAffection(person, aboutId, World.GetTrust(person, aboutId));
+            }
         }
     }
 

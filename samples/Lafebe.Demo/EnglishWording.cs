@@ -57,12 +57,14 @@ public sealed class EnglishWording : Wording
     };
 
     public override string Hint(StoryKind kind) => kind == StoryKind.Whisper
-        ? "You are the stranger here. You can whisper once a day. From the next day on, the villager may pass it on, or not. Asking is free and spreads nothing."
+        ? "You are the stranger here. You can whisper once a day, also something you make up yourself. From the next day on, the villager may pass it on, or not. Asking is free and spreads nothing."
         : "Everyone knows only what they have heard. Choose a villager to see what they think, or ask them something.";
 
-    public override string Sentence(string claimId) => Stories.First(story => story.Claims.Contains(claimId)).SentenceOf(claimId);
+    protected override string IsALie(string text) => $"People say ‘{text}’. That is a lie.";
 
-    public override string Short(string claimId) => claimId switch
+    protected override string StorySentence(string claimId) => Stories.First(story => story.Claims.Contains(claimId)).SentenceOf(claimId);
+
+    protected override string StoryShort(string claimId) => claimId switch
     {
         BreadStory.HalilSteals => "Halil steals",
         BreadStory.HalilIsHonest => "Halil is honest",
@@ -93,6 +95,34 @@ public sealed class EnglishWording : Wording
     public override string DayButton(int day, bool proofSeen) => $"Day {day}{(proofSeen ? ", proof seen" : "")}";
 
     public override (string Before, string Villager, string After) WhisperTo(string villagerId) => ("Whisper to ", Name(villagerId), "");
+    public override string OwnWords => "Your own words…";
+    public override string CardTitle(string villagerId) => $"Tell {Name(villagerId)} something of your own";
+    public override string CardText => "What you tell";
+    public override string CardTextNote => "A full sentence with the name in it, such as: Cemal keeps the money of the village.";
+    public override string CardAbout => "Whom is it about?";
+    public override string CardChoose => "Choose";
+    public override string CardNobody => "Nobody";
+    public override string CardTone => "Is it good or bad for them?";
+    public override string CardGood => "Good";
+    public override string CardBad => "Bad";
+    public override string CardLevel => "How hard is it to believe?";
+    public override string Level(RumorLevel level) => level switch
+    {
+        RumorLevel.Ordinary => "Ordinary",
+        RumorLevel.Surprising => "Surprising",
+        _ => "Unbelievable"
+    };
+    public override string CardFilled => "The model filled this in. Correct what is wrong.";
+    public override string CardNotFilled => "The model could not fill this in completely. Please do the rest.";
+    public override string CardTell => "Whisper it";
+    public override string CardCancel => "Cancel";
+    public override string Explain(RumorMistake mistake) => mistake switch
+    {
+        RumorMistake.NoText => "Write what you want to tell.",
+        RumorMistake.NoPerson => "Choose whom it is about, or “Nobody”.",
+        _ => "Choose whether it is good or bad."
+    };
+
     public override string LookingBack => "You are looking at an earlier day. You can whisper only on the latest one.";
     public override string GoToDay(int day) => $"Go to day {day}";
     public override string AfterWhisper => "Go to the next day to see whether it travels.";
@@ -139,13 +169,11 @@ public sealed class EnglishWording : Wording
 
     public override string AskTitle(string villagerId) => $"Ask {Name(villagerId)}";
 
-    public override string Ask(Question question, string villagerId) => question switch
-    {
-        Question.Bread => "Bread is missing. Who takes it?",
-        Question.Halil => villagerId == VillageData.Halil ? "What do people say about you?" : "What do people say about Halil?",
-        Question.Inn => "Have you heard anything about the inn?",
-        _ => villagerId == VillageData.Asiye ? "What do people say about you?" : "What do people say about Asiye?"
-    };
+    protected override string AskWhoTakesBread => "Bread is missing. Who takes it?";
+    protected override string AskAboutInn => "Have you heard anything about the inn?";
+    protected override string AskForNews => "What is the talk of the village?";
+    protected override string AskAboutYou => "What do people say about you?";
+    protected override string AskAbout(string personId) => $"What do people say about {Name(personId)}?";
 
     public override string EnglishLanguageName => "English";
 
@@ -159,6 +187,7 @@ public sealed class EnglishWording : Wording
     public override string ConfirmNote => "If you confirm, this is your whisper for today, and it can spread in the village.";
     public override string Confirm => "Yes, tell them";
     public override string OnlyAsking => "No, I am only asking";
+    public override string SomethingElse => "No, something else";
 
     public override string Explain(NotTold reason) => reason switch
     {

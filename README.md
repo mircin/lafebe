@@ -193,7 +193,7 @@ This was one run with one model, so another model or another run gives other num
 dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
 ```
 
-**The rules.** `dotnet test` runs 1027 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 1086 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -242,13 +242,15 @@ This is an early version. Names and numbers can still change.
 
 ## Try the demo
 
-You need the .NET 10 SDK. The demo is a village in the browser: a slander, a secret, and a mode in which you whisper rumors yourself. Click a villager to ask them something or to see the text a model would get. The villagers answer with prepared sentences; no model is needed.
+You need the .NET 10 SDK. The demo is a village in the browser: a slander, a secret, and a mode in which you whisper rumors yourself, also ones you make up. Click a villager to ask them something or to see the text a model would get. The villagers answer with prepared sentences; no model is needed.
 
 ```sh
 dotnet run --project samples/Lafebe.Demo
 ```
 
 Open http://localhost:5210. The page starts in Turkish; the button EN switches to English.
+
+In *Senin fısıltın* (*Your whisper*), *Kendi lafın…* (*Your own words…*) opens a small card: what you tell, whom it is about, whether it is good or bad for them, and how hard it is to believe. Once you confirm it, the engine decides who believes it and who passes it on. The wording stays the same on the way. A villager you accuse says that it is a lie as soon as they hear it. You can tell one thing a day, and the villagers can be asked about it afterwards. It stays in the memory of the page and is gone when you start over.
 
 To add a sentence for the villagers, open `samples/Lafebe.Demo/Lines/turkce.txt` or `english.txt`, write a new line under the heading that fits, and start the demo again. The languages do not need the same number of sentences, and no code has to be changed. A sentence can start with tags, such as `(kadın)` or `(old, hot-tempered)`; then only villagers whom all of them fit say it. Every sentence is used by some villager while there is room; the top of the file explains what happens when there is not. The file `koyluler.txt` in the same folder says who is a woman, old or a shepherd, and the temper comes from the numbers of the villager.
 
@@ -260,7 +262,7 @@ This needs a language model of your own. Until you connect one, the demo sends n
 2. For a model on your computer, install [Ollama](https://ollama.com), get a model with `ollama pull` and leave the address as it is: `http://localhost:11434/v1`. For another service with an address like OpenAI's, enter that address and your key.
 3. Enter the name of the model and connect.
 
-Lafebe decides what a villager answers; the model finds out what you mean and puts the answer into words. It is not told what the villager hides or that they lie. If it recognizes that your sentence is about a secret, or about something the villager never heard of or keeps quiet about, the demo itself answers with a prepared sentence, mostly "I have not heard anything". If it gets your sentence wrong, for example takes it for small talk, the model writes the answer alone: it can say that it has not heard of it, but it can also make something up or agree with you. In *Senin fısıltın* (*Your whisper*), what you tell can spread in the village, but only after you confirm it.
+Lafebe decides what a villager answers; the model finds out what you mean and puts the answer into words. It is not told what the villager hides or that they lie. If it recognizes that your sentence is about a secret, or about something the villager never heard of or keeps quiet about, the demo itself answers with a prepared sentence, mostly "I have not heard anything". If it gets your sentence wrong, for example takes it for small talk, the model writes the answer alone: it can say that it has not heard of it, but it can also make something up or agree with you. In *Senin fısıltın* (*Your whisper*), what you tell can spread in the village, but only after you confirm it. If it is something new, the model fills in the card and you correct it. What you told is part of the later requests to the model, and of nothing else.
 
 - The key is sent only to the address you enter. It is not saved.
 - Ollama accepts requests from pages on `localhost`. If you open the demo under another address, add that one to the environment variable OLLAMA_ORIGINS; the [Ollama FAQ](https://docs.ollama.com/faq) shows how.

@@ -52,6 +52,11 @@
     {
         <button class="confirm" @onclick="Confirm">@Words.Confirm</button>
         <button @onclick="OnlyAsk">@Words.OnlyAsking</button>
+        <button @onclick="Talk.TellSomethingElse">@Words.SomethingElse</button>
+    }
+    @if (Talk.Exchange?.Draft is RumorDraft draft)
+    {
+        <RumorCard @key="draft" Draft="draft" Words="Words" VillagerId="@VillagerId" Told="TellCard" Cancelled="Stop" />
     }
 
     <button class="settings-button" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">@(Talk.IsConnected ? Words.ModelSettings : Words.ConnectModel)</button>
@@ -114,6 +119,13 @@
     private async Task Confirm()
     {
         Talk.Confirm();
+        await Changed.InvokeAsync();
+        await KeepFocus();
+    }
+
+    private async Task TellCard()
+    {
+        Talk.Tell();
         await Changed.InvokeAsync();
         await KeepFocus();
     }

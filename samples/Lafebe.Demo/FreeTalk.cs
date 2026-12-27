@@ -1,3 +1,5 @@
+using Lafebe.Village;
+
 namespace Lafebe.Demo;
 
 /// <summary>Why something the visitor told did not become part of the story.</summary>
@@ -19,9 +21,11 @@ public enum NotTold
 /// <param name="Trouble">What went wrong with the model; null if nothing.</param>
 /// <param name="ToConfirm">What the model understood and the visitor has to confirm before the villager hears it.</param>
 /// <param name="Whispered">The villager heard it; how they took it.</param>
+/// <param name="Draft">Something of the visitor's own, which they have to check before the villager hears it.</param>
 public sealed record Exchange(
     string Sentence, bool IsWaiting = false, string? Reply = null, ModelTrouble? Trouble = null,
-    NotTold NotTold = NotTold.No, Meaning? ToConfirm = null, Talk? Whispered = null);
+    NotTold NotTold = NotTold.No, Meaning? ToConfirm = null, Talk? Whispered = null,
+    RumorDraft? Draft = null);
 
 /// <summary>
 /// Talking to the chosen villager in the visitor's own words. A model reads the sentence and speaks for the villager;
@@ -103,7 +107,8 @@ public sealed class FreeTalk
         Exchange = new Exchange(sentence, IsWaiting: true);
         await Follow(turn, async () =>
         {
-            Meaning meaning = await Patiently(turn, cancel => Understanding.Read(_model, _player.Kind, turn.VillagerId, sentence, cancel));
+            Meaning meaning = await Patiently(turn, cancel => Understanding.Read(
+                _model, _player.Kind, turn.VillagerId, sentence, cancel, _player.OwnClaims));
             if (!IsCurrent(turn))
                 return;
             if (meaning.ToldId != null && _player.CanWhisper)
@@ -111,7 +116,22 @@ public sealed class FreeTalk
                 Exchange = new Exchange(sentence, ToConfirm: meaning);
                 return;
             }
-            await Answer(turn, meaning.ToldId == null ? NotTold.No
+            if (meaning.IsNew && _player.CanWhisper)
+            {
+                RumorDraft draft;
+                try
+                {
+                    draft = await Patiently(turn, cancel => RumorReading.Read(_model, turn.VillagerId, sentence, cancel));
+                }
+                catch (ModelException)
+                {
+                    draft = RumorReading.Empty(sentence, isFromModel: true);
+                }
+                if (IsCurrent(turn))
+                    Exchange = new Exchange(sentence, Draft: draft);
+                return;
+            }
+            await Answer(turn, meaning.ToldId == null && !meaning.IsNew ? NotTold.No
                 : _player.Kind == StoryKind.Whisper ? NotTold.NotNow : NotTold.FixedStory, meaning);
         });
     }
@@ -124,6 +144,23 @@ public sealed class FreeTalk
         _player.Whisper(claimId);
         _turn = _turn with { Moment = _player.Moment };
         Exchange = new Exchange(Exchange.Sentence, Whispered: _player.Today.Whisper);
+    }
+
+    /// <summary>The model took it for something else: the visitor fills in the card for it.</summary>
+    public void TellSomethingElse()
+    {
+        if (_turn != null && IsStillThere(_turn) && Exchange?.ToConfirm != null)
+            Exchange = new Exchange(Exchange.Sentence, Draft: RumorReading.Empty(Exchange.Sentence, isFromModel: false));
+    }
+
+    /// <summary>The visitor confirms the card: the villager hears what is on it. Does nothing while something is missing.</summary>
+    public void Tell()
+    {
+        if (_turn == null || !IsStillThere(_turn) || Exchange?.Draft?.Finish() is not OwnRumor rumor || !_player.CanWhisper)
+            return;
+        _player.Whisper(rumor);
+        _turn = _turn with { Moment = _player.Moment };
+        Exchange = new Exchange(rumor.Text, Whispered: _player.Today.Whisper);
     }
 
     /// <summary>The visitor only wanted to ask about it: the villager answers and hears nothing new.</summary>
@@ -154,9 +191,10 @@ public sealed class FreeTalk
         {
             Answer answer = meaning.NothingHeard ? Demo.Answer.Unheard : _player.Today.Ask(turn.VillagerId, asked);
             prepared = turn.Words.Reply(turn.VillagerId, asked, answer);
-            if (answer.Kind == AnswerKind.Unheard || meaning.Exactly)
+            if (answer.Kind == AnswerKind.Unheard || meaning.Exactly || OwnRumor.IsOwn(answer.ClaimId))
             {
-                // Never left to the model: it could agree with the visitor or admit that there is a secret.
+                // Never left to the model: it could agree with the visitor or admit that there is a secret. And what the
+                // visitor made up stays word for word the same, which nothing here could check in other words.
                 Exchange = Exchange! with { IsWaiting = false, Reply = prepared, NotTold = notTold };
                 return;
             }

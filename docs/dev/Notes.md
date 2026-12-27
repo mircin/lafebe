@@ -450,3 +450,11 @@ Aşağıdaki ayrıntılar Claude'un önerisidir:
 - Aynı laf yeniden söylenirse yeni söz açılmaz. Laf var olan üç sözden biriyse o kullanılır.
 - Lafın dili çevrilmez; sayfanın dili değişse de yazıldığı gibi kalır. Laf yalnız bellekte durur ve modelden başka yere gitmez.
 - Motor değişmez. Değişmesi gerekirse yazar durur ve sorar.
+
+Yazarken alınan kararlar (İş 21, yine öneri):
+- İnanılmazlık puanı: sıradan 0, şaşırtıcı 40, inanılmaz 75 `exaggeration`. Laf en çok 120 karakterdir. Çift tırnak tek tırnağa döner, ters bölü ve satır sonu silinir.
+- Lafın önemi, hakkında olduğu köylü için 100, ötekiler için köy verisindeki iki önem değerinden küçüğüdür. Bu yüzden kendi işine bakan Veli hiçbir lafı önemsemez ve anlatmaz.
+- Suçlanan köylü lafı duymadan önce kanıtı motorda vardır, ama ekranda ve modele giden metinde gösterilmez.
+- Aynı laf karşılaştırması büyük/küçük harfe, noktalamaya ve Türkçe harflere bakmaz. Eşleşirse karttaki öteki seçimler yok sayılır, ilk söylenen geçerlidir.
+- Köylü ziyaretçinin lafıyla ilgili cevabı model bağlıyken de hazır kalıpla verir; model lafı başka sözlerle değiştirirse kod bunu denetleyemez.
+- Model cümleyi hazır fısıltılardan biri sanırsa ziyaretçi "Hayır, başka bir laf" düğmesiyle boş karta geçer.

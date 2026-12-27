@@ -20,7 +20,7 @@
 #   Bir başlıkta her köylüye en çok iki cümle düşer, bir hikâyedeki iki sorunun her biri için bir tane.
 #   Yer oldukça uyan her cümle bir köylüde çıkar. Aynı cümle ancak hepsi kullanılınca ikinci köylüye de verilir.
 #   Yer yetmezse önce etiketi çok olan, sonra başlığın altında daha aşağıda yazılan cümle seçilir, ötekiler çıkmaz.
-#   Bazı sözleri herkes söylemez: "Duydum ama karışmam" cevabını yalnız Veli verir, o başlıkta iki cümle çıkar.
+#   Bazı sözleri herkes söylemez: "Duydum ama karışmam" cevabını hikâyelerde yalnız Veli verir, o başlıkta iki cümle çıkar.
 # Yeni cümleni başlığın en altına yaz, sonra birkaç köylüye iki soruyu da sor.
 # Dosyayı UTF-8 olarak kaydet. Değişikliği görmek için demoyu durdurup yeniden başlat.
 
@@ -161,3 +161,54 @@ Duran'a hırsız diyorlar, yalan.
 
 [Halil konuşuyor: bana hırsız diyorlar, yalan]
 Bana hırsız diyorlar, yalan.
+
+# Bundan sonraki başlıklar "Senin fısıltın" bölümünde ziyaretçinin kendi yazdığı laf içindir. Laf {laf} yazan yere
+# olduğu gibi yerleşir, sonundaki nokta düşer. Her cümlede {laf} bir kez geçmeli.
+[Senin lafın, emin değilim]
+“{laf}” diyorlar ama doğru mu, bilmem.
+Bir laf dolaşıyor: “{laf}.” Aslı var mı, bilemem.
+“{laf}” diye duydum. Emin değilim.
+(kadın) “{laf}” diyorlar beyim, doğru mu bilmem.
+(erkek) “{laf}” diyorlar kardeş, aslı var mı bilmem.
+(yaşlı) “{laf}” diyorlar evladım. Ben bilemem.
+(geveze) Dur anlatayım, “{laf}” diyorlar! Doğru mu, orasını bilmem.
+(sessiz) “{laf}” diyorlar. Bilmem.
+
+[Senin lafın, eminim]
+Bak sana söyleyeyim: {laf}.
+Haberin olsun: {laf}.
+Duymadın mı? {laf}.
+(kadın) Haberin yok mu beyim? {laf}.
+(erkek) Açık konuşayım kardeş: {laf}.
+(yaşlı) Dinle evladım: {laf}.
+(geveze) Sen daha duymadın mı? {laf}!
+(gururlu) Ben boşuna konuşmam. {laf}.
+(sessiz) {laf}.
+
+[Senin lafın yalanmış, emin değilim]
+“{laf}” diyorlar, yalan diyen de var. Ben bilemem.
+“{laf}” lafı yalanmış, öyle duydum. Emin değilim.
+“{laf}” diyen var, yalan diyen var. Arada kaldım.
+(yaşlı) “{laf}” demişler evladım, yalanmış. Doğrusunu bilemem.
+(sessiz) “{laf}” lafı yalanmış. Bilmem.
+
+[Senin lafın yalan, eminim]
+“{laf}” diyorlar, yalan.
+İnanma sen, “{laf}” lafı yalan.
+“{laf}” diyenlere kulak asma. Yalan söylüyorlar.
+(kadın) “{laf}” diyorlar beyim, yalan. İnanma sen.
+(erkek) “{laf}” diyorlar kardeş, düpedüz yalan.
+(sinirli) “{laf}” lafı yalan! Kim uyduruyor bunları!
+(sessiz) “{laf}” lafı yalan.
+
+[Senin lafın benim hakkımda, yalan]
+Benim için “{laf}” diyorlar, yalan.
+“{laf}” lafı yalan. Beni tanıyan bilir.
+(kadın) Benim için “{laf}” diyorlar beyim, yalan.
+(erkek) Benim için “{laf}” diyorlar kardeş, yalan.
+(sinirli) “{laf}” ha? Yalan! Kim dediyse karşıma çıksın!
+(yaşlı) Benim için “{laf}” diyorlar evladım, yalan.
+
+[Senin lafın benim hakkımda, iyi bir laf]
+Benim için “{laf}” diyorlar, sağ olsunlar.
+“{laf}” diyorlarmış benim için. Ne diyeyim, eksik olmasınlar.

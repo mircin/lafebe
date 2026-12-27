@@ -138,7 +138,8 @@ public class DemoLanguageTests
 
         HashSet<string> turkish = Said(Turkish), english = Said(English);
 
-        Assert.Equal(new[] { "Asiye", "Duran", "Halil" }, turkish.Intersect(english).Order());
+        // Names that are spelled the same in both languages.
+        Assert.Equal(new[] { "Asiye", "Cemal", "Duran", "Halil", "Hatice", "Veli", "Zeynep" }, turkish.Intersect(english).Order());
         Assert.All(turkish.Concat(english), word => Assert.DoesNotContain("_", word));
         Assert.Empty(turkish.Concat(english).Intersect(VillageData.People.Select(person => person.Id)));
     }
