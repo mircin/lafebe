@@ -91,14 +91,15 @@ public static class RumorReading
     }
 
     /// <summary>
-    /// Whom the sentence is about: the one villager it names. With several names the choice of the model counts if it is
+    /// Whom the sentence is about: the one villager it names, unless it also speaks to the listener. With several names the choice of the model counts if it is
     /// one of them. Without a name it is about nobody, unless it speaks to the listener. Empty if that stays open.
     /// </summary>
     private static string About(string sentence, string chosen)
     {
         var (certain, possible) = NamesIn(sentence);
         if (certain.Count == 1)
-            return certain.Single();
+            // "You took Cemal's money" names only the victim, so there the model has to agree.
+            return !SpeaksToListener(sentence) || certain.Contains(chosen) ? certain.Single() : "";
         if (certain.Count > 1)
             return certain.Contains(chosen) ? chosen : "";
         if (possible.Count > 0)

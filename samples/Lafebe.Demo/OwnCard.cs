@@ -25,10 +25,10 @@ public sealed class OwnCard
 
     public void Close() => Draft = null;
 
-    /// <summary>Closes a card of another villager or run. To be called whenever the page is drawn.</summary>
+    /// <summary>Closes a card of another villager or run, or once something else was whispered today. To be called whenever the page is drawn.</summary>
     public void Refresh()
     {
-        if (_openedFor != Now)
+        if (_openedFor != Now || (!_player.IsLookingBack && _player.Today.Whisper != null))
             Close();
     }
 

@@ -247,6 +247,19 @@ public class OwnRumorTests
     }
 
     [Fact]
+    public void A_ready_whisper_closes_the_card_for_good()
+    {
+        var player = new StoryPlayer(StoryKind.Whisper, 1);
+        var card = new OwnCard(player);
+        card.Toggle();
+        player.Whisper(BreadStory.HalilSteals);
+        card.Refresh();
+        player.NextDay();
+        card.Refresh();
+        Assert.Null(card.Draft);
+    }
+
+    [Fact]
     public void The_card_opened_by_hand_is_told_only_when_it_is_complete()
     {
         var player = new StoryPlayer(StoryKind.Whisper, 1);
@@ -534,6 +547,8 @@ public class OwnRumorTests
     [InlineData("Cemal ile Asiye kaçacakmış", "nobody", "")]
     [InlineData("Evin yanıyormuş, sen bilmiyorsun", "Nazlı", VillageData.Nazli)]
     [InlineData("Evin yanıyormuş, sen bilmiyorsun", "Halil", "")]
+    [InlineData("Sen Cemal'in parasını çalmışsın", "Nazlı", "")] // Cemal is the victim
+    [InlineData("Sen Cemal'in parasını çalmışsın", "Cemal", VillageData.Cemal)]
     [InlineData("ambarın önünde duran araba çalınmış", "Duran", VillageData.Duran)] // a name or "standing"
     [InlineData("ambarın önünde duran araba çalınmış", "Halil", "")]
     public async Task The_model_chooses_only_where_the_sentence_leaves_it_open(string sentence, string about, string expected)
