@@ -152,7 +152,7 @@
             <h3 id="ask-title">@_words.AskTitle(_player.SelectedId)</h3>
             @foreach (Question question in _player.Questions)
             {
-                <button aria-pressed="@Pressed(question == _player.Asked)" @onclick="() => _player.Ask(question)">@_words.Ask(question, _player.SelectedId)</button>
+                <button aria-pressed="@Pressed(question == _player.Asked)" @onclick="() => Ask(question)">@_words.Ask(question, _player.SelectedId)</button>
             }
             <div class="reply" aria-live="polite">
                 @if (_player.Asked is Question asked && _player.Answer is Answer answer)
@@ -161,6 +161,7 @@
                 }
             </div>
         </div>
+        <TalkPanel Talk="_talk" Words="_words" VillagerId="@_player.SelectedId" Changed="StateHasChanged" />
         <div class="sides">
             <div>
                 <h3>@_words.BelievesTitle</h3>
@@ -188,11 +189,18 @@
             <p class="note">@_words.ModelTextNote</p>
         }
         <pre lang="en">@_player.Selected.Text</pre>
+        @if (_talk.IsConnected)
+        {
+            <h3 class="open-title">@_words.OpenTextTitle</h3>
+            <p class="note">@_words.OpenTextNote</p>
+            <pre lang="en">@_player.Selected.OpenText</pre>
+        }
     </section>
 </main>
 
 @code {
     private StoryPlayer _player = null!;
+    private FreeTalk _talk = null!;
     private Wording _words = null!;
     private Wording? _told;
 
@@ -202,9 +210,13 @@
     /// <summary>The language to show first; the first one when omitted.</summary>
     [Parameter] public Wording? Words { get; set; }
 
+    /// <summary>The talk with the <see cref="Player"/> to show first; without a model when omitted.</summary>
+    [Parameter] public FreeTalk? Talk { get; set; }
+
     protected override void OnInitialized()
     {
         _player = Player ?? new StoryPlayer();
+        _talk = Talk ?? new FreeTalk(_player);
         _words = Words ?? Wording.All[0];
     }
 
@@ -215,6 +227,12 @@
             return;
         _told = _words;
         await Browser.SetValueAsync("document.documentElement.lang", _words.Code);
+    }
+
+    private void Ask(Question question)
+    {
+        _talk.Stop();
+        _player.Ask(question);
     }
 
     private static string Pressed(bool pressed) => pressed ? "true" : "false";

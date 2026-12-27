@@ -130,6 +130,12 @@
 - Köylü bir soruda iki ayrı söz söyleyebilecekse en çok inandığını söyler; yalan söyleyecekse yalanını söyler. "Kim alıyor" sorusunda söyleyecek bir suçlaması varsa, daha az inansa da "Halil dürüst" savunmasından önce o gelir.
 - "Duymadım" cümleleri han sahibinin ağzında da doğal duracak biçimde yazılır; kimseye özel cümle konmaz, çünkü o cümle sırrı ele verir.
 - Sorulan soru başka köylüye ya da güne geçince seçili kalır, cevap yenilenir; hikâye değişince silinir.
+- Açık metin (`DescribeOpenly`) dürüstlüğü, başkaları hakkındaki duyguları ve sözün kimden duyulduğunu yazmaz. Rüstem kanıttan sonra Duran'dan nefret eder; bu metne girse yalanı belli olurdu. Oyunun verdiği tanım kullanılmaz, sırsız tanım ayrıca istenir.
+- Serbest konuşmada köylü önceki cümleyi hatırlamaz, sayfada yalnız son cümle ve cevabı görünür. Köylü, gün, hikâye ya da dil değişince konuşma silinir.
+- Söz onaylanınca köylünün tepkisi hazır cümleyle gösterilir ("Nazlı emin olamadı"), model çağrılmaz.
+- Soru biçimindeki cümle (soru işareti ya da mi/mı) model "söylüyor" dese de soru sayılır. İnkârın karşılığı listede yoksa ("Duran çalmıyor") soru sayılır.
+- Modelin cevabı hazır cevaptaki adları taşımıyorsa ya da başka ad anıyorsa, başka dilde ya da bozuksa hazır cümle gösterilir. Selam gibi cümlelerde yalnız açık metinde geçen kişiler anılabilir.
+- Anahtar, bu bilgisayar dışındaki şifresiz (http) bir adrese gönderilmez. Bir istek en çok 60 saniye beklenir.
 
 ## Bitti ölçütleri
 

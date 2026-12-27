@@ -56,6 +56,71 @@ namespace Lafebe
             return string.Join("\n\n", blocks);
         }
 
+        /// <summary>
+        /// A text from which a language model can speak for the person without being able to give anything away. It
+        /// contains only what this person would say openly. A secret they keep is left out, and so is whatever they are
+        /// silent about; a lie stands there like the truth. Nothing in the text shows that something is missing or
+        /// untrue: neither their honesty, nor what they think of others, nor who told them what. Nothing changes and no
+        /// model is called.
+        /// </summary>
+        /// <param name="personId">The person to describe.</param>
+        /// <param name="publicDescription">
+        /// Who they are, as anybody may know it. The description from SetPersonText is not used, because it may contain
+        /// secrets.
+        /// </param>
+        /// <param name="phrases">The fixed words; English when omitted.</param>
+        /// <exception cref="InvalidOperationException">
+        /// A person or claim that has to appear in the text was not given one with SetPersonText or SetClaimText.
+        /// </exception>
+        public string DescribeOpenly(string personId, string publicDescription = "", CharacterPhrases? phrases = null)
+        {
+            PersonState person = GetPerson(personId);
+            phrases ??= new CharacterPhrases();
+
+            string self = phrases.Introduction(NameOf(person), (publicDescription ?? "").Trim());
+            List<string> remarkable = RemarkableTraits(person.Traits, phrases, withHonesty: false);
+            if (remarkable.Count > 0)
+                self += "\n" + phrases.Personality(remarkable);
+            if (person.TalksTo.Count > 0)
+                self += "\n" + phrases.TalksTo(person.TalksTo.Select(NameOf).ToList());
+
+            var blocks = new List<string> { self };
+            AddList(blocks, phrases.KnowledgeTitle, WhatTheySayOpenly(person, phrases));
+            blocks.Add(phrases.OnlyKnowsThis);
+            return string.Join("\n\n", blocks);
+        }
+
+        /// <summary>Every claim that would come out of their mouth, each once, with the accusations they deny along with it.</summary>
+        private List<string> WhatTheySayOpenly(PersonState person, CharacterPhrases phrases)
+        {
+            var said = new List<ClaimState>();
+            var unsure = new HashSet<ClaimState>();
+            var denied = new Dictionary<ClaimState, List<ClaimState>>();
+            foreach (BeliefState belief in person.Beliefs)
+            {
+                Speech speech = WhatWouldSay(person.Id, belief.Claim.Id);
+                if (speech.Claim == null)
+                    continue;
+                if (!said.Contains(speech.Claim))
+                {
+                    said.Add(speech.Claim);
+                    denied.Add(speech.Claim, new List<ClaimState>());
+                }
+                // Only somebody who does not lie can be unsure of what they say.
+                if (StanceOf(person, person.Find(speech.Claim)!) == Stance.Undecided)
+                    unsure.Add(speech.Claim);
+                if (speech.Denied != null && !denied[speech.Claim].Contains(speech.Denied))
+                    denied[speech.Claim].Add(speech.Denied);
+            }
+
+            return said.ConvertAll(claim =>
+            {
+                var sentences = new List<string> { phrases.SaysIt(unsure.Contains(claim) ? Stance.Undecided : Stance.Believes) };
+                sentences.AddRange(denied[claim].Select(accusation => phrases.DeniesToo(SentenceOf(accusation))));
+                return phrases.Claim(SentenceOf(claim)) + "\n  " + string.Join(" ", sentences);
+            });
+        }
+
         private static void AddList(List<string> blocks, string title, List<string> items)
         {
             if (items.Count > 0)
@@ -64,7 +129,13 @@ namespace Lafebe
 
         private static string DescribeSelf(PersonState person, CharacterPhrases phrases)
         {
-            Traits traits = person.Traits;
+            List<string> remarkable = RemarkableTraits(person.Traits, phrases, withHonesty: true);
+            string introduction = phrases.Introduction(NameOf(person), person.Description);
+            return remarkable.Count == 0 ? introduction : introduction + "\n" + phrases.Personality(remarkable);
+        }
+
+        private static List<string> RemarkableTraits(Traits traits, CharacterPhrases phrases, bool withHonesty)
+        {
             var remarkable = new List<string>();
             void Add(TraitKind trait, int value)
             {
@@ -77,10 +148,9 @@ namespace Lafebe
             Add(TraitKind.Anger, traits.Anger);
             Add(TraitKind.Talkativeness, traits.Talkativeness);
             Add(TraitKind.Pride, traits.Pride);
-            Add(TraitKind.Honesty, traits.Honesty);
-
-            string introduction = phrases.Introduction(NameOf(person), person.Description);
-            return remarkable.Count == 0 ? introduction : introduction + "\n" + phrases.Personality(remarkable);
+            if (withHonesty)
+                Add(TraitKind.Honesty, traits.Honesty);
+            return remarkable;
         }
 
         /// <summary>

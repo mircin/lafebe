@@ -160,6 +160,87 @@ public class DemoLanguageTests
         Assert.Matches("aria-pressed=\"false\"[^>]*>What do people say about Halil\\?</button>", after);
     }
 
+    /// <summary>A model that always gives the same answer.</summary>
+    private sealed class OneAnswer : IChatModel
+    {
+        private readonly Func<string, string> _answer;
+        public OneAnswer(Func<string, string> answer) => _answer = answer;
+        public Task<string> Complete(string instructions, string message, CancellationToken cancel) =>
+            Task.FromResult(_answer(instructions));
+    }
+
+    private static async Task<string> RenderTalk(StoryPlayer player, FreeTalk talk, Wording words, bool settings = true)
+    {
+        await using var services = new ServiceCollection().BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
+        return await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<TalkPanel>(
+            ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                ["Talk"] = talk, ["Words"] = words, ["VillagerId"] = player.SelectedId, ["ShowSettings"] = settings
+            }))).ToHtmlString());
+    }
+
+    [Fact]
+    public async Task Talking_freely_has_its_own_words_in_every_language()
+    {
+        async Task<HashSet<string>> Said(Wording words)
+        {
+            var pages = new List<string>();
+            foreach (StoryKind kind in new[] { StoryKind.Slander, StoryKind.Whisper })
+            {
+                var player = new StoryPlayer(kind);
+                player.Select(VillageData.Zeynep);
+                var talk = new FreeTalk(player);
+                pages.Add(await RenderTalk(player, talk, words));
+                talk.Connect(new OneAnswer(_ => "{\"act\":\"tell\",\"about\":\"A\"}"));
+                await talk.Say("123", words);
+                pages.Add(await RenderTalk(player, talk, words));
+                talk.Confirm();
+                pages.Add(await RenderTalk(player, talk, words));
+                await talk.Say("123", words);
+                pages.Add(await RenderTalk(player, talk, words));
+                talk.Connect(new OneAnswer(_ => throw new ModelException(ModelTrouble.NoConnection)));
+                await talk.Say("123", words);
+                pages.Add(await RenderTalk(player, talk, words));
+            }
+            Assert.Contains(pages, page => WebUtility.HtmlDecode(page).Contains(words.Confirm));
+            Assert.Contains(pages, page => WebUtility.HtmlDecode(page).Contains(words.Explain(NotTold.FixedStory)));
+            Assert.Contains(pages, page => WebUtility.HtmlDecode(page).Contains(words.Explain(NotTold.NotNow)));
+            pages.AddRange(Enum.GetValues<ModelTrouble>().Select(words.Explain));
+            pages.AddRange(Enum.GetValues<ConnectionMistake>().Select(words.Explain));
+            pages.AddRange(new[] { words.PreparedInstead, words.OpenTextTitle, words.OpenTextNote, words.Waiting(VillageData.Halil) });
+            Assert.All(pages, page => Assert.DoesNotContain("_", Words(page)));
+            return Vocabulary(pages);
+        }
+
+        // Besides names only the beginning of an address and a word that both languages have.
+        Assert.Equal(new[] { "Halil", "Zeynep", "http", "https", "model" },
+            (await Said(Turkish)).Intersect(await Said(English)).Order(StringComparer.Ordinal));
+        foreach (Wording words in Wording.All)
+        {
+            Assert.Equal(Enum.GetValues<ModelTrouble>().Length, Enum.GetValues<ModelTrouble>().Select(words.Explain).Distinct().Count());
+            Assert.Equal(Enum.GetValues<ConnectionMistake>().Length, Enum.GetValues<ConnectionMistake>().Select(words.Explain).Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public async Task The_page_talks_to_no_model_until_one_is_connected()
+    {
+        var player = new StoryPlayer(StoryKind.Slander);
+        string page = Assert.Single(await Render(new[] { player }, English));
+        Assert.Contains(English.TalkNeedsModel, page);
+        Assert.DoesNotContain("<input", page);
+        Assert.DoesNotContain(English.OpenTextTitle, page);
+
+        var talk = new FreeTalk(player);
+        talk.Connect(new OneAnswer(_ => ""));
+        string panel = await RenderTalk(player, talk, English, settings: false);
+        Assert.Single(Regex.Matches(panel, "<input"));
+        Assert.Contains("type=\"password\"", await RenderTalk(player, talk, English));
+        // The place for the answer is there before the answer, or a screen reader would not notice it.
+        Assert.Matches("<div class=\"exchange\" aria-live=\"polite\">\\s*</div>", panel);
+    }
+
     // Written here by hand, apart from the page. Cemal takes -e although its last vowel is an a.
     [Fact]
     public async Task Every_name_has_the_right_ending()

@@ -46,7 +46,7 @@ namespace Lafebe
     /// <summary>
     /// Every fixed word of a character text, in English. This class only chooses words; what is true about the
     /// character is decided elsewhere. For another language, override the members and pass the object to
-    /// <see cref="KnowledgeWorld.DescribeCharacter"/>.
+    /// <see cref="KnowledgeWorld.DescribeCharacter"/> or <see cref="KnowledgeWorld.DescribeOpenly"/>.
     /// </summary>
     public class CharacterPhrases
     {
@@ -71,6 +71,9 @@ namespace Lafebe
             };
             return degree == Degree.VeryHigh || degree == Degree.VeryLow ? "very " + word : word;
         }
+
+        /// <summary>Whom they regularly talk to, for the text without opinions; there is at least one name.</summary>
+        public virtual string TalksTo(IReadOnlyList<string> names) => $"You often talk to {Join(names)}.";
 
         /// <summary>Title of the list of people.</summary>
         public virtual string PeopleTitle => "People:";

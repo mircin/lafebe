@@ -6,11 +6,13 @@ namespace Lafebe.Village
         internal Villager(
             string id, string name, string description,
             int skepticism, int stubbornness, int anger, int talkativeness, int pride, int honesty,
-            int? beliefInHalil, int? affectionForHalil, int theftImportance, int innImportance)
+            int? beliefInHalil, int? affectionForHalil, int theftImportance, int innImportance,
+            string? publicDescription = null)
         {
             Id = id;
             Name = name;
             Description = description;
+            PublicDescription = publicDescription ?? description;
             Skepticism = skepticism;
             Stubbornness = stubbornness;
             Anger = anger;
@@ -31,6 +33,9 @@ namespace Lafebe.Village
 
         /// <summary>Who they are, for their own character text only; it may contain secrets.</summary>
         public string Description { get; }
+
+        /// <summary>Who they are as the whole village knows it, without what they hide.</summary>
+        public string PublicDescription { get; }
 
         /// <summary>See <see cref="Traits.Skepticism"/>.</summary>
         public int Skepticism { get; }

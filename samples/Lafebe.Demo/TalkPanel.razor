@@ -1,0 +1,157 @@
+<div class="talk-panel" tabindex="-1" @ref="_panel" role="group" aria-labelledby="talk-title">
+    <h3 id="talk-title">@Words.TalkTitle</h3>
+    @if (Talk.IsConnected)
+    {
+        <form class="say" @onsubmit="Say">
+            <input type="text" aria-label="@Words.TalkLabel(VillagerId)" placeholder="@Words.TalkLabel(VillagerId)" maxlength="@FreeTalk.LongestSentence"
+                   autocomplete="off" enterkeyhint="send" @bind="_sentence" @bind:event="oninput" />
+            <button type="submit">@Words.Say</button>
+        </form>
+    }
+    else
+    {
+        <p class="note">@Words.TalkNeedsModel</p>
+    }
+    <div class="exchange" aria-live="polite">
+        @if (Talk.Exchange is Exchange exchange)
+        {
+            <p class="yours"><span>@Words.Capital(Words.You):</span> <q>@exchange.Sentence</q></p>
+            @if (exchange.IsWaiting)
+            {
+                <p class="note">@Words.Waiting(VillagerId)</p>
+            }
+            @if (exchange.ToConfirm?.ToldId is string claimId)
+            {
+                <p>@Words.Understood(VillagerId) <q>@Words.Sentence(claimId)</q></p>
+                <p class="note">@Words.ConfirmNote</p>
+            }
+            @if (exchange.Reply is string reply)
+            {
+                <p class="theirs"><span>@Words.Name(VillagerId):</span> <q>@reply</q></p>
+            }
+            @if (exchange.Whispered is Talk whispered)
+            {
+                <p><strong>@Words.Reaction(whispered)</strong> @Words.AfterWhisper</p>
+            }
+            @if (exchange.NotTold != NotTold.No)
+            {
+                <p class="note">@Words.Explain(exchange.NotTold)</p>
+            }
+            @if (exchange.Trouble is ModelTrouble trouble)
+            {
+                <p class="trouble">@Words.Explain(trouble) @(exchange.Reply == null ? Words.NoReplyNow : Words.PreparedInstead)</p>
+            }
+        }
+    </div>
+    @* Outside of the part that is read aloud, and never moved: the keyboard stays where it was. *@
+    @if (Talk.Exchange?.IsWaiting == true)
+    {
+        <button @onclick="Stop">@Words.StopWaiting</button>
+    }
+    @if (Talk.Exchange?.ToConfirm != null)
+    {
+        <button class="confirm" @onclick="Confirm">@Words.Confirm</button>
+        <button @onclick="OnlyAsk">@Words.OnlyAsking</button>
+    }
+
+    <button class="settings-button" aria-expanded="@(_open ? "true" : "false")" @onclick="() => _open = !_open">@(Talk.IsConnected ? Words.ModelSettings : Words.ConnectModel)</button>
+    @if (_open)
+    {
+        <form class="settings" @onsubmit="Connect" autocomplete="off">
+            <label>@Words.AddressLabel <input type="url" inputmode="url" spellcheck="false" autocomplete="off" @bind="_address" /></label>
+            <p class="note">@Words.AddressNote</p>
+            <label>@Words.ModelLabel <input type="text" spellcheck="false" autocapitalize="off" autocomplete="off" @bind="_model" /></label>
+            <label>@Words.ServiceKeyLabel <input type="password" autocomplete="off" @bind="_key" /></label>
+            <p class="note">@Words.KeyNote</p>
+            <div role="alert">
+                @if (_mistake != ConnectionMistake.None)
+                {
+                    <p class="trouble">@Words.Explain(_mistake)</p>
+                }
+            </div>
+            <button type="submit">@Words.Connect</button>
+            @if (Talk.IsConnected)
+            {
+                <button type="button" @onclick="Disconnect">@Words.Disconnect</button>
+            }
+        </form>
+    }
+</div>
+
+@code {
+    private string _sentence = "", _address = ModelConnection.OllamaAddress, _model = "", _key = "";
+    private ConnectionMistake _mistake;
+    private bool _open;
+    private ElementReference _panel;
+
+    [Parameter, EditorRequired] public FreeTalk Talk { get; set; } = null!;
+    [Parameter, EditorRequired] public Wording Words { get; set; } = null!;
+    [Parameter, EditorRequired] public string VillagerId { get; set; } = "";
+
+    /// <summary>Whether the settings are open at the start.</summary>
+    [Parameter] public bool ShowSettings { get; set; }
+
+    /// <summary>Called when something changed that the rest of the page shows.</summary>
+    [Parameter] public EventCallback Changed { get; set; }
+
+    protected override void OnInitialized() => _open = ShowSettings;
+
+    protected override void OnParametersSet() => Talk.Refresh(Words);
+
+    private async Task Say()
+    {
+        string sentence = _sentence;
+        Task saying = Talk.Say(sentence, Words);
+        await Changed.InvokeAsync();
+        await saying;
+        // After trouble it stays, to be sent once more.
+        if (_sentence == sentence && Talk.Exchange is { IsWaiting: false, Trouble: null })
+            _sentence = "";
+        await Changed.InvokeAsync();
+    }
+
+    private async Task Confirm()
+    {
+        Talk.Confirm();
+        await Changed.InvokeAsync();
+        await KeepFocus();
+    }
+
+    private async Task OnlyAsk()
+    {
+        Task asking = Talk.OnlyAsk();
+        await KeepFocus();
+        await asking;
+    }
+
+    private async Task Stop()
+    {
+        Talk.Stop();
+        await KeepFocus();
+    }
+
+    // The button that was pressed is gone; without this the keyboard would start at the top of the page again.
+    private async Task KeepFocus() => await _panel.FocusAsync(preventScroll: true);
+
+    private async Task Connect()
+    {
+        if (ModelConnection.From(_address, _model, _key, out _mistake) is not ModelConnection connection)
+            return;
+        Talk.Connect(new OpenAiChatModel(Http, connection));
+        _open = false;
+        await Changed.InvokeAsync();
+        await KeepFocus();
+    }
+
+    private async Task Disconnect()
+    {
+        Talk.Disconnect();
+        _key = "";
+        _open = false;
+        await Changed.InvokeAsync();
+        await KeepFocus();
+    }
+
+    // The time limit is that of FreeTalk.
+    private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+}

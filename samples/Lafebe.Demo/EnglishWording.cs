@@ -224,6 +224,62 @@ public sealed class EnglishWording : Wording
 
     protected override string DenialByAccused => "They call me a thief. That is a lie.";
 
+    public override string EnglishLanguageName => "English";
+    public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
+        { "bir", "ve", "bu", "ben", "değil", "ne", "var", "yok", "için", "ama", "çok", "diye", "sen", "mi", "duymadım" };
+
+    public override string TalkTitle => "Talk in your own words";
+    public override string TalkNeedsModel => "This needs a language model. Until you connect one, nothing is sent anywhere.";
+    public override string TalkLabel(string villagerId) => $"Say something to {Name(villagerId)}";
+    public override string Say => "Say it";
+    public override string Waiting(string villagerId) => $"{Name(villagerId)} is thinking…";
+    public override string StopWaiting => "Never mind";
+    public override string Understood(string villagerId) => $"Are you telling {Name(villagerId)} this:";
+    public override string ConfirmNote => "If you confirm, this is your whisper for today, and it can spread in the village.";
+    public override string Confirm => "Yes, tell them";
+    public override string OnlyAsking => "No, I am only asking";
+
+    public override string Explain(NotTold reason) => reason switch
+    {
+        NotTold.FixedStory => "This story runs by itself, so what you tell does not spread. To spread something, go to “Your whisper”.",
+        NotTold.NotNow => "This did not spread. You can whisper once a day, only on the latest day and not on the last one.",
+        _ => ""
+    };
+
+    public override string Explain(ModelTrouble trouble) => trouble switch
+    {
+        ModelTrouble.NoConnection => "The model could not be reached. Check that it is running, that the address is right and that it accepts requests from this page.",
+        ModelTrouble.KeyRejected => "The key was rejected. Enter it again in the settings.",
+        ModelTrouble.NoSuchModel => "There is no such model at this address. Check its name and the address in the settings.",
+        ModelTrouble.TooSlow => "The model took too long.",
+        ModelTrouble.Refused => "The service turned the request down. Your quota may be used up.",
+        _ => "The model gave no useful answer."
+    };
+
+    public override string PreparedInstead => "The answer above is a prepared one.";
+    public override string NoReplyNow => "You can try again or use the questions above.";
+
+    public override string ConnectModel => "Connect a model";
+    public override string ModelSettings => "Model settings";
+    public override string AddressLabel => "Address";
+    public override string AddressNote => "The one filled in is Ollama on this computer. Any other address that works like OpenAI's is fine too. What you write and the open text of the villager are sent there.";
+    public override string ModelLabel => "Name of the model";
+    public override string ServiceKeyLabel => "Key (if needed)";
+    public override string KeyNote => "Sent only to the address above. It is not saved and is gone when the page is closed.";
+    public override string Connect => "Connect";
+    public override string Disconnect => "Disconnect";
+
+    public override string Explain(ConnectionMistake mistake) => mistake switch
+    {
+        ConnectionMistake.NoAddress => "This address does not work. It must start with http:// or https:// and contain no key or question mark.",
+        ConnectionMistake.NoModel => "Enter the name of the model.",
+        ConnectionMistake.BadKey => "The key contains a character that does not belong there. Copy it again.",
+        ConnectionMistake.KeyWithoutEncryption => "The key is not sent to another computer without encryption. Use an address that starts with https://.",
+        _ => ""
+    };
+
     public override string ModelTextTitle(string villagerId) => $"What a language model is told to play {Name(villagerId)}";
     public override string? ModelTextNote => null;
+    public override string OpenTextTitle => "What it is told while you talk";
+    public override string OpenTextNote => "Only what the villager would say openly. The model knows neither secrets nor lies and cannot give them away.";
 }

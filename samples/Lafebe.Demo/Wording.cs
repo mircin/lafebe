@@ -196,9 +196,48 @@ public abstract class Wording
     /// <summary>The accused mentions the accusation and calls it a lie.</summary>
     protected abstract string DenialByAccused { get; }
 
+    // Talking in one's own words, with a language model
+    /// <summary>The name of the language in English, for the instructions of a model.</summary>
+    public abstract string EnglishLanguageName { get; }
+
+    /// <summary>Common small words that show that a reply is in another language, in small letters.</summary>
+    public abstract IReadOnlySet<string> ForeignWords { get; }
+
+    public abstract string TalkTitle { get; }
+    public abstract string TalkNeedsModel { get; }
+    public abstract string TalkLabel(string villagerId);
+    public abstract string Say { get; }
+    public abstract string Waiting(string villagerId);
+    public abstract string StopWaiting { get; }
+
+    /// <summary>Stands before the claim that the visitor has to confirm.</summary>
+    public abstract string Understood(string villagerId);
+    public abstract string ConfirmNote { get; }
+    public abstract string Confirm { get; }
+    public abstract string OnlyAsking { get; }
+    public abstract string Explain(NotTold reason);
+    public abstract string Explain(ModelTrouble trouble);
+    public abstract string PreparedInstead { get; }
+    public abstract string NoReplyNow { get; }
+
+    public abstract string ConnectModel { get; }
+    public abstract string ModelSettings { get; }
+    public abstract string AddressLabel { get; }
+    public abstract string AddressNote { get; }
+    public abstract string ModelLabel { get; }
+    public abstract string ServiceKeyLabel { get; }
+    public abstract string KeyNote { get; }
+    public abstract string Connect { get; }
+    public abstract string Disconnect { get; }
+    public abstract string Explain(ConnectionMistake mistake);
+
     // The text for the language model
     public abstract string ModelTextTitle(string villagerId);
 
     /// <summary>Why the text is in another language than the page; null if it is not.</summary>
     public abstract string? ModelTextNote { get; }
+
+    /// <summary>The title and explanation of the text without secrets, which is used while the visitor talks freely.</summary>
+    public abstract string OpenTextTitle { get; }
+    public abstract string OpenTextNote { get; }
 }

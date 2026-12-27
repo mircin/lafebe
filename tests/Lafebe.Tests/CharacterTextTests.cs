@@ -441,6 +441,7 @@ public class CharacterTextTests
         public override string Introduction(string name, string description) => $"~{name}{description}";
         public override string Personality(IReadOnlyList<string> traits) => Join(traits);
         public override string Trait(TraitKind trait, Degree degree) => "~";
+        public override string TalksTo(IReadOnlyList<string> names) => Join(names);
         public override string PeopleTitle => "~";
         public override string Attitude(string name, Degree affection, Degree trust) => "~" + name;
         public override string KnowledgeTitle => "~";
@@ -479,12 +480,77 @@ public class CharacterTextTests
                 village.LiveOneDay(day);
             foreach (string person in village.People)
             {
-                string rest = village.World.DescribeCharacter(person, new Marks());
+                string rest = village.World.DescribeCharacter(person, new Marks())
+                    + village.World.DescribeOpenly(person, "", new Marks());
                 foreach (string gameText in village.GameTexts)
                     rest = rest.Replace(gameText, "");
                 Assert.DoesNotContain(rest, char.IsLetterOrDigit);
             }
         }
+    }
+
+    /// <summary>Rebuilt from the answers of WhatWouldSay, sentence by sentence; nothing else may be in the text.</summary>
+    [Fact]
+    public void The_open_text_contains_what_they_would_say_and_nothing_else()
+    {
+        var phrases = new CharacterPhrases();
+        int lies = 0, silences = 0;
+        foreach (int seed in Enumerable.Range(1, 10))
+        {
+            var village = new BigVillage(seed);
+            for (int day = 2; day <= 6; day++)
+                village.LiveOneDay(day);
+            KnowledgeWorld world = village.World;
+            foreach (string person in village.People)
+            {
+                var speeches = world.GetKnown(person).Select(belief => world.WhatWouldSay(person, belief.ClaimId)).ToList();
+                lies += speeches.Count(speech => speech.Kind == SpeechKind.Lie);
+                silences += speeches.Count(speech => speech.Kind == SpeechKind.Silence);
+
+                Traits t = village.TraitsOf[person];
+                string[] traits = new[]
+                    {
+                        (TraitKind.Skepticism, t.Skepticism), (TraitKind.Stubbornness, t.Stubbornness),
+                        (TraitKind.Anger, t.Anger), (TraitKind.Talkativeness, t.Talkativeness), (TraitKind.Pride, t.Pride)
+                    }
+                    .Where(trait => DegreeOf(trait.Item2) != Degree.Middle)
+                    .Select(trait => phrases.Trait(trait.Item1, DegreeOf(trait.Item2))).ToArray();
+                var expected = new List<string> { phrases.Introduction(BigVillage.Name(person), "Known to all.") };
+                if (traits.Length > 0)
+                    expected.Add(phrases.Personality(traits));
+                var said = speeches.Where(speech => speech.ClaimId != null).GroupBy(speech => speech.ClaimId!).ToList();
+                if (said.Count > 0)
+                    expected.Add(phrases.KnowledgeTitle);
+                foreach (var claim in said)
+                {
+                    bool unsure = world.GetBelief(person, claim.Key).Stance == Stance.Undecided;
+                    expected.Add("- " + phrases.Claim(BigVillage.Sentence(claim.Key)));
+                    expected.Add("  " + string.Join(" ", claim.Select(speech => speech.DeniedClaimId).OfType<string>().Distinct()
+                        .Select(denied => phrases.DeniesToo(BigVillage.Sentence(denied)))
+                        .Prepend(phrases.SaysIt(unsure ? Stance.Undecided : Stance.Believes))));
+                }
+                expected.Add(phrases.OnlyKnowsThis);
+
+                var lines = world.DescribeOpenly(person, " Known to all. ").Split('\n').Where(line => line != "").ToList();
+                string? talksTo = lines.Find(line => line.StartsWith("You often talk to "));
+                Assert.Equal(village.Relationships.Any(pair => pair.Item1 == person), talksTo != null);
+                foreach (string other in village.People.Where(other => talksTo != null && other != person))
+                    Assert.Equal(village.Relationships.Contains((person, other)), talksTo!.Contains(BigVillage.Name(other)));
+                lines.Remove(talksTo!);
+                Assert.Equal(expected, lines);
+            }
+        }
+        Assert.True(lies > 10 && silences > 50, $"{lies} {silences}");
+    }
+
+    [Fact]
+    public void The_open_text_changes_nothing_and_never_uses_the_private_description()
+    {
+        var village = new BigVillage(4);
+        string before = village.World.Save();
+
+        Assert.All(village.People, person => Assert.DoesNotContain("Private", village.World.DescribeOpenly(person)));
+        Assert.Equal(before, village.World.Save());
     }
 
     // No leaks, whatever happens

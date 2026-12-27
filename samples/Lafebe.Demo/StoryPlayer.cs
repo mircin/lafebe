@@ -46,6 +46,12 @@ public sealed class StoryPlayer
 
     public DaySnapshot Today => _days[Day][FollowedId];
 
+    /// <summary>
+    /// Stands for the state of the village being looked at. Another object after every change to that state and on every
+    /// other day, but not when another villager or claim is chosen.
+    /// </summary>
+    public object Moment => _days[Day];
+
     /// <summary>The claims that can be followed and whispered.</summary>
     public IReadOnlyList<string> Claims => _story.Claims;
 
@@ -153,6 +159,9 @@ public sealed class StoryPlayer
             throw new ArgumentException($"'{question}' does not fit this story.", nameof(question));
         Asked = question;
     }
+
+    /// <summary>Takes the question back, for example because the visitor says something else.</summary>
+    public void StopAsking() => Asked = null;
 
     /// <summary>Shows the village from the side of another claim.</summary>
     public void Follow(string claimId)
