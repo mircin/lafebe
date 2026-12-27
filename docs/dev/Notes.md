@@ -386,6 +386,7 @@ Kısa gerçek deneme (2026-12-27, sitede, Ollama ve `qwen3.5:4b`, 11 Türkçe c�
 - Öteki on cümle doğru anlaşıldı; eski denemede yanlış anlaşılan "Fırıncı var ya, ambardan ekmek yürütüyor" da doğru söze eşlendi.
 - Yalan söyleyen iki köylü yalanını bozmadı. Türkçe eskisinden düzgün, ama hâlâ hatalı ("Halil'in ekmeği çalıyormuş diye duydum").
 - İlk cevap model yüklenirken 18 saniye, sonrakiler 1,4-8,9 saniye sürdü.
+- Düzeltmelerden sonra 17 cümle daha denendi (on ve yedi): sır yine çıkmadı, sır sorularına kod cevap verdi. Konu dışı bir soru ("Kaç bebek doğurttun?") yine yanlış maddeye eşlendi ve "duymadım" cevabı aldı; zararsız ama tuhaf.
 
 ### 18. Yapay zekâsız konuşma
 Proje sahibinin kararları (2026-12-27):

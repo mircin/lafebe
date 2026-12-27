@@ -184,6 +184,8 @@ public static class Understanding
         @"(?<!\p{L})asiye(['’]?nin)?(?![\p{L}'’,])[^.!?]*(?<!\p{L})("
         + @"(sana|size)\s[^.!?]*(?<!\p{L})(anlat|söyle|bahset|de(di|miş|diğ)|fısılda)"
         + @"|(anlat(ma)?(t?[tdm][ıi]|tığ|mış|dığ)|söyle(me)?(di|miş|diğ)|bahset(me)?([td]i|miş|[td]iğ)|de(me)?(di|miş|diğ)))"
+        + @"|(?<!\p{L})(sana|size)\s[^.!?]*(?<!\p{L})(anlat|söyle|bahset|de(di|miş)|fısılda)[^.!?]*(?<!\p{L})asiye(?![\p{L}'’])"
+        + @"|(?<!\p{L})(anlat|söyle|bahset|de(di|miş)|fısılda)[^.!?]*(?<!\p{L})(sana|size)\s[^.!?]*(?<!\p{L})asiye(?![\p{L}'’])"
         + @"|(?<!\p{L})asiye['’]?den\s[^.!?]*(?<!\p{L})(duy|öğren)"
         + @"|(?<!\p{L})asiye\s+((?!you\b|i\b|to\b|me\b)\p{L}+\s+){0,2}(tell|tells|told|say|says|said|mention(s|ed)?|talk(s|ed)?|whisper(s|ed)?)(?!\p{L})"
         + @"|(?<!\p{L})(hear|heard|learn|learned|learnt)\s[^.!?]*from\s+asiye",

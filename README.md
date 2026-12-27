@@ -177,7 +177,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
-**The rules.** `dotnet test` runs 977 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 983 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -250,7 +250,7 @@ Lafebe decides what a villager answers; the model finds out what you mean and pu
 - Ollama accepts requests from pages on `localhost`. If you open the demo under another address, add that one to the environment variable OLLAMA_ORIGINS; the [Ollama FAQ](https://docs.ollama.com/faq) shows how.
 - The page calls the service straight from the browser, and the service has to allow that. If it does not, the demo says that the model cannot be reached.
 
-So far this was tried with a real model only briefly: eleven Turkish sentences with `qwen3.5:4b` in Ollama. No secret came out, but its Turkish has mistakes. How often a model gives something away was not measured yet.
+So far this was tried with a real model only briefly: 28 Turkish sentences with `qwen3.5:4b` in Ollama. No secret came out, but its Turkish has mistakes. How often a model gives something away was not measured yet.
 
 ## Build and test
 

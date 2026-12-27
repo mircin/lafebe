@@ -69,7 +69,7 @@ public static class VillagerVoice
             || FindBadSign(text) != null
             || !IsSpeech(text)
             || IsForeign(text, words.ForeignWords)
-            || !NamesFit(text, villager, prepared);
+            || !NamesFit(text, villager, prepared == null ? null : WithoutStageDirections(prepared));
         return unusable ? null : text;
     }
 

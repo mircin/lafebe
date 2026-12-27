@@ -253,6 +253,14 @@ public class VillagerLinesTests
     }
 
     [Fact]
+    public void A_name_in_brackets_does_not_get_a_sentence_refused()
+    {
+        VillagerSnapshot nazli = new StoryPlayer().Today.Of(VillageData.Nazli);
+        const string line = "Muhtar (Cemal) bilir, ona sor.";
+        Assert.Equal("Muhtar bilir, ona sor.", VillagerVoice.Clean(line, nazli, Wording.Turkish, line));
+    }
+
+    [Fact]
     public void Mistakes_in_the_English_file_are_explained_in_English()
     {
         string heading = LineFile.English.Headings[LineKind.Unheard];
