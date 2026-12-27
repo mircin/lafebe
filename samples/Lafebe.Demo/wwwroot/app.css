@@ -145,6 +145,25 @@ nav button[aria-pressed=true] { color: var(--text); border-color: var(--text); }
 .reply:empty { display: none; }
 .reply q { font-size: 18px; line-height: 1.45; }
 .reply span { color: var(--quiet); }
+.talk-panel { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.talk-panel > h3, .talk-panel > .note, .say, .exchange, .settings { width: 100%; margin: 0; }
+.talk-panel button { padding: 8px 12px; }
+.talk-panel .settings-button { border: 0; padding-inline: 0; color: var(--quiet); text-decoration: underline; text-underline-offset: 4px; }
+input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; font: inherit; font-size: 16px; color: inherit; background: transparent; border: 1px solid var(--line-near); border-radius: 4px; }
+input::placeholder { color: var(--quiet); opacity: 1; }
+.say { display: flex; gap: 8px; }
+.say button { flex: none; }
+.exchange:not(:has(p)) { display: none; }
+.exchange { padding-left: 12px; border-left: 2px solid var(--text); overflow-wrap: anywhere; }
+.exchange p + p { margin-top: 6px; }
+.exchange span { color: var(--quiet); }
+.theirs q { font-size: 18px; line-height: 1.45; }
+.confirm { border-color: var(--talk); }
+.trouble { font-size: 14px; padding: 6px 10px; border: 1px solid var(--talk); border-radius: 4px; }
+.settings { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; }
+.settings label, .settings p, .settings [role=alert] { width: 100%; }
+.settings .note { margin: 0; }
+.open-title { margin-top: 20px; }
 .sides { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 20px; border-block: 1px solid var(--line); }
 .sides > div { padding: 12px 12px 14px 0; min-width: 0; }
 .sides > div + div { padding: 12px 0 14px 12px; border-left: 1px solid var(--line); }

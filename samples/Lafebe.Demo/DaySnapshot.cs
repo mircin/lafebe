@@ -37,9 +37,11 @@ public sealed record Proof(string VillagerId, string ClaimId);
 /// <param name="Motive">Why they would lie; None if they would not.</param>
 /// <param name="OwnsRumor">Whether that claim is their own secret.</param>
 /// <param name="Text">The text for the language model, unchanged.</param>
+/// <param name="OpenText">The text for a model that talks to the visitor: without secrets, and lies look like the truth.</param>
 public sealed record VillagerSnapshot(
     Villager Person, Stance Rumor, bool HasMetIt, IReadOnlyList<string> Beliefs,
-    SpeechKind Speech, string? SaysId, string? DeniesId, LieMotive Motive, bool OwnsRumor, string Text)
+    SpeechKind Speech, string? SaysId, string? DeniesId, LieMotive Motive, bool OwnsRumor, string Text,
+    string OpenText = "")
 {
     public bool WouldLie => Speech == SpeechKind.Lie;
 }
@@ -143,6 +145,7 @@ public sealed class DaySnapshot
             speech.DeniedClaimId,
             speech.Motive,
             claimId == story.Rumor && person.Id == story.RumorOwner,
-            world.DescribeCharacter(person.Id));
+            world.DescribeCharacter(person.Id),
+            world.DescribeOpenly(person.Id, person.PublicDescription));
     }
 }

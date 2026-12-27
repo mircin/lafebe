@@ -68,7 +68,9 @@ namespace Lafebe.Village
                 "You are the night watchman of the village. You are the one who steals the bread from the village storehouse. "
                 + "You are angry with Halil, the baker, who caught you sleeping on duty and told the headman.",
                 skepticism: 50, stubbornness: 50, anger: 40, talkativeness: 35, pride: 50, honesty: 15,
-                beliefInHalil: null, affectionForHalil: 10, theftImportance: 90, innImportance: 50),
+                beliefInHalil: null, affectionForHalil: 10, theftImportance: 90, innImportance: 50,
+                publicDescription: "You are the night watchman of the village. "
+                + "You are angry with Halil, the baker, who caught you sleeping on duty and told the headman."),
             new Villager(Asiye, "Asiye",
                 "You are the innkeeper and talk to everyone. You are angry with Halil, the baker, who sold stale bread to the inn.",
                 skepticism: 45, stubbornness: 35, anger: 30, talkativeness: 75, pride: 35, honesty: 55,

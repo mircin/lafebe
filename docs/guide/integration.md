@@ -211,6 +211,8 @@ Use this text as the instructions (the system prompt) of the model that plays Gr
 
 The description in `SetPersonText` appears only in the character's own text, so it may contain secrets. To change the fixed sentences or their language, pass your own `CharacterPhrases` to `DescribeCharacter`.
 
+This text tells the model about secrets and lies, and a clever player can get them out of it. If the player can write anything, use `DescribeOpenly` instead (in versions after 0.1.2). It contains only what the character would say openly, the same as the answers of `WhatWouldSay`: what they are silent about is missing, and a lie is not marked as one. The text can still change when the character learns a secret, if other claims contradict that secret, or if it makes them think worse of somebody: the character may then speak differently about other claims. It takes a description without secrets, because it does not use the one from `SetPersonText`.
+
 ## Saving
 
 `Save` gives you the whole world as one text, and `Load` makes a new world from it. The engine does not touch the disk: put the text into the save file of your game.

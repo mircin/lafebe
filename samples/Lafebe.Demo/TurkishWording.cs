@@ -272,6 +272,67 @@ public sealed class TurkishWording : Wording
 
     protected override string DenialByAccused => "Bana hırsız diyorlar, yalan.";
 
+    public override string EnglishLanguageName => "Turkish";
+    public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
+        {
+            "i", "i'm", "i've", "i'll", "you", "they", "the", "and", "are", "was", "have", "don't", "haven't", "can't", "that", "this",
+            "what", "who", "with", "about", "but", "from", "know", "heard", "hello", "welcome", "stranger", "bread", "people", "nothing",
+            "he's", "she", "she's", "it's", "doesn't", "didn't", "isn't", "my", "your", "me", "him", "his", "yes", "course", "thief",
+            "good", "leave", "alone", "never", "morning", "how", "stealing", "steals"
+        };
+
+    public override string TalkTitle => "Kendi sözlerinle konuş";
+    public override string TalkNeedsModel => "Bunun için bir yapay zekâ bağlaman gerekir. Bağlamadığın sürece hiçbir yere istek gitmez.";
+    public override string TalkLabel(string villagerId) => $"{To(villagerId)} bir şey söyle";
+    public override string Say => "Söyle";
+    public override string Waiting(string villagerId) => $"{Name(villagerId)} düşünüyor…";
+    public override string StopWaiting => "Vazgeç";
+    public override string Understood(string villagerId) => $"{To(villagerId)} şunu mu söylüyorsun:";
+    public override string ConfirmNote => "Onaylarsan bugünkü fısıltın bu olur ve köyde yayılabilir.";
+    public override string Confirm => "Evet, söyle";
+    public override string OnlyAsking => "Hayır, yalnız soruyorum";
+
+    public override string Explain(NotTold reason) => reason switch
+    {
+        NotTold.FixedStory => "Bu hikâye kendi akışında ilerler, söylediğin köyde yayılmaz. Laf yaymak için “Senin fısıltın” bölümüne geç.",
+        NotTold.NotNow => "Bu söz köye yayılmadı. Yalnız en son oynanan günde, günde bir kez fısıldayabilirsin. Hikâyenin son gününde fısıldanmaz.",
+        _ => ""
+    };
+
+    public override string Explain(ModelTrouble trouble) => trouble switch
+    {
+        ModelTrouble.NoConnection => "Yapay zekâya bağlanılamadı. Program açık mı, adres doğru mu, bu sayfadan gelen isteklere izin veriyor mu, bak.",
+        ModelTrouble.KeyRejected => "Anahtar reddedildi. Ayarlardan yeniden gir.",
+        ModelTrouble.NoSuchModel => "Bu adreste böyle bir model bulunamadı. Ayarlardan adını ve adresi denetle.",
+        ModelTrouble.TooSlow => "Yapay zekâ geç kaldı, daha fazla beklenmedi.",
+        ModelTrouble.Refused => "Servis isteği geri çevirdi. Kullanım sınırın dolmuş olabilir.",
+        _ => "Yapay zekâdan işe yarar bir cevap gelmedi."
+    };
+
+    public override string PreparedInstead => "Yukarıdaki hazır cevap.";
+    public override string NoReplyNow => "Yeniden deneyebilir ya da yukarıdaki hazır soruları sorabilirsin.";
+
+    public override string ConnectModel => "Yapay zekâ bağla";
+    public override string ModelSettings => "Yapay zekâ ayarları";
+    public override string AddressLabel => "Adres";
+    public override string AddressNote => "Yazılı olan, bu bilgisayardaki Ollama'nın adresi. OpenAI uyumlu başka bir adres de olur. Yazdıkların ve köylünün açık metni bu adrese gönderilir.";
+    public override string ModelLabel => "Modelin adı";
+    public override string ServiceKeyLabel => "Anahtar (gerekiyorsa)";
+    public override string KeyNote => "Yalnız yukarıdaki adrese gönderilir. Kaydedilmez; adresi değiştirirsen yeniden yazman gerekir, sayfa kapanınca silinir.";
+    public override string Connect => "Bağlan";
+    public override string Disconnect => "Bağlantıyı kes";
+
+    public override string Explain(ConnectionMistake mistake) => mistake switch
+    {
+        ConnectionMistake.NoAddress => "Bu adres olmaz. http:// ya da https:// ile başlamalı, içinde anahtar ya da soru işareti bulunmamalı.",
+        ConnectionMistake.NoModel => "Modelin adını yaz.",
+        ConnectionMistake.BadKey => "Anahtarda olmaması gereken bir karakter var. Yeniden kopyala.",
+        ConnectionMistake.KeyWithoutEncryption => "Anahtar şifresiz yolla başka bir bilgisayara gönderilmez. https:// ile başlayan bir adres yaz.",
+        _ => ""
+    };
+
     public override string ModelTextTitle(string villagerId) => $"{Name(villagerId)} için yapay zekâya verilen metin";
     public override string? ModelTextNote => "Bu metin İngilizce, çünkü yapay zekâya bu dilde veriliyor.";
+    public override string OpenTextTitle => "Sen konuşurken verilen metin";
+    public override string OpenTextNote => "Burada yalnız köylünün açıkça söyleyeceği şeyler var. Köylünün bir şey sakladığı ya da yalan söylediği yapay zekâya söylenmez.";
 }
