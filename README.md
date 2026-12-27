@@ -93,6 +93,8 @@ Chance decides who talks on which day. It comes from the seed: the same seed wit
 
 By rules, not by a model. It depends on how much they trust the speaker, how skeptical they are, whether they like the person it is about, how far-fetched it sounds and what they believed before. Believing something bad about a person costs that person affection and trust. Finding out that somebody told you something wrong costs the teller trust.
 
+If a claim is far-fetched (its `exaggeration`), it depends on the character (in versions after 0.1.2): a skeptical one says that it cannot be true, a gullible one is unsure or even believes it. Whoever rejects a claim only for that reason still talks about it, but has nothing to say against it.
+
 ## Can NPCs lie?
 
 Yes, if they are dishonest and have a reason: to hide their own guilt, because they are too proud to take back a rumor, or because they strongly dislike the person it is about. The text for the model then says what they really believe, what they claim and why.
@@ -110,8 +112,11 @@ static string Answer(KnowledgeWorld world, Dictionary<string, string> lines, str
 
     // What they say is not always the claim you asked about.
     string line = lines[speech.ClaimId];
-    if (world.GetBelief(personId, speech.ClaimId).Stance == Stance.Undecided)
+    Stance stance = world.GetBelief(personId, speech.ClaimId).Stance;
+    if (stance == Stance.Undecided)
         line = "I am not sure, but I heard this: " + line;
+    else if (stance == Stance.Disbelieves && speech.Kind == SpeechKind.Claim)
+        line = "People say this, but it cannot be true: " + line;
     if (speech.DeniedClaimId != null)
         line = $"Some say: {lines[speech.DeniedClaimId]} That is wrong. {line}";
     return line;
@@ -171,7 +176,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 | Check | Tried | Failed |
 |---|---:|---:|
-| A character text contains something the character never learned | 480,048 texts, 2,756,833 unknown claims | 0 |
+| A character text contains something the character never learned | 480,048 texts, 2,756,832 unknown claims | 0 |
 | A world that was saved and loaded goes on differently | 60,000 reloads | 0 |
 | A damaged save crashes the engine | 100,000 saves | 0 |
 
@@ -193,7 +198,7 @@ This was one run with one model, so another model or another run gives other num
 dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
 ```
 
-**The rules.** `dotnet test` runs 1140 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 1169 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 

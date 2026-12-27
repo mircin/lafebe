@@ -455,6 +455,8 @@ public class CharacterTextTests
         public override string OwnSecret => "~";
         public override string ToldInSecret(string ownerName) => "~" + ownerName;
         public override string SaysIt(Stance stance) => "~";
+        public override string FindsItImpossible => "~";
+        public override string SaysItIsImpossible => "~";
         public override string DeniesToo(string sentence) => "~" + sentence;
         public override string SaysOpposite(string sentence) => "~" + sentence;
         public override string Lies(string sentence, LieMotive motive, string aboutName) => "~" + sentence + aboutName;
@@ -494,7 +496,7 @@ public class CharacterTextTests
     public void The_open_text_contains_what_they_would_say_and_nothing_else()
     {
         var phrases = new CharacterPhrases();
-        int lies = 0, silences = 0;
+        int lies = 0, silences = 0, rejected = 0;
         foreach (int seed in Enumerable.Range(1, 10))
         {
             var village = new BigVillage(seed);
@@ -523,11 +525,15 @@ public class CharacterTextTests
                     expected.Add(phrases.KnowledgeTitle);
                 foreach (var claim in said)
                 {
-                    bool unsure = world.GetBelief(person, claim.Key).Stance == Stance.Undecided;
+                    Stance stance = world.GetBelief(person, claim.Key).Stance;
+                    bool impossible = stance == Stance.Disbelieves && claim.All(speech => speech.Kind == SpeechKind.Claim);
+                    if (impossible)
+                        rejected++;
                     expected.Add("- " + phrases.Claim(BigVillage.Sentence(claim.Key)));
                     expected.Add("  " + string.Join(" ", claim.Select(speech => speech.DeniedClaimId).OfType<string>().Distinct()
                         .Select(denied => phrases.DeniesToo(BigVillage.Sentence(denied)))
-                        .Prepend(phrases.SaysIt(unsure ? Stance.Undecided : Stance.Believes))));
+                        .Prepend(impossible ? phrases.SaysItIsImpossible
+                            : phrases.SaysIt(stance == Stance.Undecided ? Stance.Undecided : Stance.Believes))));
                 }
                 expected.Add(phrases.OnlyKnowsThis);
 
@@ -540,7 +546,7 @@ public class CharacterTextTests
                 Assert.Equal(expected, lines);
             }
         }
-        Assert.True(lies > 10 && silences > 50, $"{lies} {silences}");
+        Assert.True(lies > 10 && silences > 50 && rejected > 0, $"{lies} {silences} {rejected}");
     }
 
     [Fact]
@@ -741,7 +747,12 @@ public class CharacterTextTests
         Assert.True(deniers.Length == 0 || Take(phrases.DeniedBy(deniers)), line);
         Assert.True(belief.Hearings.Count > 0 || Take(phrases.NobodyToldThis), line);
         Assert.Equal(belief.SawProof, Take(phrases.SawProof));
-        Assert.True(Take(phrases.Opinion(belief.Stance, true, belief.SawProof))
+        Speech speech = village.World.WhatWouldSay(person, belief.ClaimId);
+        // Whoever rejects a claim only for how it sounds has nothing to say against it.
+        bool impossible = belief.Stance == Stance.Disbelieves && !belief.SawProof && Take(phrases.FindsItImpossible);
+        if (belief.Stance == Stance.Disbelieves && speech.Kind != SpeechKind.Silence)
+            Assert.Equal(speech.Kind == SpeechKind.Claim, impossible);
+        Assert.True(impossible || Take(phrases.Opinion(belief.Stance, true, belief.SawProof))
             || Take(phrases.Opinion(belief.Stance, false, belief.SawProof)), line);
 
         // Some of the tellers may have been caught lying. Which ones is tested elsewhere.
@@ -751,10 +762,9 @@ public class CharacterTextTests
                 break;
         }
 
-        Speech speech = village.World.WhatWouldSay(person, belief.ClaimId);
         bool answered = speech.Kind switch
         {
-            SpeechKind.Claim => Take(phrases.SaysIt(belief.Stance))
+            SpeechKind.Claim => Take(impossible ? phrases.SaysItIsImpossible : phrases.SaysIt(belief.Stance))
                 && (speech.DeniedClaimId == null || Take(phrases.DeniesToo(BigVillage.Sentence(speech.DeniedClaimId)))),
             SpeechKind.CounterClaim => Take(phrases.SaysOpposite(BigVillage.Sentence(speech.ClaimId!))),
             SpeechKind.Lie => Take(phrases.Lies(BigVillage.Sentence(speech.ClaimId!), speech.Motive,

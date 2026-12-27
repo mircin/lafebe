@@ -79,6 +79,9 @@ internal static class FixedWording
         [Senin lafın benim hakkımda, iyi bir laf]
         Benim için “{laf}” diyorlar, sağ olsunlar.
         “{laf}” diyorlarmış benim için. Ne diyeyim, eksik olmasınlar.
+        [Senin lafın, olmaz öyle şey]
+        Yok artık, “{laf}” diyorlar! Olmaz öyle şey.
+        “{laf}” diyen var. Güldürme beni.
         """;
 
     public const string EnglishLines = """
@@ -151,6 +154,9 @@ internal static class FixedWording
         [Your rumor is about me, something good]
         They say “{rumor}” about me. Bless them.
         “{rumor}”, they say about me. What can I say, that's kind of them.
+        [Your rumor cannot be true]
+        Oh come on, they say “{rumor}”! That can't be.
+        Some say “{rumor}”. Don't make me laugh.
         """;
 
     public static readonly Wording Turkish = new TurkishWording(VillagerLines.Parse(TurkishLines, LineFile.Turkish));
@@ -321,6 +327,9 @@ internal static class FixedWording
         [Senin lafın benim hakkımda, iyi bir laf]
         Benim için “{laf}” diyorlar, sağ olsunlar.
         “{laf}” diyorlarmış benim için. Ne diyeyim, eksik olmasınlar.
+        [Senin lafın, olmaz öyle şey]
+        Yok artık, “{laf}” diyorlar! Olmaz öyle şey.
+        “{laf}” diyen var. Güldürme beni.
         """.Replace("\r", "");
 
     public static readonly VillagerTags Tags = VillagerTags.Parse(Villagers);

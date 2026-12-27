@@ -30,6 +30,7 @@ namespace Lafebe
         private int _defaultAffection = 50;
         private int _defaultSelfAffection = 100;
         private int _defaultImportance = 50;
+        private int _rejectAt = 100;
 
         /// <summary>Impact of a claim told by a fully trusted person to someone with no skepticism.</summary>
         public int FullImpact
@@ -80,6 +81,16 @@ namespace Lafebe
         {
             get => _careAt;
             set => _careAt = Guard.Percent(value, nameof(CareAt));
+        }
+
+        /// <summary>
+        /// A person who does not believe a claim rejects it, instead of being undecided, when its exaggeration and their
+        /// skepticism add up to at least this. Never happens with a claim of exaggeration 0 or one they saw proof of.
+        /// </summary>
+        public int RejectAt
+        {
+            get => _rejectAt;
+            set => _rejectAt = Guard.Percent(value, nameof(RejectAt));
         }
 
         /// <summary>

@@ -65,7 +65,7 @@
 - Konuyu takmayan kişi, söze inansa bile onu yaymaz.
 - Savunan kişi birden çok karşı söze inanıyorsa en güçlü inandığını anlatır.
 - Söz, duyulduğu kişiye aynı gün içinde de geri anlatılmaz; kimse kendi hakkındaki kötü sözü yaymaz.
-- Abartı, sözün etkisini kendi yüzdesi kadar azaltır; söylenmezse 0 sayılır. Abartısı 100 olan söze yalnız sözle inanılmaz, kanıt gerekir.
+- Abartı, sözün etkisini kendi yüzdesi kadar azaltır; söylenmezse 0 sayılır. (2026-12-28'de değişti, bölüm 22:) etkisi saf kişide yarıya iner; 100 olan söze sözle yalnız çok saf biri inanabilir.
 - Abartı tepkinin şiddetini değiştirmez. Anlatma olasılığını da değiştirmez; yalnız karşı bilgiye inanan kişi abartılı söze daha zor kandığı için söz dolaylı olarak daha az kişiye ulaşabilir.
 - Kötü söze inanınca sevgi ve güven aynı miktarda düşer: önem 100 iken 60, önemle orantılı. Tersine inanınca gerçekten kaybedilenin yüzde 67'si döner ve güncel sayının üstüne eklenir.
 - Her sözün kaybı ayrı tutulur; bir sözün çürümesi yalnız onun kaybını geri getirir.
@@ -485,3 +485,22 @@ Aşağıdaki kural Claude'un önerisidir:
 - Karakter metninde bu hâl ayrı söylenir: duydu, ama inanılmayacak kadar abartılı buluyor. Saklama kuralları değişmez.
 - Demoda bu cevap için ayrı bir cümle başlığı olur ("Yok artık, “{laf}” diyorlar! Olmaz öyle şey."), etiket alabilir.
 - Eşikler sonuca bakılarak oynatılmaz; tuhaf sonuç ölçülüp yazılır.
+
+Yazarken alınan kararlar (İş 22, yine öneri):
+- Yeni enum değeri eklenmedi, reddeden de `Stance.Disbelieves` olur. Yayındaki sürümü kullanan oyunlar bu değeri zaten "inanmıyor" diye gösteriyor; yeni değer onların `switch` yapılarında karşılıksız kalırdı. İki hâl `WhatWouldSay` ile ayrılır: reddeden `SpeechKind.Claim`, aksine inanan `CounterClaim`, `Lie` ya da `Silence` verir.
+- Motorun içinde savunma, yalan ve yalanlama artık duruşa değil, aksine inanıp inanmadığına bakar (`HoldsOpposite`). Reddeden bu kurallarda "emin değil" gibi davranır.
+- Bir uyarı: 0.1.2 ile yazılmış ve yalnız `Stance.Undecided` durumunu ayıran oyun, abartılı lafı reddeden kişiye lafı kesinmiş gibi söyletir. README'deki örnek düzeltildi.
+- Sınırın adı `RejectAt`, varsayılanı 100. Kayıt biçimi 2 oldu; biçim 1 okunur ve bu ayar varsayılanını alır.
+- `Believability` iki yeni kuralı etkilemez; şüpheciliğin kendisine bakılır.
+- Karakter metnine iki cümle eklendi (`FindsItImpossible`, `SaysItIsImpossible`). Kendi dilini yazmış oyun bunları çevirmezse İngilizce çıkar.
+- Lafın hakkında olduğu köylü de reddederse aynı yeni başlıktan konuşur.
+
+Sonuç (150 tohum, 10 gün, aynı laf; on köylüde ortalama):
+
+| İnanılmazlık | İnanıyor | Emin değil | İnanmıyor |
+|---|---:|---:|---:|
+| 0 | 5,5 | 3,5 | 0 |
+| 40 | 2,7 | 3,0 | 3,3 |
+| 75 | 0,6 | 1,0 | 7,5 |
+
+Kalan bir kişi Veli'dir: kimse birine kendi övgüsünü haber diye götürmez. 75'te yalnız Rüstem (150'de 79) ve Nazlı (5) inanıyor; emin olmayan yalnız Nazlı. 40'ta Cemal hep, Hatice ile Zeynep çoğunlukla, İdris yarıdan çok reddediyor. İftira, sır, hazır fısıltılar ve abartısız kendi laf eski sürümle 170 denemede birebir aynı çıktı.

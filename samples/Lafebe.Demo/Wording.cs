@@ -277,6 +277,7 @@ public abstract class Wording
     {
         (AnswerKind.Unheard, _) => LineKind.Unheard,
         (AnswerKind.StaysOut, _) => LineKind.StaysOut,
+        (AnswerKind.Impossible, _) => LineKind.OwnIsImpossible,
         var (kind, claimId) when OwnRumor.TryRead(claimId, out _, out string? about, out bool isDenial) => isDenial
             ? about == villagerId ? LineKind.OwnAboutSpeakerIsWrong : kind == AnswerKind.Sure ? LineKind.OwnIsWrong : LineKind.UnsureOwnIsWrong
             : about == villagerId ? LineKind.OwnPraisesSpeaker : kind == AnswerKind.Sure ? LineKind.SureOwn : LineKind.UnsureOwn,

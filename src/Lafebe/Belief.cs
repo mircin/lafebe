@@ -11,10 +11,14 @@ namespace Lafebe
         /// <summary>Heard it, but the topic does not matter to them.</summary>
         Indifferent,
 
-        /// <summary>Knows the claim and cares about the topic, but believes neither it nor anything against it.</summary>
+        /// <summary>Knows the claim and cares about the topic, but believes neither it nor anything against it. Does not find it impossible either.</summary>
         Undecided,
 
-        /// <summary>Rejects the claim, because they believe something that contradicts it.</summary>
+        /// <summary>
+        /// Rejects the claim, because they believe something that contradicts it or because it sounds too far-fetched to
+        /// them. In the second case they still pass it on: <see cref="KnowledgeWorld.WhatWouldSay"/> gives
+        /// <see cref="SpeechKind.Claim"/>, which it never does in the first.
+        /// </summary>
         Disbelieves,
 
         /// <summary>Thinks it is true.</summary>

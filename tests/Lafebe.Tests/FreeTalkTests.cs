@@ -739,7 +739,8 @@ public class FreeTalkTests
         {
             foreach (string claimId in claims)
             {
-                foreach (AnswerKind kind in Enum.GetValues<AnswerKind>())
+                // Nothing in the stories sounds impossible, only what the visitor makes up; those sentences are never cleaned.
+                foreach (AnswerKind kind in Enum.GetValues<AnswerKind>().Where(kind => kind != AnswerKind.Impossible))
                 {
                     foreach (string id in new[] { VillageData.Nazli, VillageData.Halil })
                     {

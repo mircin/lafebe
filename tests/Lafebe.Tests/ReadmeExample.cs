@@ -47,8 +47,11 @@ public static class ReadmeExample
 
             // What they say is not always the claim you asked about.
             string line = lines[speech.ClaimId];
-            if (world.GetBelief(personId, speech.ClaimId).Stance == Stance.Undecided)
+            Stance stance = world.GetBelief(personId, speech.ClaimId).Stance;
+            if (stance == Stance.Undecided)
                 line = "I am not sure, but I heard this: " + line;
+            else if (stance == Stance.Disbelieves && speech.Kind == SpeechKind.Claim)
+                line = "People say this, but it cannot be true: " + line;
             if (speech.DeniedClaimId != null)
                 line = $"Some say: {lines[speech.DeniedClaimId]} That is wrong. {line}";
             return line;

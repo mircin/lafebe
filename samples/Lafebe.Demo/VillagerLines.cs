@@ -37,7 +37,10 @@ public enum LineKind
     OwnAboutSpeakerIsWrong,
 
     /// <summary>Something good about the speaker.</summary>
-    OwnPraisesSpeaker
+    OwnPraisesSpeaker,
+
+    /// <summary>Too far-fetched for the speaker, whoever it is about.</summary>
+    OwnIsImpossible
 }
 
 /// <summary>
@@ -67,7 +70,8 @@ public sealed class LineFile
         [LineKind.UnsureOwnIsWrong] = "Senin lafın yalanmış, emin değilim",
         [LineKind.OwnIsWrong] = "Senin lafın yalan, eminim",
         [LineKind.OwnAboutSpeakerIsWrong] = "Senin lafın benim hakkımda, yalan",
-        [LineKind.OwnPraisesSpeaker] = "Senin lafın benim hakkımda, iyi bir laf"
+        [LineKind.OwnPraisesSpeaker] = "Senin lafın benim hakkımda, iyi bir laf",
+        [LineKind.OwnIsImpossible] = "Senin lafın, olmaz öyle şey"
     })
     {
         Placeholder = "{laf}",
@@ -118,7 +122,8 @@ public sealed class LineFile
         [LineKind.UnsureOwnIsWrong] = "Your rumor is a lie, I am not sure",
         [LineKind.OwnIsWrong] = "Your rumor is a lie, I am sure",
         [LineKind.OwnAboutSpeakerIsWrong] = "Your rumor is about me, a lie",
-        [LineKind.OwnPraisesSpeaker] = "Your rumor is about me, something good"
+        [LineKind.OwnPraisesSpeaker] = "Your rumor is about me, something good",
+        [LineKind.OwnIsImpossible] = "Your rumor cannot be true"
     })
     {
         Placeholder = "{rumor}",
@@ -290,7 +295,8 @@ public sealed class VillagerLines
             [LineKind.UnsureOwnIsWrong] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, hatice),
             [LineKind.OwnIsWrong] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, hatice),
             [LineKind.OwnAboutSpeakerIsWrong] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, veli, hatice),
-            [LineKind.OwnPraisesSpeaker] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, veli, hatice)
+            [LineKind.OwnPraisesSpeaker] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, veli, hatice),
+            [LineKind.OwnIsImpossible] = Both(halil, zeynep, rustem, nazli, cemal, duran, asiye, idris, veli, hatice)
         };
     }
 

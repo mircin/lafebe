@@ -140,6 +140,9 @@ namespace Lafebe
             }
         }
 
+        /// <summary>What they think of a claim that they reject only because of how it sounds; in place of the opinion.</summary>
+        public virtual string FindsItImpossible => "It sounds far too incredible to you. You do not believe it.";
+
         /// <summary>The character concluded that these people lied when they told it.</summary>
         public virtual string ConcludedTheyLied(IReadOnlyList<string> names) =>
             $"You are convinced that {Join(names)} lied to you about this.";
@@ -154,6 +157,9 @@ namespace Lafebe
         public virtual string SaysIt(Stance stance) => stance == Stance.Undecided
             ? "If this comes up, you say that you heard it."
             : "If this comes up, you say that it is true.";
+
+        /// <summary>They mention a claim that sounds impossible to them.</summary>
+        public virtual string SaysItIsImpossible => "If this comes up, you say that people say so, but that such a thing cannot be.";
 
         /// <summary>While passing on another claim they also deny this accusation.</summary>
         public virtual string DeniesToo(string sentence) => $"You add that it is not true when people say: \"{sentence}\"";

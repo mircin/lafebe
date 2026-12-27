@@ -261,7 +261,8 @@ public class ConversationTests
             int Strength(string claimId) => moment.Story.World.GetBelief(moment.PersonId, claimId).Strength;
             Assert.True(told.All(one => Strength(one.Speech.ClaimId!) <= Strength(moment.Answer.ClaimId!)), moment.ToString());
         }
-        Assert.Equal(Enum.GetValues<AnswerKind>().ToHashSet(), kinds);
+        // Nothing in the stories is exaggerated.
+        Assert.Equal(Enum.GetValues<AnswerKind>().Where(kind => kind != AnswerKind.Impossible).ToHashSet(), kinds);
         Assert.True(namesBeforeGoodWords > 10, $"{namesBeforeGoodWords}");
     }
 

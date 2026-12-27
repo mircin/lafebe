@@ -100,6 +100,7 @@ namespace Lafebe
         {
             var said = new List<ClaimState>();
             var unsure = new HashSet<ClaimState>();
+            var impossible = new HashSet<ClaimState>();
             var denied = new Dictionary<ClaimState, List<ClaimState>>();
             foreach (BeliefState belief in person.Beliefs)
             {
@@ -112,7 +113,10 @@ namespace Lafebe
                     denied.Add(speech.Claim, new List<ClaimState>());
                 }
                 // Only somebody who does not lie can be unsure of what they say.
-                if (StanceOf(person, person.Find(speech.Claim)!) == Stance.Undecided)
+                BeliefState spoken = person.Find(speech.Claim)!;
+                if (FindsImpossible(person, spoken))
+                    impossible.Add(speech.Claim);
+                else if (StanceOf(person, spoken) == Stance.Undecided)
                     unsure.Add(speech.Claim);
                 if (speech.Denied != null && !denied[speech.Claim].Contains(speech.Denied))
                     denied[speech.Claim].Add(speech.Denied);
@@ -120,7 +124,11 @@ namespace Lafebe
 
             return said.ConvertAll(claim =>
             {
-                var sentences = new List<string> { phrases.SaysIt(unsure.Contains(claim) ? Stance.Undecided : Stance.Believes) };
+                var sentences = new List<string>
+                {
+                    impossible.Contains(claim) ? phrases.SaysItIsImpossible
+                        : phrases.SaysIt(unsure.Contains(claim) ? Stance.Undecided : Stance.Believes)
+                };
                 sentences.AddRange(denied[claim].Select(accusation => phrases.DeniesToo(SentenceOf(accusation))));
                 return phrases.Claim(SentenceOf(claim)) + "\n  " + string.Join(" ", sentences);
             });
@@ -202,7 +210,9 @@ namespace Lafebe
                 sentences.Add(phrases.NobodyToldThis);
             if (belief.SawProof)
                 sentences.Add(phrases.SawProof);
-            sentences.Add(phrases.Opinion(stance, Cares(person, belief.Claim), belief.SawProof));
+            sentences.Add(FindsImpossible(person, belief)
+                ? phrases.FindsItImpossible
+                : phrases.Opinion(stance, Cares(person, belief.Claim), belief.SawProof));
 
             List<PersonState> liars = tellers.FindAll(teller => ThinksTheyLied(person, belief, teller));
             if (liars.Count > 0)
@@ -243,9 +253,8 @@ namespace Lafebe
                 case SpeechKind.CounterClaim:
                     return phrases.SaysOpposite(sentence);
                 default:
-                    return speech.Denied == null
-                        ? phrases.SaysIt(stance)
-                        : phrases.SaysIt(stance) + " " + phrases.DeniesToo(SentenceOf(speech.Denied));
+                    string says = FindsImpossible(person, belief) ? phrases.SaysItIsImpossible : phrases.SaysIt(stance);
+                    return speech.Denied == null ? says : says + " " + phrases.DeniesToo(SentenceOf(speech.Denied));
             }
         }
 
