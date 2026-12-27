@@ -531,6 +531,31 @@ public class OwnRumorTests
             Assert.Contains(text, page);
     }
 
+    [Theory]
+    [InlineData("Halil ekmeğe talaş karıştırıyor", "A", false)] // what a small model really took it for
+    [InlineData("Halil çok çalışkan", "A", false)]
+    [InlineData("Ekmeği Halil çalıyormuş", "A", true)]
+    [InlineData("HALİL HIRSIZ", "A", true)]
+    [InlineData("Halil takes the bread", "A", true)]
+    [InlineData("Halil çok dürüst adamdır", "B", true)]
+    [InlineData("Halil evleniyor", "B", false)]
+    [InlineData("Duran uçarak ambara giriyormuş", "C", false)]
+    [InlineData("Duran ambardan ekmek alıyormuş", "C", true)]
+    public async Task A_ready_whisper_is_only_taken_if_the_sentence_has_words_for_it(string sentence, string entry, bool ready)
+    {
+        var (player, talk) = With(new FakeModel("{\"act\":\"tell\",\"about\":\"" + entry + "\"}", CardOf("", sentence.StartsWith("Duran") ? "Duran" : "Halil")));
+        await talk.Spread(sentence, Turkish);
+        Assert.Equal(ready, !OwnRumor.IsOwn(talk.Exchange!.Whispered!.ClaimId));
+        Assert.Equal(ready ? 0 : 1, player.OwnClaims.Count);
+    }
+
+    [Theory]
+    [InlineData(VillageData.Rustem, "İdris Hatice'yi dövmüş", "about İdris or Hatice")]
+    [InlineData(VillageData.Zeynep, "Veli sana aşıkmış", "about Veli or Zeynep")]
+    [InlineData(VillageData.Nazli, "Yarın kar yağacak", "about nobody")]
+    public void The_model_is_told_whom_the_sentence_can_be_about(string listener, string sentence, string about) =>
+        Assert.Contains(about, RumorReading.Message(listener, sentence));
+
     [Fact]
     public async Task What_the_model_got_wrong_is_taken_back_and_put_right_on_the_card()
     {
@@ -793,7 +818,7 @@ public class OwnRumorTests
             player.NextDay();
             await talk.Say("Cemal \"iyi\"\nyiyor", Turkish);
             Assert.Equal(RumorReading.Instructions, model.Requests[1].Instructions);
-            Assert.Equal("To Duran: \"Cemal 'iyi' yiyor\"", model.Requests[1].Message);
+            Assert.Equal("To Duran, about Cemal: \"Cemal 'iyi' yiyor\"", model.Requests[1].Message);
             requests.Add(string.Join("\n", model.Requests));
         }
         // Whatever Duran heard and hides, the requests are the same.

@@ -135,6 +135,9 @@ public sealed class FreeTalk
             }
             if (!IsCurrent(turn))
                 return;
+            // Nobody confirms it here, so the model alone is not enough: it takes any gossip about Halil for the theft.
+            if (asGossip && meaning.ToldId is string told && !Understanding.Mentions(sentence, told))
+                meaning = Meaning.SmallTalk;
             if (meaning.ToldId != null && _player.CanWhisper)
             {
                 if (asGossip)

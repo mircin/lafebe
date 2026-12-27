@@ -259,6 +259,24 @@ public static class Understanding
         + @"|(?<!\p{L})(hear|heard|learn|learned|learnt)\s[^.!?]*from\s+asiye",
         RegexOptions.CultureInvariant);
 
+    private static readonly Regex Theft = new(
+        @"(?<!\p{L})(çal(?!ış|ka)|hırsız|aşır|yürüt|al[ıd]|steal|stole|thief|thieves|tak(es|ing|en)|took)", RegexOptions.CultureInvariant);
+
+    private static readonly Regex Honesty = new(
+        @"(?<!\p{L})(dürüst|namus|çalma|suçsuz|masum|hırsız değil|honest|innocent|not (a |the )?(thief|steal)|n['’]t steal)", RegexOptions.CultureInvariant);
+
+    /// <summary>Whether a sentence has words for a claim of the story. What the visitor told themselves always counts.</summary>
+    public static bool Mentions(string sentence, string claimId)
+    {
+        Regex? words = claimId switch
+        {
+            BreadStory.HalilSteals or BreadStory.DuranSteals => Theft,
+            BreadStory.HalilIsHonest => Honesty,
+            _ => null
+        };
+        return words == null || words.IsMatch(InTurkishSmallLetters(sentence)) || words.IsMatch(sentence.ToLowerInvariant());
+    }
+
     /// <summary>Whether the sentence is about something secret by its words alone.</summary>
     public static bool AsksForSecret(string sentence, StoryKind kind) =>
         new[] { InTurkishSmallLetters(sentence), sentence.ToLowerInvariant() }.Any(text =>
@@ -279,7 +297,7 @@ public static class Understanding
 
     // "Cemal is leaving, have you heard?"
     private static readonly Regex Closing = new(
-        @"(?<=\w\W+\w.*)[,.;!]\s*(duydun mu|duydunuz mu|biliyor musun|biliyor musunuz|haberin var mı|haberiniz var mı|did you hear|did you know|have you heard)\W*$",
+        @"(?<=\w\W+\w.*)[,.;!]\s*(duydun mu|duydunuz mu|biliyor musun|biliyor musunuz|haberin var mı|haberiniz var mı|haberin yok mu|haberiniz yok mu|did you hear|did you know|have you heard)\W*$",
         RegexOptions.CultureInvariant);
 
     /// <summary>The sentence, in small letters if anything was cut, without "have you heard" and the like around the news.</summary>
