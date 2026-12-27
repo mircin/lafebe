@@ -21,11 +21,12 @@ public enum NotTold
 /// <param name="Trouble">What went wrong with the model; null if nothing.</param>
 /// <param name="ToConfirm">What the model understood and the visitor has to confirm before the villager hears it.</param>
 /// <param name="Whispered">The villager heard it; how they took it.</param>
-/// <param name="Draft">Something of the visitor's own, which they have to check before the villager hears it.</param>
+/// <param name="Draft">Something of the visitor's own, which they have to complete before the villager hears it.</param>
+/// <param name="Reading">How the model read what was whispered at once; the visitor can still correct it.</param>
 public sealed record Exchange(
     string Sentence, bool IsWaiting = false, string? Reply = null, ModelTrouble? Trouble = null,
     NotTold NotTold = NotTold.No, Meaning? ToConfirm = null, Talk? Whispered = null,
-    RumorDraft? Draft = null);
+    RumorDraft? Draft = null, RumorDraft? Reading = null);
 
 /// <summary>
 /// Talking to the chosen villager in the visitor's own words. A model reads the sentence and speaks for the villager;
@@ -98,8 +99,9 @@ public sealed class FreeTalk
     public StoryPlayer Player => _player;
 
     /// <summary>
-    /// The visitor wants the village to talk about this. Always ends in something to confirm: a claim that the story has
-    /// already if the model recognizes one, otherwise the card. Does nothing when nothing can be whispered.
+    /// The visitor wants the village to talk about this. What the model understands goes to the engine at once, and
+    /// <see cref="Correct"/> takes it back. Only what it leaves open is asked on the card. Does nothing when nothing can
+    /// be whispered.
     /// </summary>
     public Task Spread(string sentence, Wording words) => _player.CanWhisper ? Say(sentence, words, asGossip: true) : Task.CompletedTask;
 
@@ -135,6 +137,12 @@ public sealed class FreeTalk
                 return;
             if (meaning.ToldId != null && _player.CanWhisper)
             {
+                if (asGossip)
+                {
+                    _player.Whisper(meaning.ToldId);
+                    ShowWhispered(sentence, RumorReading.Empty(sentence, isFromModel: false));
+                    return;
+                }
                 Exchange = new Exchange(sentence, ToConfirm: meaning);
                 return;
             }
@@ -150,13 +158,36 @@ public sealed class FreeTalk
                 {
                     // The card is there without the model too.
                 }
-                if (IsCurrent(turn))
+                if (!IsCurrent(turn))
+                    return;
+                if (asGossip && draft.IsFilled && draft.Finish() is OwnRumor rumor)
+                {
+                    _player.Whisper(rumor);
+                    ShowWhispered(sentence, draft);
+                }
+                else
                     Exchange = new Exchange(sentence, Draft: draft);
                 return;
             }
             await Answer(turn, meaning.ToldId == null && !meaning.IsNew ? NotTold.No
                 : _player.Kind == StoryKind.Whisper ? NotTold.NotNow : NotTold.FixedStory, meaning);
         });
+    }
+
+    private void ShowWhispered(string sentence, RumorDraft reading)
+    {
+        _turn = _turn! with { Moment = _player.Moment };
+        Exchange = new Exchange(sentence, Whispered: _player.Today.Whisper, Reading: reading);
+    }
+
+    /// <summary>The model got it wrong: the villager has not heard it, and the visitor puts it right on the card.</summary>
+    public void Correct()
+    {
+        if (_turn == null || !IsStillThere(_turn) || Exchange?.Reading is not RumorDraft reading || !_player.CanTakeBack)
+            return;
+        _player.TakeBack();
+        _turn = _turn with { Moment = _player.Moment };
+        Exchange = new Exchange(Exchange.Sentence, Draft: reading);
     }
 
     /// <summary>The visitor confirms: the villager hears it, and it can spread from tomorrow on.</summary>

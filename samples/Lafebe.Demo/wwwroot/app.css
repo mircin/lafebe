@@ -108,6 +108,7 @@ nav button[aria-pressed=true] { color: var(--text); border-color: var(--text); }
 
 /* The visitor can write one endless word. */
 main q, main pre, .stance, .whisper button { overflow-wrap: anywhere; }
+.reading { list-style: none; margin: 0; padding: 0; }
 .follow button { max-width: 100%; overflow-wrap: anywhere; }
 
 /* Stays in sight below the village, however small the window is. */

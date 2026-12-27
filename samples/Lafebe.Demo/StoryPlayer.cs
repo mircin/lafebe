@@ -25,6 +25,9 @@ public sealed class StoryPlayer
     private List<Said> _saidLast = new();
     private VillageStory _story = null!;
 
+    // What the visitor whispered, to play it again without the last one.
+    private readonly List<(int Day, string ListenerId, string ClaimId, OwnRumor? Rumor)> _whispers = new();
+
     public StoryPlayer(StoryKind kind = StoryKind.Slander, int run = FirstRun)
     {
         Run = run;
@@ -115,6 +118,7 @@ public sealed class StoryPlayer
             _ => new WhisperStory(Run)
         };
         FollowedId = _story.Rumor;
+        _whispers.Clear();
         _saidLast = DaySnapshot.SaidBefore(_story);
         _days.Clear();
         _days.Add(DaySnapshot.Take(_story, _saidLast, null));
@@ -152,6 +156,39 @@ public sealed class StoryPlayer
         if (!CanWhisper)
             throw new InvalidOperationException("Nothing can be whispered now.");
         Show(claimId, ((WhisperStory)_story).Whisper(SelectedId, claimId));
+        _whispers.Add((Day, SelectedId, claimId, null));
+    }
+
+    /// <summary>Whether the whisper of the day being looked at can still be undone: nothing has come of it yet.</summary>
+    public bool CanTakeBack => !IsLookingBack && _whispers.Count > 0 && _whispers[^1].Day == Day;
+
+    /// <summary>
+    /// Undoes the whisper of today. The engine cannot forget, so the same run is played again without it; everything before
+    /// comes out the same.
+    /// </summary>
+    public void TakeBack()
+    {
+        if (!CanTakeBack)
+            throw new InvalidOperationException("There is nothing to take back.");
+        int today = Day;
+        string selected = SelectedId;
+        var whispers = _whispers.SkipLast(1).ToList();
+        Restart();
+        while (true)
+        {
+            foreach (var (_, listenerId, claimId, rumor) in whispers.Where(whisper => whisper.Day == Day))
+            {
+                SelectedId = listenerId;
+                if (rumor != null)
+                    Whisper(rumor);
+                else
+                    Whisper(claimId);
+            }
+            if (Day == today)
+                break;
+            NextDay();
+        }
+        SelectedId = selected;
     }
 
     private void Show(string claimId, Reaction reaction)
@@ -185,6 +222,7 @@ public sealed class StoryPlayer
         for (int day = 0; day < _days.Count; day++)
             _days[day] = DaySnapshot.With(_days[day], rumor.ClaimId);
         Show(rumor.ClaimId, reaction);
+        _whispers.Add((Day, listener, rumor.ClaimId, rumor));
     }
 
     /// <summary>Asks the chosen villager something. Nothing in the village changes.</summary>

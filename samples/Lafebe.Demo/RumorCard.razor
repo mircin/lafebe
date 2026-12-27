@@ -11,7 +11,7 @@
         <p class="note">@(Draft.IsRewritten ? Words.CardRewritten : Words.CardShortened)</p>
     }
     <label>@Words.CardText
-        <input type="text" maxlength="@OwnRumor.LongestText" aria-describedby="@(_id)-note" autocomplete="off" @bind="Draft.Text" @bind:event="oninput" @ref="_text" />
+        <input type="text" maxlength="@OwnRumor.LongestText" aria-describedby="@(_id)-note" autocomplete="off" @bind="Draft.Text" @bind:event="oninput" @bind:after="Draft.SuggestAbout" @ref="_text" />
     </label>
     <p class="note" id="@(_id)-note">@Words.CardTextNote</p>
     <label>@Words.CardAbout

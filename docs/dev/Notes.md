@@ -436,7 +436,7 @@ Aşağıdaki ayrıntılar Claude'un önerisidir:
 Proje sahibinin kararları (2026-12-28):
 - Ziyaretçi köylüye tamamen kendi yazdığı bir lafı söyler, laf köyde yayılır. Üç hazır fısıltı örnek olarak kalır.
 - Laf yayılırken aynı kalır; kulaktan kulağa abartılması bu işte yok, sonraya bırakıldı.
-- Yapay zekâyla da yapay zekâsız da çalışır. Yapay zekâ cümleyi okuyup kartı doldurur; yapay zekâ yoksa ziyaretçi kartı elle doldurur. İki yolda da laf köye ancak ziyaretçi kartı onaylayınca girer.
+- Yapay zekâyla da yapay zekâsız da çalışır. Yapay zekâ cümleyi okuyup kartı doldurur; yapay zekâ yoksa ziyaretçi kartı elle doldurur. (2026-12-28'de değişti:) "Laf olarak yay"da yapay zekânın anladığı kimin hakkında, iyi/kötü ve inanılmazlık bilgisi sorulmadan motora gider. Yapay zekâ yokken kartı ziyaretçi onaylar.
 - Günde bir laf sınırı kalır. Bir laf en çok bir köylü hakkındadır.
 - "Senin fısıltın" bölümünde olur; iftira ve sır hikâyeleri sabit kalır.
 
@@ -460,10 +460,12 @@ Yazarken alınan kararlar (İş 21, yine öneri):
 - Model cümleyi hazır fısıltılardan biri sanırsa ziyaretçi "Hayır, başka bir laf" düğmesiyle boş karta geçer.
 
 Gerçek modelle denemeden sonra düzeltilenler (2026-12-28). qwen3.5:4b 18 yeni lafın yalnız 4'ünü laf saydı ve kart doldururken cümleleri bozdu:
-- Yazı kutusunun yanında iki düğme vardır. "Söyle" (Enter da odur) sohbettir. "Laf olarak yay" modelin cümleyi ne sandığına bakmadan onaya götürür: model hazır sözlerden birini tanırsa o söz önerilir, yoksa kart açılır. Modele ulaşılamazsa kart ikinci istek gönderilmeden açılır.
+- Yazı kutusunun yanında iki düğme vardır. "Söyle" (Enter da odur) sohbettir. "Laf olarak yay" modelin cümleyi ne sandığına bakmadan lafı yayar: model hazır sözlerden birini tanırsa o söz, yoksa kendi laf söylenir. Sayfa modelin ne anladığını gösterir; "Yanlış anladı, düzelt" lafı geri alır ve kartı açar. Model bir alanı boş bırakırsa da kart açılır. Modele ulaşılamazsa kart ikinci istek gönderilmeden açılır.
 - Karttaki laf ziyaretçinin kendi cümlesidir. Modelin metni yalnız cümle dinleyene "sen" diyorsa ve metin aynı cümlenin adla yazılmış hâliyse kullanılır; kod adları, sözcükleri ve olumsuzluğu karşılaştırır. O zaman kartta asıl cümle de görünür.
 - Kod "sen"i sözcüklerden ve kesin fiil eklerinden tanır. "Koyunların hasta" tanınır, "Koyunların sütü bozuk" tanınmaz; "Annen hasta" gibi emin olunamayan cümle olduğu gibi kalır ve "kimse" önerilir.
 - Cümlede tek ad varsa laf onun hakkındadır. Cümle aynı zamanda "sen" diyorsa ("Sen Cemal'in parasını çalmışsın") model aynı adı seçmedikçe alan boş kalır. Birden çok ad varsa modelin seçimi bunlardan biriyse geçerlidir. Ad ve "sen" yoksa "kimse" önerilir. Küçük harfle yazılmış ad da sayılır; "duran", "veli" ve "nazlı" küçük harfle başka anlama da geldiği için o zaman model karar verir.
 - Model lafı başka birine yakıştırdıysa verdiği iyi/kötü de sayılmaz, ziyaretçi seçer.
 - Elle açılan kart köylü, deneme ya da hikâye değişince kapanır (`OwnCard.cs`).
 - Proje sahibi ilk denemesinde kendi lafının "İzlenen" satırında yeri olmadığını söyledi (2026-12-28). Henüz kendi lafı yokken satırın sonunda kartı açan bir düğme durur; laf söylenince yerini lafın kendisi alır. Yapay zekâya ulaşılamayınca sayfa, lafı yaymak için yapay zekâ gerekmediğini söyler.
+- Geri alma, motor unutamadığı için aynı denemeyi son fısıltı olmadan baştan oynatır (`StoryPlayer.TakeBack`); yalnız aynı gün, laf yayılmadan yapılabilir. Elle doldurulan kartta da cümledeki ad kendiliğinden seçilir.
+- "Söyle"ye yazılan laf yine onay ister, çünkü orada ziyaretçi yalnız sohbet ediyor olabilir.

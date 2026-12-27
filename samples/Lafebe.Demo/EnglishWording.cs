@@ -213,6 +213,8 @@ public sealed class EnglishWording : Wording
 
     public override string PreparedInstead => "The answer above is a prepared one.";
     public override string NoReplyNow => "You can try again or use the questions above.";
+    public override string ModelUnderstood => "The model understood:";
+    public override string Correct => "That is wrong, correct it";
     public override string SpreadWithoutModel => "To let it travel through the village, press “Spread as gossip”. That needs no model.";
 
     public override string ConnectModel => "Connect a model";

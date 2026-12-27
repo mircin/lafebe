@@ -495,14 +495,111 @@ public class OwnRumorTests
 
             await talk.Spread(sentence, Turkish);
 
-            RumorDraft card = talk.Exchange!.Draft!;
+            RumorDraft card = ReadBy(talk);
             Assert.Equal((sentence, expected), (card.Text, card.About));
             Assert.Null(card.Original);
             if (card.IsAboutSomebody && about != Turkish.Name(expected))
                 Assert.Null(card.Tone); // it was meant for somebody else
             Assert.Equal(2, model.Requests.Count);
+            talk.Correct();
             Assert.Equal(before, Look(player));
         }
+    }
+
+    /// <summary>What the model made of the sentence, whether it was whispered at once or something is still open.</summary>
+    private static RumorDraft ReadBy(FreeTalk talk) => talk.Exchange!.Draft ?? talk.Exchange.Reading!;
+
+    [Fact]
+    public async Task What_the_model_understands_goes_to_the_engine_at_once()
+    {
+        const string witch = "Hatice geceleri kurda dönüşüyor";
+        var (player, talk) = With(new FakeModel(New, CardOf("", "Hatice", "bad", "unbelievable")));
+        await talk.Spread(witch, Turkish);
+
+        var rumor = new OwnRumor(witch, VillageData.Hatice, Tone.Bad, RumorDraft.ExaggerationOf(RumorLevel.Unbelievable));
+        Assert.Equal(rumor.ClaimId, Assert.Single(player.OwnClaims));
+        Assert.Null(talk.Exchange!.Draft);
+        Assert.Equal(rumor.ClaimId, talk.Exchange.Whispered!.ClaimId);
+
+        var byHand = new StoryPlayer(StoryKind.Whisper, 1);
+        byHand.Select(VillageData.Nazli);
+        byHand.Whisper(rumor);
+        Assert.Equal(Look(byHand), Look(player));
+
+        string page = WebUtility.HtmlDecode(await Render<TalkPanel>(new() { ["Talk"] = talk, ["Words"] = Turkish, ["VillagerId"] = player.SelectedId }));
+        foreach (string text in new[] { witch, "Hatice", Turkish.CardBad, Turkish.Level(RumorLevel.Unbelievable), Turkish.Correct })
+            Assert.Contains(text, page);
+    }
+
+    [Fact]
+    public async Task What_the_model_got_wrong_is_taken_back_and_put_right_on_the_card()
+    {
+        var (player, talk) = With(new FakeModel(New, CardOf("", "Cemal", "good")));
+        string before = Look(player);
+        await talk.Spread("Cemal köyün parasını yiyor", Turkish);
+        Assert.NotEqual(before, Look(player));
+
+        talk.Correct();
+        Assert.Equal(before, Look(player));
+        RumorDraft card = talk.Exchange!.Draft!;
+        card.Tone = Tone.Bad;
+        talk.Tell();
+        Assert.Equal(Tone.Bad, card.Finish()!.Tone);
+        Assert.False(player.CanWhisper);
+        player.NextDay();
+        Assert.False(player.CanTakeBack);
+        talk.Refresh(Turkish);
+        talk.Correct(); // too late
+        Assert.Single(player.OwnClaims);
+    }
+
+    [Fact]
+    public void Taking_back_leaves_the_same_village_as_if_nothing_had_been_said()
+    {
+        foreach (int run in Enumerable.Range(1, 20))
+        {
+            StoryPlayer Played()
+            {
+                var player = new StoryPlayer(StoryKind.Whisper, run);
+                player.Whisper(BreadStory.HalilSteals);
+                player.NextDay();
+                player.Select(VillageData.Asiye);
+                player.Whisper(new OwnRumor("Cemal köyün parasını yiyor", VillageData.Cemal, Tone.Bad));
+                player.NextDay();
+                player.NextDay();
+                return player;
+            }
+            StoryPlayer without = Played(), with = Played();
+            with.Whisper(new OwnRumor("Kuyuda altın var"));
+            with.TakeBack();
+            Assert.False(with.CanTakeBack);
+            Assert.Equal((without.Day, without.SelectedId), (with.Day, with.SelectedId));
+            while (true)
+            {
+                with.Follow(BreadStory.HalilSteals);
+                without.Follow(BreadStory.HalilSteals);
+                Assert.Equal(Look(without), Look(with));
+                if (with.IsOver)
+                    break;
+                with.NextDay();
+                without.NextDay();
+            }
+        }
+    }
+
+    [Fact]
+    public void The_card_chooses_the_villager_in_the_text_until_the_visitor_does()
+    {
+        var card = new RumorDraft { Text = "Duran geceleri insanları izliyor" };
+        card.SuggestAbout();
+        Assert.Equal(VillageData.Duran, card.About);
+        card.Text = "Köye eşkıya geliyor";
+        card.SuggestAbout();
+        Assert.Equal("", card.About);
+        card.About = VillageData.Veli;
+        card.Text = "Duran geliyor";
+        card.SuggestAbout();
+        Assert.Equal(VillageData.Veli, card.About);
     }
 
     [Theory]
@@ -515,7 +612,7 @@ public class OwnRumorTests
     {
         var (_, talk) = With(new FakeModel(New, CardOf(text, English.Name(about))), listener);
         await talk.Spread(sentence, Turkish);
-        RumorDraft card = talk.Exchange!.Draft!;
+        RumorDraft card = ReadBy(talk);
         Assert.Equal((text, about, sentence, true, true), (card.Text, card.About, card.Original, card.IsRewritten, card.IsFilled));
 
         string page = WebUtility.HtmlDecode(await Render<RumorCard>(new() { ["Draft"] = card, ["Words"] = Turkish, ["VillagerId"] = listener }));
@@ -555,8 +652,8 @@ public class OwnRumorTests
     {
         var (_, talk) = With(new FakeModel(New, CardOf("", about)));
         await talk.Spread(sentence, Turkish);
-        Assert.Equal(expected, talk.Exchange!.Draft!.About);
-        Assert.Equal(expected == "" ? null : Tone.Bad, talk.Exchange.Draft.Tone);
+        Assert.Equal(expected, ReadBy(talk).About);
+        Assert.Equal(expected == "" ? null : Tone.Bad, ReadBy(talk).Tone);
     }
 
     [Fact]
@@ -570,14 +667,15 @@ public class OwnRumorTests
     }
 
     [Fact]
-    public async Task Spreading_a_ready_whisper_still_offers_that_one()
+    public async Task Spreading_a_ready_whisper_is_that_one()
     {
         var model = new FakeModel("{\"act\":\"tell\",\"about\":\"A\"}");
         var (player, talk) = With(model);
         await talk.Spread("Ekmeği Halil çalıyormuş, duydun mu?", Turkish);
-        Assert.Equal(BreadStory.HalilSteals, talk.Exchange!.ToConfirm!.ToldId);
+        Assert.Equal(BreadStory.HalilSteals, talk.Exchange!.Whispered!.ClaimId);
+        Assert.Empty(player.OwnClaims);
         Assert.Single(model.Requests);
-        talk.TellSomethingElse();
+        talk.Correct();
         Assert.Equal(VillageData.Halil, talk.Exchange!.Draft!.About);
         Assert.True(player.CanWhisper);
     }

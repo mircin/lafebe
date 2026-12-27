@@ -329,6 +329,10 @@ public abstract class Wording
     /// <summary>The visitor may have wanted to tell something, and for that no model is needed.</summary>
     public abstract string SpreadWithoutModel { get; }
 
+    /// <summary>Stands before what the model made of a sentence that was whispered at once.</summary>
+    public abstract string ModelUnderstood { get; }
+    public abstract string Correct { get; }
+
     public abstract string ConnectModel { get; }
     public abstract string ModelSettings { get; }
     public abstract string AddressLabel { get; }

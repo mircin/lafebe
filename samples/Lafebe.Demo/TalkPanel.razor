@@ -42,6 +42,21 @@
             {
                 <p><strong>@Words.Reaction(whispered)</strong> @Words.AfterWhisper</p>
             }
+            @if (exchange is { Whispered: Talk told, Reading: RumorDraft reading })
+            {
+                <p class="note">@Words.ModelUnderstood <q>@Words.Sentence(told.ClaimId)</q></p>
+                @if (OwnRumor.IsOwn(told.ClaimId))
+                {
+                    <ul class="reading note">
+                        <li>@Words.CardAbout <strong>@(reading.IsAboutSomebody ? Words.Name(reading.About) : Words.CardNobody)</strong></li>
+                        @if (reading.IsAboutSomebody)
+                        {
+                            <li>@Words.CardTone <strong>@(reading.Tone == Tone.Good ? Words.CardGood : Words.CardBad)</strong></li>
+                        }
+                        <li>@Words.CardLevel <strong>@Words.Level(reading.Level)</strong></li>
+                    </ul>
+                }
+            }
             @if (exchange.NotTold != NotTold.No)
             {
                 <p class="note">@Words.Explain(exchange.NotTold)</p>
@@ -66,6 +81,10 @@
         <button class="confirm" @onclick="Confirm">@Words.Confirm</button>
         <button @onclick="OnlyAsk">@Words.OnlyAsking</button>
         <button @onclick="Talk.TellSomethingElse">@Words.SomethingElse</button>
+    }
+    @if (Talk.Exchange?.Reading != null && Talk.Player.CanTakeBack)
+    {
+        <button @onclick="Correct">@Words.Correct</button>
     }
     @if (Talk.Exchange?.Draft is RumorDraft draft)
     {
@@ -138,6 +157,12 @@
         Talk.Confirm();
         await Changed.InvokeAsync();
         await KeepFocus();
+    }
+
+    private Task Correct()
+    {
+        Talk.Correct();
+        return Changed.InvokeAsync(); // the card takes the keyboard
     }
 
     private async Task TellCard()

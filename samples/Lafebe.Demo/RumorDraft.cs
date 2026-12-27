@@ -52,6 +52,17 @@ public sealed class RumorDraft
     /// <summary>Whether it is about somebody, so that good or bad matters.</summary>
     public bool IsAboutSomebody => About != "" && About != Nobody;
 
+    private string _suggested = "";
+
+    /// <summary>Chooses the villager whom the text names, unless the visitor chose somebody themselves.</summary>
+    public void SuggestAbout()
+    {
+        if (About != _suggested)
+            return;
+        string about = RumorReading.Empty(Text, isFromModel: false).About;
+        About = _suggested = about == Nobody ? "" : about;
+    }
+
     /// <summary>What is missing; null if it can be told.</summary>
     public RumorMistake? Mistake =>
         !OwnRumor.Plain(Text).Any(char.IsLetter) ? RumorMistake.NoText
