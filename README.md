@@ -177,7 +177,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
-**The rules.** `dotnet test` runs 929 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 977 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -244,7 +244,7 @@ This needs a language model of your own. Until you connect one, the demo sends n
 2. For a model on your computer, install [Ollama](https://ollama.com), get a model with `ollama pull` and leave the address as it is: `http://localhost:11434/v1`. For another service with an address like OpenAI's, enter that address and your key.
 3. Enter the name of the model and connect.
 
-Lafebe decides what a villager answers; the model finds out what you mean and puts the answer into words. It is not told what the villager hides or that they lie. If it recognizes that your sentence is about something the villager never heard of or keeps quiet about, the demo itself answers "I have not heard anything". If it gets your sentence wrong, for example takes it for small talk, the model writes the answer alone: it can say that it has not heard of it, but it can also make something up or agree with you. In *Senin fısıltın* (*Your whisper*), what you tell can spread in the village, but only after you confirm it.
+Lafebe decides what a villager answers; the model finds out what you mean and puts the answer into words. It is not told what the villager hides or that they lie. If it recognizes that your sentence is about a secret, or about something the villager never heard of or keeps quiet about, the demo itself answers with a prepared sentence, mostly "I have not heard anything". If it gets your sentence wrong, for example takes it for small talk, the model writes the answer alone: it can say that it has not heard of it, but it can also make something up or agree with you. In *Senin fısıltın* (*Your whisper*), what you tell can spread in the village, but only after you confirm it.
 
 - The key is sent only to the address you enter. It is not saved.
 - Ollama accepts requests from pages on `localhost`. If you open the demo under another address, add that one to the environment variable OLLAMA_ORIGINS; the [Ollama FAQ](https://docs.ollama.com/faq) shows how.

@@ -2,11 +2,12 @@
 #
 # To add a sentence, write a new line under the heading that fits. Every line is one sentence, without quotation marks.
 # You can change or delete any sentence, but leave at least one under every heading.
+# If you mention another villager under a heading about Halil, Duran or Asiye, mention the one from the heading too.
 # Do not change the headings in square brackets. Lines that start with # and empty lines do not count.
 #
 # A villager always answers the same question with the same sentence. So your new sentence comes from one of them;
 # ask a few villagers to find out which. If you write many sentences, some may never be heard.
-# To see the change, stop the demo and start it again.
+# Save the file as UTF-8. To see the change, stop the demo and start it again.
 
 # Used by those who keep a secret, those who hide what they did and those who really heard nothing. So it has to
 # fit everybody and must not show that somebody hides something.

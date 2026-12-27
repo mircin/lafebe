@@ -9,12 +9,16 @@ namespace Lafebe.Demo;
 /// </summary>
 public abstract class Wording
 {
+    private readonly LineFile _file;
     private readonly Lazy<VillagerLines> _lines;
 
     /// <param name="file">Where the sentences of the villagers are.</param>
     /// <param name="lines">Other sentences to use instead; null for those of the file.</param>
-    protected Wording(LineFile file, VillagerLines? lines) =>
+    protected Wording(LineFile file, VillagerLines? lines)
+    {
+        _file = file;
         _lines = new(() => lines ?? VillagerLines.Parse(file.Read(), file));
+    }
 
     public static readonly Wording Turkish = new TurkishWording();
     public static readonly Wording English = new EnglishWording();
@@ -33,9 +37,22 @@ public abstract class Wording
         _ => "aside"
     };
 
-    /// <summary>Reads the sentences of the villagers now, so that a mistake in the file shows at once.</summary>
-    /// <exception cref="FormatException">The file is not in order.</exception>
-    public void CheckLines() => _ = _lines.Value;
+    /// <summary>
+    /// Reads the sentences of the villagers now, so that a mistake in the file shows at once and not in the middle of a
+    /// talk. Null if the file is in order, otherwise what is wrong with it.
+    /// </summary>
+    public string? MistakeInLines()
+    {
+        try
+        {
+            _ = _lines.Value;
+            return null;
+        }
+        catch (FormatException mistake)
+        {
+            return mistake.Message;
+        }
+    }
 
     // The language itself
     /// <summary>The code of the language for the browser, such as "tr".</summary>
@@ -212,7 +229,7 @@ public abstract class Wording
     public abstract string EnglishLanguageName { get; }
 
     /// <summary>Common words that show that a reply is in another language, in small letters. None of them is a word of this one.</summary>
-    public abstract IReadOnlySet<string> ForeignWords { get; }
+    public IReadOnlySet<string> ForeignWords => _file.ForeignWords;
 
     public abstract string TalkTitle { get; }
     public abstract string TalkNeedsModel { get; }

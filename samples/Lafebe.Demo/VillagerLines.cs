@@ -56,7 +56,20 @@ public sealed class LineFile
         RepeatedHeading = "“{0}” başlığı ikinci kez yazılmış. Cümleleri ilkinin altında topla.",
         EmptyHeading = "“{0}” başlığının altında hiç cümle yok. En az bir cümle yaz.",
         MissingHeading = "“{0}” başlığı eksik. Başlığı köşeli parantez içinde geri yaz, altına en az bir cümle ekle.",
-        NoHeadingYet = "Bu cümle hiçbir başlığın altında değil: “{0}”"
+        NoHeadingYet = "Bu cümle hiçbir başlığın altında değil: “{0}”",
+        HalfHeading = "“{0}” satırı [ ile başlıyor ama ] ile bitmiyor. Başlıksa sonuna ] koy, cümleyse baştaki [ işaretini sil.",
+        NotUtf8 = "Bu satırdaki harfler okunamıyor. Dosyayı UTF-8 olarak kaydet: Not Defteri'nde Farklı Kaydet, Kodlama: UTF-8. Bozulan harfleri düzelt.",
+        TooLong = "Bu cümle çok uzun, en çok {0} karakter olabilir: “{1}”",
+        BadSign = "Bu cümlede kullanılamayan bir işaret var ({0}): “{1}”",
+        NotSpeech = "Bu satır köylünün söyleyeceği bir söz gibi görünmüyor: “{0}”",
+        OtherLanguage = "Bu cümle başka bir dilde görünüyor, bu dosyaya yalnız Türkçe cümle yaz: “{0}”",
+        ForeignWords = new HashSet<string>
+        {
+            "i", "i'm", "i've", "i'll", "you", "they", "the", "and", "are", "was", "have", "don't", "haven't", "can't", "that", "this",
+            "what", "who", "with", "about", "but", "from", "know", "heard", "hello", "welcome", "stranger", "bread", "people", "nothing",
+            "he's", "she", "she's", "it's", "doesn't", "didn't", "isn't", "my", "your", "me", "him", "his", "yes", "course", "thief",
+            "good", "leave", "alone", "never", "morning", "how", "stealing", "steals"
+        }
     };
 
     public static readonly LineFile English = new("english.txt", new()
@@ -82,7 +95,19 @@ public sealed class LineFile
         RepeatedHeading = "The heading “{0}” is there twice. Put all its sentences under the first one.",
         EmptyHeading = "There is no sentence under the heading “{0}”. Write at least one.",
         MissingHeading = "The heading “{0}” is missing. Put it back in square brackets with at least one sentence under it.",
-        NoHeadingYet = "This sentence is not under any heading: “{0}”"
+        NoHeadingYet = "This sentence is not under any heading: “{0}”",
+        HalfHeading = "The line “{0}” starts with [ but does not end with ]. Put a ] at the end of a heading, or remove the [ from a sentence.",
+        NotUtf8 = "The letters in this line cannot be read. Save the file as UTF-8: in Notepad, Save as, Encoding: UTF-8. Then correct the broken letters.",
+        TooLong = "This sentence is too long, {0} characters are the most: “{1}”",
+        BadSign = "There is a sign in this sentence that cannot be used ({0}): “{1}”",
+        NotSpeech = "This line does not look like something a villager would say: “{0}”",
+        OtherLanguage = "This sentence seems to be in another language; write only English ones into this file: “{0}”",
+        ForeignWords = new HashSet<string>
+        {
+            "bir", "ve", "bu", "ben", "bana", "benim", "sen", "sana", "değil", "ne", "var", "yok", "için", "ama", "çok", "diye", "mi", "mı",
+            "şey", "hiç", "evet", "hayır", "kim", "kimse", "bilmem", "duydum", "duymadım", "merhaba", "hoş", "geldin", "ekmek", "ekmeği",
+            "çalıyor", "çalmıyor", "çalan", "hırsız", "dürüst", "iyi", "adam", "adamdır", "doğru", "yalan", "günaydın", "nasılsın", "köyde"
+        }
     };
 
     private LineFile(string name, Dictionary<LineKind, string> headings)
@@ -101,20 +126,33 @@ public sealed class LineFile
     internal string EmptyHeading { get; private init; } = "";
     internal string MissingHeading { get; private init; } = "";
     internal string NoHeadingYet { get; private init; } = "";
+    internal string HalfHeading { get; private init; } = "";
+    internal string NotUtf8 { get; private init; } = "";
+    internal string TooLong { get; private init; } = "";
+    internal string BadSign { get; private init; } = "";
+    internal string NotSpeech { get; private init; } = "";
+    internal string OtherLanguage { get; private init; } = "";
 
-    /// <summary>The text of the file. It is part of the program, so nothing has to be loaded for it.</summary>
-    public string Read()
+    /// <summary>Common words of the other language, in small letters. None of them is a word of this one.</summary>
+    public IReadOnlySet<string> ForeignWords { get; private init; } = new HashSet<string>();
+
+    /// <summary>The content of the file. It is part of the program, so nothing has to be loaded for it.</summary>
+    public byte[] Read()
     {
         using Stream stream = typeof(LineFile).Assembly.GetManifestResourceStream(Name)
             ?? throw new InvalidOperationException($"{Name} is not part of the program.");
-        using var reader = new StreamReader(stream, Encoding.UTF8);
-        return reader.ReadToEnd();
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        return copy.ToArray();
     }
 }
 
 /// <summary>The prepared sentences of the villagers in one language; at least one for every situation.</summary>
 public sealed class VillagerLines
 {
+    /// <summary>Two of them, one of which mentions an accusation, still fit into a reply.</summary>
+    public const int LongestSentence = (VillagerVoice.LongestReply - 1) / 2;
+
     private readonly Dictionary<LineKind, List<string>> _lines;
 
     private VillagerLines(Dictionary<LineKind, List<string>> lines) => _lines = lines;
@@ -126,23 +164,48 @@ public sealed class VillagerLines
     /// # do not count.
     /// </summary>
     /// <exception cref="FormatException">Something is wrong; the message names the file and the line.</exception>
-    public static VillagerLines Parse(string text, LineFile file)
+    public static VillagerLines Parse(string text, LineFile file) => Parse(Encoding.UTF8.GetBytes(text), file);
+
+    /// <summary>The same for the bytes of a file, which may have been saved in another encoding.</summary>
+    /// <exception cref="FormatException">Something is wrong; the message names the file and the line.</exception>
+    public static VillagerLines Parse(byte[] content, LineFile file)
     {
         FormatException Wrong(int? line, string problem, params object[] details) => new(
             file.Name + (line == null ? "" : ", " + string.Format(file.AtLine, line)) + ": " + string.Format(problem, details));
+
+        // Line by line, to be able to say where it is. Letters outside of ASCII never contain the byte of a line break.
+        IEnumerable<string> Decoded()
+        {
+            int number = 0;
+            for (int start = 0; start <= content.Length;)
+            {
+                number++;
+                int end = Array.IndexOf(content, (byte)'\n', start);
+                if (end < 0)
+                    end = content.Length;
+                string line = Encoding.UTF8.GetString(content, start, end - start);
+                // What takes the place of a letter that cannot be read, and what is left of UTF-16.
+                if (line.IndexOfAny(new[] { '\uFFFD', '\0' }) >= 0)
+                    throw Wrong(number, file.NotUtf8);
+                yield return line;
+                start = end + 1;
+            }
+        }
 
         var lines = new Dictionary<LineKind, List<string>>();
         var headingAt = new Dictionary<LineKind, int>();
         LineKind? current = null;
         int number = 0;
-        foreach (string raw in text.Split('\n'))
+        foreach (string raw in Decoded())
         {
             number++;
             string line = raw.Trim().Trim('\uFEFF');
             if (line == "" || line[0] == '#')
                 continue;
-            if (line[0] == '[' && line[^1] == ']')
+            if (line[0] == '[')
             {
+                if (line[^1] != ']')
+                    throw Wrong(number, file.HalfHeading, line);
                 string heading = line[1..^1].Trim();
                 if (!file.Headings.Any(one => one.Value == heading))
                     throw Wrong(number, file.UnknownHeading, heading, string.Join(" ", file.Headings.Values.Select(one => $"[{one}]")));
@@ -152,7 +215,19 @@ public sealed class VillagerLines
                 headingAt[current.Value] = number;
             }
             else if (current is LineKind kind)
+            {
+                // Otherwise a model that repeats the sentence correctly would be refused.
+                if (line.Length > LongestSentence)
+                    throw Wrong(number, file.TooLong, LongestSentence, line[..40] + "…");
+                string spoken = VillagerVoice.WithoutStageDirections(line);
+                if (VillagerVoice.FindBadSign(spoken) is string sign)
+                    throw Wrong(number, file.BadSign, sign, line);
+                if (!VillagerVoice.IsSpeech(spoken))
+                    throw Wrong(number, file.NotSpeech, line);
+                if (VillagerVoice.IsForeign(spoken, file.ForeignWords))
+                    throw Wrong(number, file.OtherLanguage, line);
                 lines[kind].Add(line);
+            }
             else
                 throw Wrong(number, file.NoHeadingYet, line);
         }

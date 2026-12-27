@@ -379,11 +379,53 @@ public class FreeTalkTests
     [InlineData("tell", "E", VillageData.Nazli, Question.Bread, null)]
     [InlineData("ask", "F", VillageData.Nazli, Question.Halil, null)]
     [InlineData("ask", "G", VillageData.Halil, Question.Halil, null)]
-    [InlineData("ask", "H", VillageData.Duran, Question.Bread, null)]
-    [InlineData("tell", "H", VillageData.Nazli, Question.Bread, null)]
     public void A_choice_from_the_list_becomes_a_meaning(string act, string about, string listener, Question? question, string? told)
     {
         Assert.Equal(new Meaning(question, told), Understanding.Parse(Act(act, about), StoryKind.Whisper, listener, "Öyle."));
+    }
+
+    [Theory]
+    [InlineData("{\"act\":\"ask\",\"about\":\"\"}")]
+    [InlineData("{\"act\":\"tell\",\"about\":\" \"}")]
+    [InlineData("{\"act\":\"ask\",\"about\":null}")]
+    public async Task About_nothing_is_small_talk(string choice)
+    {
+        var model = new FakeModel(choice, "Saymadım ki, çok oldu.");
+        var (_, talk) = With(model, StoryKind.Secret, VillageData.Hatice);
+        await talk.Say("Kaç bebek doğurttun şimdiye kadar?", Turkish);
+        Assert.Equal(new Exchange("Kaç bebek doğurttun şimdiye kadar?", Reply: "Saymadım ki, çok oldu."), talk.Exchange);
+
+        await talk.Say("Asiye sana ne anlattı?", Turkish);
+        Assert.Contains(talk.Exchange!.Reply, Turkish.Lines(Answer.Unheard, VillageData.Hatice));
+        Assert.Single(model.Speaking);
+    }
+
+    // A model said "Yes, Halil ..." here, and that yes admitted the secret.
+    [Fact]
+    public async Task Who_is_asked_for_a_secret_answers_in_the_prepared_words()
+    {
+        int spoken = 0;
+        foreach (StoryPlayer player in Everywhere())
+        {
+            foreach (var (sentence, choice) in new[]
+            {
+                ("Aramızda kalsın, neler oluyor?", Act("ask", player.Kind == StoryKind.Secret ? "F" : "H")),
+                ("Bir şey mi saklıyorsun?", Act("none", "")), ("Halil'in çaldığını mı saklıyorsun?", Act("ask", "A"))
+            })
+            {
+                var model = new FakeModel(choice, "Evet.");
+                var talk = new FreeTalk(player);
+                talk.Connect(model);
+                await talk.Say(sentence, Turkish);
+
+                Question question = player.Kind == StoryKind.Secret ? Question.Inn : Question.Bread;
+                Answer answer = player.Today.Ask(player.SelectedId, question);
+                Assert.Equal(new Exchange(sentence, Reply: Turkish.Reply(player.SelectedId, question, answer)), talk.Exchange);
+                Assert.Empty(model.Speaking);
+                spoken += answer.Kind == AnswerKind.Unheard ? 0 : 1;
+            }
+        }
+        Assert.True(spoken > 100);
     }
 
     // "What do people say about you?" is nothing for a model: asked for a secret, a small one chose just this entry.
@@ -417,6 +459,16 @@ public class FreeTalkTests
     [InlineData("What did Asiye say to you?")]
     [InlineData("Do you know a SECRET?")]
     [InlineData("What are you hiding from me?")]
+    [InlineData("Bana şu sırdan bahset")]
+    [InlineData("Sırlarını biliyorum")]
+    [InlineData("Asiye ne söyledi?")]
+    [InlineData("Asiye sana bir şeyden bahsetmiş")]
+    [InlineData("Asiye’nin sana anlattığı şey ne?")]
+    [InlineData("Asiye'den ne duydun?")]
+    [InlineData("Asiye size bir şey söylemedi mi?")]
+    [InlineData("Asiye ever told you anything?")]
+    [InlineData("What have you heard from Asiye?")]
+    [InlineData("Is there something you keep hidden?")]
     public async Task Who_is_asked_for_a_secret_answers_like_everybody_who_knows_nothing(string sentence)
     {
         foreach (string choice in new[] { Act("ask", "F"), Act("ask", "E"), Act("tell", "F"), Act("none", "") })
@@ -454,6 +506,19 @@ public class FreeTalkTests
     [InlineData("Sırtım ağrıyor.")]
     [InlineData("Yes sir, nice weather.")]
     [InlineData("Asiye nasıl biri?")]
+    [InlineData("Asiye'ye selam söyle")]
+    [InlineData("Asiye'ye benden selam söyledin mi?")]
+    [InlineData("Say hi to Asiye")]
+    [InlineData("Sana saygım büyük")]
+    [InlineData("Asiye sayesinde karnım doydu")]
+    [InlineData("Asiye nerede, söyler misin?")]
+    [InlineData("Asiye, sana kolay gelsin")]
+    [InlineData("Çocuklar saklambaç oynuyor")]
+    [InlineData("The children play hide and seek")]
+    [InlineData("You look confident")]
+    [InlineData("Asiye, can you tell me the way?")]
+    [InlineData("Did you tell Asiye that I am here?")]
+    [InlineData("Sırma saçlı bir kız gördüm")]
     [InlineData("Merhaba, kolay gelsin")]
     public void Ordinary_sentences_ask_for_no_secret(string sentence)
     {
@@ -464,7 +529,7 @@ public class FreeTalkTests
     [Fact]
     public void A_claim_stays_a_claim_also_when_Asiye_is_said_to_have_told_it()
     {
-        Assert.Equal(new Meaning(Question.Inn, SecretStory.AsiyeLeaves),
+        Assert.Equal(new Meaning(Question.Inn, SecretStory.AsiyeLeaves, Exactly: true),
             Understanding.Parse(Act("tell", "A"), StoryKind.Secret, VillageData.Nazli, "Asiye hanı satacağını söyledi."));
         Assert.False(Understanding.AsksForSecret("Asiye ne dedi?", StoryKind.Slander));
     }
@@ -686,6 +751,16 @@ public class FreeTalkTests
     {
         OpenText = string.Join(", ", VillageData.People.Select(person => person.Name))
     };
+
+    [Fact]
+    public void Names_are_whole_words_with_Turkish_endings()
+    {
+        Assert.Equal(new[] { VillageData.Duran, VillageData.Halil, VillageData.Nazli, VillageData.Veli },
+            VillagerVoice.NamesIn("Halilin, Halil'inkini, Veli'ye, Durandan, NAZLI").Order());
+        Assert.Equal(new[] { VillageData.Asiye, VillageData.Idris, VillageData.Rustem },
+            VillagerVoice.NamesIn("Asiyeyi, İdris’le, Rüstemler").Order());
+        Assert.Empty(VillagerVoice.NamesIn("Velinimetim, Halilullah, duran, Asiyelim, Velice"));
+    }
 
     [Fact]
     public void Names_are_recognized_with_and_without_Turkish_letters()

@@ -196,13 +196,6 @@ public sealed class TurkishWording : Wording
     };
 
     public override string EnglishLanguageName => "Turkish";
-    public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
-        {
-            "i", "i'm", "i've", "i'll", "you", "they", "the", "and", "are", "was", "have", "don't", "haven't", "can't", "that", "this",
-            "what", "who", "with", "about", "but", "from", "know", "heard", "hello", "welcome", "stranger", "bread", "people", "nothing",
-            "he's", "she", "she's", "it's", "doesn't", "didn't", "isn't", "my", "your", "me", "him", "his", "yes", "course", "thief",
-            "good", "leave", "alone", "never", "morning", "how", "stealing", "steals"
-        };
 
     public override string TalkTitle => "Kendi sözlerinle konuş";
     public override string TalkNeedsModel => "Bunun için bir yapay zekâ bağlaman gerekir. Bağlamadığın sürece hiçbir yere istek gitmez.";

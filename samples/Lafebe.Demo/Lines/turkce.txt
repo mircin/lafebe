@@ -2,11 +2,12 @@
 #
 # Cümle eklemek için uygun başlığın altına yeni bir satır yaz. Her satır bir cümledir, tırnak gerekmez.
 # İstediğin cümleyi değiştirebilir ya da silebilirsin, ama her başlığın altında en az bir cümle kalsın.
+# Halil, Duran ya da Asiye hakkındaki bir başlıkta başka bir köylüyü anarsan, başlıktaki kişinin adını da yaz.
 # Köşeli parantez içindeki başlıkları değiştirme. # ile başlayan satırlar ve boş satırlar sayılmaz.
 #
 # Bir köylü aynı soruya hep aynı cümleyle cevap verir. Bu yüzden yeni cümlen köylülerden birinde çıkar,
 # hangisinde olduğunu görmek için birkaç köylüye sor. Çok cümle yazarsan bazıları hiç çıkmayabilir.
-# Değişikliği görmek için demoyu durdurup yeniden başlat.
+# Dosyayı UTF-8 olarak kaydet. Değişikliği görmek için demoyu durdurup yeniden başlat.
 
 # Sır saklayan, suçunu gizleyen ve gerçekten duymamış köylü aynı cümleleri kullanır. O yüzden herkesin ağzına
 # yakışmalı ve bir şey sakladığını belli etmemeli.

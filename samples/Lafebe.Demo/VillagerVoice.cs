@@ -9,7 +9,8 @@ namespace Lafebe.Demo;
 /// </summary>
 public static class VillagerVoice
 {
-    private const int LongestReply = 400;
+    /// <summary>In characters.</summary>
+    public const int LongestReply = 400;
 
     /// <summary>Who the model is and how it speaks.</summary>
     public static string Instructions(VillagerSnapshot villager, Wording words) =>
@@ -56,7 +57,7 @@ public static class VillagerVoice
         string? text = WithoutThinking(raw);
         if (text == null)
             return null;
-        text = Regex.Replace(StageDirection.Replace(text, " "), @"\s+", " ").Trim();
+        text = WithoutStageDirections(text);
         foreach (string name in new[] { words.Name(villager.Person.Id), villager.Person.Name })
         {
             if (text.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase))
@@ -64,20 +65,39 @@ public static class VillagerVoice
         }
         text = text.Trim('"', '“', '”', '«', '»', ' ');
 
-        bool unusable = text.Length is 0 or > LongestReply
-            || !text.Any(char.IsLetter)
-            || text.IndexOfAny(new[] { '<', '>', '{', '}', '*', '`', '#', '|' }) >= 0
-            || text.Any(sign => char.IsLetter(sign) && sign > '\u024F') // not the Latin alphabet
-            || OutOfRole.IsMatch(text)
-            || IsForeign(text, words)
+        bool unusable = text.Length > LongestReply
+            || FindBadSign(text) != null
+            || !IsSpeech(text)
+            || IsForeign(text, words.ForeignWords)
             || !NamesFit(text, villager, prepared);
         return unusable ? null : text;
     }
 
-    // Two different words that only the other language has. Rather lets something odd through than refuses a good answer.
-    private static bool IsForeign(string text, Wording words) => Word.Matches(text)
+    /// <summary>The text without what is in brackets or between stars.</summary>
+    public static string WithoutStageDirections(string text) =>
+        Regex.Replace(StageDirection.Replace(text, " "), @"\s+", " ").Trim();
+
+    /// <summary>The first sign that has no place in speech, or a letter that is not Latin; null if there is none.</summary>
+    public static string? FindBadSign(string text)
+    {
+        foreach (char sign in text)
+        {
+            if ("<>{}*`#|".Contains(sign) || (char.IsLetter(sign) && sign > '\u024F'))
+                return sign.ToString();
+        }
+        return null;
+    }
+
+    /// <summary>Whether there are words and none of them is about language models.</summary>
+    public static bool IsSpeech(string text) => text.Any(char.IsLetter) && !OutOfRole.IsMatch(text);
+
+    /// <summary>
+    /// Whether there are two different words that only the other language has. Rather lets something odd through than
+    /// refuses a good answer.
+    /// </summary>
+    public static bool IsForeign(string text, IReadOnlySet<string> foreignWords) => Word.Matches(text)
         .Select(match => match.Value.Replace('’', '\'').ToLowerInvariant()).Distinct()
-        .Count(words.ForeignWords.Contains) >= 2;
+        .Count(foreignWords.Contains) >= 2;
 
     /// <summary>
     /// A prepared answer has to keep its names and get no others: "Duran" in place of "Halil" is another answer.
@@ -90,12 +110,16 @@ public static class VillagerVoice
             && used.All(id => known.Contains(id) || id == villager.Person.Id);
     }
 
+    // The Turkish endings a name can have without an apostrophe, after ü and ı became u and i: "Halilin", "Durandan".
+    // "Velinimet" is another word than "Veli".
+    private const string Endings = "n?[iu]n|[yn]?[iu]|[yn]?[ea]|n?[dt][ea](n|ki)?|y?l[ea]|l[ea]r([iu]n?|[ea])?|c[iu]|s[iu]z";
+
     /// <summary>The villagers who are mentioned, however their names are spelled or bent.</summary>
     public static IReadOnlySet<string> NamesIn(string text) => (
         from Match word in Word.Matches(text)
         where char.IsUpper(word.Value[0]) // "duran" is also an ordinary Turkish word
-        let plain = word.Value.Replace('ü', 'u').Replace('ı', 'i').Replace('İ', 'I').ToLowerInvariant()
+        let plain = word.Value.Split('\'', '’')[0].Replace('ü', 'u').Replace('ı', 'i').Replace('İ', 'I').ToLowerInvariant()
         from person in VillageData.People
-        where plain.StartsWith(person.Id, StringComparison.Ordinal)
+        where Regex.IsMatch(plain, $"^{person.Id}({Endings})?$", RegexOptions.CultureInvariant)
         select person.Id).ToHashSet();
 }

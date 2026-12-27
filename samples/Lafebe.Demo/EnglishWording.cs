@@ -148,12 +148,6 @@ public sealed class EnglishWording : Wording
     };
 
     public override string EnglishLanguageName => "English";
-    public override IReadOnlySet<string> ForeignWords { get; } = new HashSet<string>
-        {
-            "bir", "ve", "bu", "ben", "bana", "benim", "sen", "sana", "değil", "ne", "var", "yok", "için", "ama", "çok", "diye", "mi", "mı",
-            "şey", "hiç", "evet", "hayır", "kim", "kimse", "bilmem", "duydum", "duymadım", "merhaba", "hoş", "geldin", "ekmek", "ekmeği",
-            "çalıyor", "çalmıyor", "çalan", "hırsız", "dürüst", "iyi", "adam", "adamdır", "doğru", "yalan", "günaydın", "nasılsın", "köyde"
-        };
 
     public override string TalkTitle => "Talk in your own words";
     public override string TalkNeedsModel => "This needs a language model. Until you connect one, nothing is sent anywhere.";

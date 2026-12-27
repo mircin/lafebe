@@ -154,9 +154,9 @@ public sealed class FreeTalk
         {
             Answer answer = meaning.NothingHeard ? Demo.Answer.Unheard : _player.Today.Ask(turn.VillagerId, asked);
             prepared = turn.Words.Reply(turn.VillagerId, asked, answer);
-            if (answer.Kind == AnswerKind.Unheard)
+            if (answer.Kind == AnswerKind.Unheard || meaning.Exactly)
             {
-                // Never left to the model: it could agree with the visitor.
+                // Never left to the model: it could agree with the visitor or admit that there is a secret.
                 Exchange = Exchange! with { IsWaiting = false, Reply = prepared, NotTold = notTold };
                 return;
             }

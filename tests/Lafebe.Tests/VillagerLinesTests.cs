@@ -1,5 +1,9 @@
 using Lafebe.Demo;
 using Lafebe.Village;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Lafebe.Tests;
 
@@ -32,14 +36,19 @@ public class VillagerLinesTests
         [LineKind.HalilIsAccusedWrongly] = VillageData.Halil, [LineKind.DuranIsAccusedWrongly] = VillageData.Duran
     };
 
-    /// <summary>The sentences that name somebody else than the one their heading is about.</summary>
+    /// <summary>
+    /// The sentences about one of the claims that name somebody, but not the one their heading is about: they would
+    /// accuse or praise the wrong person.
+    /// </summary>
     private static List<string> WrongNames(string text, LineFile file)
     {
         VillagerLines lines = VillagerLines.Parse(text, file);
         return (
             from kind in Enum.GetValues<LineKind>()
             from line in lines[kind]
-            where VillagerVoice.NamesIn(line).Any(id => id != Subjects.GetValueOrDefault(kind))
+            where Subjects.ContainsKey(kind)
+            let names = VillagerVoice.NamesIn(line)
+            where names.Count > 0 && !names.Contains(Subjects[kind])
             select $"{file.Name}, [{file.Headings[kind]}]: {line}").ToList();
     }
 
@@ -47,18 +56,31 @@ public class VillagerLinesTests
     [MemberData(nameof(Files))]
     public void No_sentence_names_the_wrong_person(string language)
     {
-        Assert.Empty(WrongNames(FileOf(language).Read(), FileOf(language)));
+        Assert.Empty(WrongNames(System.Text.Encoding.UTF8.GetString(FileOf(language).Read()), FileOf(language)));
     }
 
     [Theory]
     [InlineData(LineKind.SureHalilSteals, "Ekmeği Duran çalıyor.")]
-    [InlineData(LineKind.UnsureHalilIsHonest, "Duran'ın dediğine göre Halil dürüstmüş.")]
-    [InlineData(LineKind.Unheard, "Rüstem'e sor.")]
-    [InlineData(LineKind.OwnHonesty, "Ben Halil, kimseden çalmam.")]
+    [InlineData(LineKind.UnsureHalilIsHonest, "Durana dürüst diyorlar.")]
+    [InlineData(LineKind.UnsureAsiyeLeaves, "Nazlı hanı satıyormuş.")]
+    [InlineData(LineKind.DuranIsAccusedWrongly, "Halil'e hırsız diyorlar, yalan.")]
     public void A_wrong_name_is_noticed(LineKind kind, string sentence)
     {
         Assert.Equal($"turkce.txt, [{LineFile.Turkish.Headings[kind]}]: {sentence}",
             Assert.Single(WrongNames(With(FixedWording.TurkishLines, LineFile.Turkish, kind, sentence), LineFile.Turkish)));
+    }
+
+    [Theory]
+    [InlineData(LineKind.Unheard, "Ben bilmem, Hatice'ye sor.")]
+    [InlineData(LineKind.StaysOut, "Velinimetim olsa söylerim, ama karışmam.")]
+    [InlineData(LineKind.OwnHonesty, "Ben Halil, kimseden çalmam. İdris'e de sorabilirsin.")]
+    [InlineData(LineKind.SureHalilSteals, "Çalan o, gözümle gördüm.")]
+    [InlineData(LineKind.SureHalilSteals, "Velinimetimiz ambar boşaldı, çalan belli.")]
+    [InlineData(LineKind.SureDuranSteals, "Halil'in günahını almayın, çalan Duran.")]
+    [InlineData(LineKind.UnsureAsiyeLeaves, "Nazlı söyledi, Asiyenin hanı satılıkmış (vallahi)!")]
+    public void Natural_sentences_are_fine(LineKind kind, string sentence)
+    {
+        Assert.Empty(WrongNames(With(FixedWording.TurkishLines, LineFile.Turkish, kind, sentence), LineFile.Turkish));
     }
 
     /// <summary>The text with one more sentence at the end of a section.</summary>
@@ -151,6 +173,83 @@ public class VillagerLinesTests
         Assert.Equal($"turkce.txt, satır {at + 1}: “{second}” başlığının altında hiç cümle yok. En az bir cümle yaz.", Mistake(emptied, LineFile.Turkish));
         Assert.Equal($"turkce.txt: “{second}” başlığı eksik. Başlığı köşeli parantez içinde geri yaz, altına en az bir cümle ekle.",
             Mistake(emptied.Replace($"[{second}]", ""), LineFile.Turkish));
+    }
+
+    [Theory]
+    [InlineData("[Bir şey duymadım", "“[Bir şey duymadım” satırı [ ile başlıyor ama ] ile bitmiyor.")]
+    [InlineData("[gülerek] Duymadım.", "“[gülerek] Duymadım.” satırı [ ile başlıyor ama ] ile bitmiyor.")]
+    [InlineData("Duymadım * vallahi.", "Bu cümlede kullanılamayan bir işaret var (*): “Duymadım * vallahi.”")]
+    [InlineData("Duymadım <b>.", "Bu cümlede kullanılamayan bir işaret var (<)")]
+    [InlineData("Привет.", "Bu cümlede kullanılamayan bir işaret var (П)")]
+    [InlineData("...", "Bu satır köylünün söyleyeceği bir söz gibi görünmüyor: “...”")]
+    [InlineData("(güler)", "Bu satır köylünün söyleyeceği bir söz gibi görünmüyor")]
+    [InlineData("Ben bir yapay zekâyım.", "Bu satır köylünün söyleyeceği bir söz gibi görünmüyor")]
+    [InlineData("I have heard nothing.", "Bu cümle başka bir dilde görünüyor, bu dosyaya yalnız Türkçe cümle yaz")]
+    [InlineData("Bozuk � harf.", "Bu satırdaki harfler okunamıyor. Dosyayı UTF-8 olarak kaydet")]
+    public void A_sentence_that_cannot_be_spoken_is_refused_with_its_line(string line, string problem)
+    {
+        string text = With(FixedWording.TurkishLines, LineFile.Turkish, LineKind.Unheard, line);
+        int number = text.Split('\n').ToList().FindIndex(one => one.Trim() == line) + 1;
+        Assert.StartsWith($"turkce.txt, satır {number}: {problem}", Mistake(text, LineFile.Turkish));
+    }
+
+    [Fact]
+    public void The_longest_sentences_still_fit_together_into_a_reply()
+    {
+        string longest = string.Concat(Enumerable.Repeat("uzun ", 100))[..(VillagerLines.LongestSentence - 6)] + " Halil";
+        string Text(string line) => With(FixedWording.TurkishLines, LineFile.Turkish, LineKind.Unheard, line);
+        VillagerLines.Parse(Text(longest), LineFile.Turkish);
+        Assert.Contains($"en çok {VillagerLines.LongestSentence} karakter", Mistake(Text(longest + "x"), LineFile.Turkish));
+        Assert.True(longest.Length * 2 + 1 <= VillagerVoice.LongestReply);
+    }
+
+    // Windows-1254, the old Turkish encoding: ş is FE, ı is FD, ğ is F0.
+    [Fact]
+    public void A_file_in_an_old_encoding_is_noticed_with_the_line()
+    {
+        byte[] Old(string text) => text.Select(sign => sign switch
+        {
+            'ş' => (byte)0xFE, 'ı' => (byte)0xFD, 'ğ' => (byte)0xF0, 'ü' => (byte)0xFC, 'ç' => (byte)0xE7, _ => (byte)sign
+        }).ToArray();
+        string Problem(byte[] content) =>
+            Assert.Throws<FormatException>(() => VillagerLines.Parse(content, LineFile.Turkish)).Message;
+
+        Assert.StartsWith("turkce.txt, satır 2: Bu satırdaki harfler okunamıyor. Dosyayı UTF-8 olarak kaydet", Problem(Old("# Not\n[Bir şey duymadım]\nYok.")));
+        Assert.StartsWith("turkce.txt, satır 1: Bu satırdaki harfler okunamıyor.", Problem(
+            System.Text.Encoding.Unicode.GetPreamble().Concat(System.Text.Encoding.Unicode.GetBytes("# Not\n")).ToArray()));
+        Assert.StartsWith("turkce.txt, satır 1: Bu satırdaki harfler okunamıyor.", Problem(System.Text.Encoding.Unicode.GetBytes("# Not\n")));
+    }
+
+    [Fact]
+    public async Task The_page_for_mistakes_shows_every_one_of_them()
+    {
+        Assert.All(Wording.All, words => Assert.Null(words.MistakeInLines()));
+
+        await using var services = new ServiceCollection().BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(services, NullLoggerFactory.Instance);
+        string page = await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<BrokenLines>(
+            ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                [nameof(BrokenLines.Mistakes)] = new[] { "turkce.txt: <b>", "english.txt: two" }
+            }))).ToHtmlString());
+        Assert.Contains("<p>turkce.txt: &lt;b&gt;</p>", page);
+        Assert.Contains("<p>english.txt: two</p>", page);
+    }
+
+    // What a model repeats word for word has to pass, now and after the files were edited.
+    [Theory]
+    [MemberData(nameof(Files))]
+    public void Every_sentence_of_the_file_can_be_shown(string language)
+    {
+        Wording words = Wording.All.Single(one => one.Code == language);
+        VillagerSnapshot nazli = new StoryPlayer().Today.Of(VillageData.Nazli);
+        VillagerLines lines = VillagerLines.Parse(FileOf(language).Read(), FileOf(language));
+        foreach (LineKind kind in Enum.GetValues<LineKind>())
+        {
+            Assert.All(lines[kind], line => Assert.NotNull(VillagerVoice.Clean(line, nazli, words, line)));
+            Assert.All(lines[LineKind.HalilIsAccusedWrongly], denial => Assert.All(lines[kind],
+                line => Assert.NotNull(VillagerVoice.Clean($"{denial} {line}", nazli, words, $"{denial} {line}"))));
+        }
     }
 
     [Fact]
