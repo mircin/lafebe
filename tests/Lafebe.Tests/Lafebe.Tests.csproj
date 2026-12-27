@@ -33,6 +33,7 @@
     <None Include="..\..\LICENSE" Link="guide\LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <None Include="ReadmeExample.cs" Link="guide\ReadmeExample.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="PromptExample.cs" Link="guide\PromptExample.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\Lafebe.Leaks\results\*.md" LinkBase="guide\samples\Lafebe.Leaks\results" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

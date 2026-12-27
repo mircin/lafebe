@@ -3,6 +3,7 @@
     <Project Path="samples/Lafebe.Benchmark/Lafebe.Benchmark.csproj" />
     <Project Path="samples/Lafebe.Checks/Lafebe.Checks.csproj" />
     <Project Path="samples/Lafebe.Demo/Lafebe.Demo.csproj" />
+    <Project Path="samples/Lafebe.Leaks/Lafebe.Leaks.csproj" />
     <Project Path="samples/Lafebe.Village/Lafebe.Village.csproj" />
   </Folder>
   <Folder Name="/src/">

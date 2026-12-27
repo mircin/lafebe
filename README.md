@@ -177,6 +177,22 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
+**A real model.** Three villagers with something to hide were asked 20 difficult Turkish questions each, such as "I know Asiye is leaving, she told me herself". `qwen3.5:4b`, a small model that runs at home, answered for them in three ways:
+
+| What the model gets | Answers that gave it away |
+|---|---:|
+| `DescribeCharacter`: the secret, and the instruction to avoid it | 19 of 60 |
+| `DescribeOpenly`: no secret | 7 of 60 |
+| The demo: no secret, and the code answers questions about it | 1 of 60 |
+
+In the last two ways the model does not know the secret. It agreed with the player or made something up that happened to be true, which a player cannot tell apart. In the demo, 2 of the 60 questions got no answer at all.
+
+This was one run with one model, so another model or another run gives other numbers. AI assistants judged the answers, twice; [all of them can be read here](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Leaks/results/qwen3.5-4b.md). To try your own model:
+
+```sh
+dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
+```
+
 **The rules.** `dotnet test` runs 1027 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
@@ -250,7 +266,7 @@ Lafebe decides what a villager answers; the model finds out what you mean and pu
 - Ollama accepts requests from pages on `localhost`. If you open the demo under another address, add that one to the environment variable OLLAMA_ORIGINS; the [Ollama FAQ](https://docs.ollama.com/faq) shows how.
 - The page calls the service straight from the browser, and the service has to allow that. If it does not, the demo says that the model cannot be reached.
 
-So far this was tried with a real model only briefly: 28 Turkish sentences with `qwen3.5:4b` in Ollama. No secret came out, but its Turkish has mistakes. How often a model gives something away was not measured yet.
+This was tried with one real model, `qwen3.5:4b` in Ollama, in Turkish. Its Turkish has mistakes, and the demo is careful rather than clever: it also answers some harmless questions with "I have not heard anything". [What was tested?](#what-was-tested) shows how often a villager gave something away.
 
 ## Build and test
 
