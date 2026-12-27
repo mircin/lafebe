@@ -48,12 +48,14 @@ namespace Lafebe
         /// <param name="claimId">Unique id of the claim.</param>
         /// <param name="topicId">The topic it belongs to; importance is set per topic.</param>
         /// <param name="exaggeration">
-        /// How far-fetched the claim sounds, 0-100: 0 is ordinary, 100 cannot be believed from words alone.
+        /// How far-fetched the claim sounds, 0-100: 0 is ordinary. The higher, the less words convince, and the more people
+        /// reject it (<see cref="Stance.Disbelieves"/>), the skeptical ones first. At 100 everyone who does not believe it
+        /// rejects it, and only gullible people can come to believe it from words alone.
         /// It says nothing about whether the claim is true.
         /// </param>
         /// <param name="believability">
         /// How readily people accept the claim, 0-100: at 0 a skeptic holds back as much as they can, at 100 skepticism
-        /// does not matter and only trust counts. It says nothing about whether the claim is true either.
+        /// does not matter and only trust counts, unless the claim is exaggerated. It says nothing about whether the claim is true either.
         /// </param>
         public void AddClaim(string claimId, string topicId, int exaggeration = 0, int believability = 0)
         {
@@ -66,12 +68,14 @@ namespace Lafebe
         /// <param name="aboutPersonId">The person it is about.</param>
         /// <param name="tone">Whether it speaks well or badly of that person.</param>
         /// <param name="exaggeration">
-        /// How far-fetched the claim sounds, 0-100: 0 is ordinary, 100 cannot be believed from words alone.
+        /// How far-fetched the claim sounds, 0-100: 0 is ordinary. The higher, the less words convince, and the more people
+        /// reject it (<see cref="Stance.Disbelieves"/>), the skeptical ones first. At 100 everyone who does not believe it
+        /// rejects it, and only gullible people can come to believe it from words alone.
         /// It says nothing about whether the claim is true.
         /// </param>
         /// <param name="believability">
         /// How readily people accept the claim, 0-100: at 0 a skeptic holds back as much as they can, at 100 skepticism
-        /// does not matter and only trust counts. It says nothing about whether the claim is true either.
+        /// does not matter and only trust counts, unless the claim is exaggerated. It says nothing about whether the claim is true either.
         /// </param>
         public void AddClaim(string claimId, string topicId, string aboutPersonId, Tone tone, int exaggeration = 0, int believability = 0)
         {
@@ -241,7 +245,7 @@ namespace Lafebe
         }
 
         /// <summary>
-        /// Whether the person would stand up for the one a bad claim is about. Only someone who rejects the claim does,
+        /// Whether the person would stand up for the one a bad claim is about. Only someone who believes the opposite does,
         /// and only out of affection or honesty; someone with a motive to lie or who keeps the claim secret does not. This is just an answer: nobody speaks and nothing changes.
         /// </summary>
         public bool WouldDefend(string personId, string claimId)
@@ -256,7 +260,7 @@ namespace Lafebe
             ClaimState claim = belief.Claim;
             if (claim.About == null || claim.Tone != Tone.Bad)
                 return false;
-            if (StanceOf(person, belief) != Stance.Disbelieves || KeepsSecret(person, claim))
+            if (!HoldsOpposite(person, belief) || KeepsSecret(person, claim))
                 return false;
             if (MotiveToLie(person, belief, day) != LieMotive.None)
                 return false;
@@ -285,7 +289,7 @@ namespace Lafebe
                 int leaned = ImpactRules.Lean(_settings, impact, AffectionOf(listener, claim.About), claim.Tone);
                 impact = confides ? Math.Max(impact, leaned) : leaned;
             }
-            impact = ImpactRules.Doubt(impact, claim.Exaggeration);
+            impact = ImpactRules.Doubt(impact, claim.Exaggeration, listener.Traits.Skepticism);
             int wear = ImpactRules.Wear(_settings, impact, listener.Traits.Stubbornness);
 
             int resistance = 0;
@@ -352,7 +356,27 @@ namespace Lafebe
                 return Stance.Believes;
             if (!Cares(person, belief.Claim))
                 return Stance.Indifferent;
-            return BelievesRival(person, belief.Claim) ? Stance.Disbelieves : Stance.Undecided;
+            return BelievesRival(person, belief.Claim) || FindsImpossible(person, belief) ? Stance.Disbelieves : Stance.Undecided;
+        }
+
+        /// <summary>
+        /// Rejects the claim because they believe something against it. Only then do they have something to say against
+        /// it, a truth to hide or a reason to blame somebody.
+        /// </summary>
+        private bool HoldsOpposite(PersonState person, BeliefState belief)
+        {
+            return !IsBelieved(belief) && Cares(person, belief.Claim) && BelievesRival(person, belief.Claim);
+        }
+
+        /// <summary>
+        /// Rejects the claim only because it sounds too far-fetched to them. Apart from how they put it, they act like
+        /// somebody undecided.
+        /// </summary>
+        private bool FindsImpossible(PersonState person, BeliefState belief)
+        {
+            return !IsBelieved(belief) && !belief.SawProof
+                && Cares(person, belief.Claim) && !BelievesRival(person, belief.Claim)
+                && ImpactRules.SoundsImpossible(_settings, belief.Claim.Exaggeration, person.Traits.Skepticism);
         }
 
         private Belief Snapshot(PersonState person, BeliefState belief)

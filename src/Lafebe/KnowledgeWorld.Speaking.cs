@@ -34,7 +34,7 @@ namespace Lafebe
 
             // Somebody who calls the accusation a lie when they pass on another claim gives the same answer when asked.
             // While a day passes this adds nothing: they tell that other claim anyway.
-            ClaimState? told = day == null && StanceOf(person, heard) == Stance.Disbelieves
+            ClaimState? told = day == null && HoldsOpposite(person, heard)
                 ? ToldAgainst(person, heard.Claim, lies)
                 : null;
             return told == null ? Speech.Silence : new Speech(SpeechKind.CounterClaim, told, LieMotive.None, denied: heard.Claim);
@@ -52,7 +52,8 @@ namespace Lafebe
                     return lie;
             }
 
-            if (StanceOf(person, heard) != Stance.Disbelieves)
+            // Whoever only finds it impossible has nothing to say against it. They talk about it all the same.
+            if (!HoldsOpposite(person, heard))
                 return new Speech(SpeechKind.Claim, heard.Claim, LieMotive.None, AccusationAgainst(person, heard.Claim, day));
 
             ClaimState? opposite = WouldDefend(person, heard, day)
@@ -72,8 +73,8 @@ namespace Lafebe
             BeliefState? strongest = null;
             foreach (BeliefState rival in person.FindRivals(accusation))
             {
-                // Nobody passes on what they reject. Leaving it out here also keeps two rejected claims from asking each other forever.
-                if (!rival.WasHeardBefore(day: null) || StanceOf(person, rival) == Stance.Disbelieves)
+                // Nobody passes on a claim whose opposite they believe. Leaving it out here also keeps two rejected claims from asking each other forever.
+                if (!rival.WasHeardBefore(day: null) || HoldsOpposite(person, rival))
                     continue;
                 Speech speech = DecideSpeech(person, rival, day: null, lies);
                 if (speech.Kind == SpeechKind.Claim && speech.Denied == accusation
@@ -97,7 +98,7 @@ namespace Lafebe
                 BeliefState? accusation = person.Find(rival);
                 if (accusation != null && (first == null || accusation.Position < first.Position)
                     && accusation.WasHeardBefore(day)
-                    && StanceOf(person, accusation) == Stance.Disbelieves
+                    && HoldsOpposite(person, accusation)
                     && BelievedOpposites(person, rival, day).Count > 0
                     && !KeepsSecret(person, rival))
                     first = accusation;
@@ -129,7 +130,7 @@ namespace Lafebe
                 return LieMotive.None;
             if (claim.About == null || claim.About == person || claim.Tone != Tone.Bad)
                 return LieMotive.None;
-            if (!heard.WasHeardBefore(day) || StanceOf(person, heard) != Stance.Disbelieves)
+            if (!heard.WasHeardBefore(day) || !HoldsOpposite(person, heard))
                 return LieMotive.None;
 
             List<BeliefState> truths = BelievedOpposites(person, claim, day);

@@ -169,7 +169,12 @@ public sealed class EnglishWording : Wording
             _ => "A lie, out of anger."
         },
         SpeechKind.CounterClaim => "They speak up against the rumor.",
-        _ => villager.Rumor == Stance.Undecided ? "They pass it on without being sure." : "They pass it on."
+        _ => villager.Rumor switch
+        {
+            Stance.Undecided => "They pass it on without being sure.",
+            Stance.Disbelieves => "They talk about it, but say that it cannot be true.",
+            _ => "They pass it on."
+        }
     };
 
     public override string AskTitle(string villagerId) => $"Ask {Name(villagerId)}";

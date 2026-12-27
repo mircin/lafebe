@@ -9,7 +9,10 @@ namespace Lafebe
     public sealed partial class KnowledgeWorld
     {
         private const string SaveHeader = "knowledge-world";
-        private const int SaveVersion = 1;
+        private const int SaveVersion = 2;
+
+        // Form 2 added this setting. A text in form 1 is read with its default.
+        private const string SettingOfForm2 = nameof(EngineSettings.RejectAt);
 
         private static readonly (string Name, Func<EngineSettings, int> Get, Action<EngineSettings, int> Set)[] SavedSettings =
         {
@@ -37,6 +40,7 @@ namespace Lafebe
             (nameof(EngineSettings.DefaultAffection), s => s.DefaultAffection, (s, value) => s.DefaultAffection = value),
             (nameof(EngineSettings.DefaultSelfAffection), s => s.DefaultSelfAffection, (s, value) => s.DefaultSelfAffection = value),
             (nameof(EngineSettings.DefaultImportance), s => s.DefaultImportance, (s, value) => s.DefaultImportance = value),
+            (nameof(EngineSettings.RejectAt), s => s.RejectAt, (s, value) => s.RejectAt = value),
         };
 
         /// <summary>
@@ -138,7 +142,7 @@ namespace Lafebe
 
         /// <summary>
         /// A new world from a text that <see cref="Save"/> made. It goes on exactly as the saved one would have,
-        /// with the same settings.
+        /// with the same settings. Texts from older versions are read too; what those versions did not have gets its default.
         /// </summary>
         /// <exception cref="FormatException">
         /// The text is damaged, incomplete or from a newer version. The message names the line.
@@ -163,6 +167,8 @@ namespace Lafebe
             var settings = new EngineSettings();
             foreach (var setting in SavedSettings)
             {
+                if (version < 2 && setting.Name == SettingOfForm2)
+                    continue;
                 reader.Record("setting");
                 reader.Word(setting.Name);
                 setting.Set(settings, reader.Percent());

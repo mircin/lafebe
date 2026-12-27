@@ -6,7 +6,10 @@ namespace Lafebe
         /// <summary>They say nothing.</summary>
         Silence,
 
-        /// <summary>They pass the claim on, because they believe it or cannot decide.</summary>
+        /// <summary>
+        /// They pass the claim on, because they believe it or cannot decide, or although it sounds impossible to them.
+        /// <see cref="Belief.Stance"/> says which.
+        /// </summary>
         Claim,
 
         /// <summary>They reject the claim and say something against it: what they believe, or what they heard and pass on.</summary>

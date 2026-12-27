@@ -212,3 +212,14 @@ They say “{rumor}” about me. That's a lie.
 [Your rumor is about me, something good]
 They say “{rumor}” about me. Bless them.
 “{rumor}”, they say about me. What can I say, that's kind of them.
+
+[Your rumor cannot be true]
+Oh come on, they say “{rumor}”! That can't be.
+Some say “{rumor}”. Don't make me laugh.
+“{rumor}”? That is going too far.
+(woman) They say “{rumor}”, sir. How could that be?
+(man) They say “{rumor}”, friend. Who would believe that?
+(old) They say “{rumor}”, my child. In all my years I never heard the like.
+(skeptical) They say “{rumor}”. I would hardly believe my own eyes.
+(hot-tempered) “{rumor}”? They take us for fools!
+(quiet) They say “{rumor}”. That can't be.

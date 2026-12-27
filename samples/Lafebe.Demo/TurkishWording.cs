@@ -217,7 +217,12 @@ public sealed class TurkishWording : Wording
             _ => "Yalan. Kızgın olduğu için söyler."
         },
         SpeechKind.CounterClaim => "Söylentiye karşı çıkar.",
-        _ => villager.Rumor == Stance.Undecided ? "Emin değil ama yine de anlatır." : "Duyduğunu anlatır."
+        _ => villager.Rumor switch
+        {
+            Stance.Undecided => "Emin değil ama yine de anlatır.",
+            Stance.Disbelieves => "Anlatır ama “olmaz öyle şey” der.",
+            _ => "Duyduğunu anlatır."
+        }
     };
 
     public override string AskTitle(string villagerId) => $"{To(villagerId)} sor";

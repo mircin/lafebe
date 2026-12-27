@@ -212,3 +212,14 @@ Benim için “{laf}” diyorlar, yalan.
 [Senin lafın benim hakkımda, iyi bir laf]
 Benim için “{laf}” diyorlar, sağ olsunlar.
 “{laf}” diyorlarmış benim için. Ne diyeyim, eksik olmasınlar.
+
+[Senin lafın, olmaz öyle şey]
+Yok artık, “{laf}” diyorlar! Olmaz öyle şey.
+“{laf}” diyen var. Güldürme beni.
+“{laf}” ha? Bu kadarı da olmaz.
+(kadın) “{laf}” diyorlar beyim. Olacak iş mi bu?
+(erkek) “{laf}” diyorlar kardeş. Buna kim inanır?
+(yaşlı) “{laf}” diyorlar evladım. Bu yaşıma geldim, böylesini duymadım.
+(şüpheci) “{laf}” diyorlar. Gözümle görsem zor inanırım.
+(sinirli) “{laf}” ha? Aklımızla alay ediyorlar!
+(sessiz) “{laf}” diyorlar. Olmaz öyle şey.

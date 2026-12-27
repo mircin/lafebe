@@ -330,7 +330,7 @@ public class SavingTests
         Assert.Equal(typeof(EngineSettings).GetProperties().Select(p => p.Name).Order(), settings.Select(line => line.Split(' ')[1]).Order());
         Assert.Contains("setting TalkChance 60", settings);
         Assert.Equal("""
-            knowledge-world 1
+            knowledge-world 2
             day -
             random 18446744073709551615
             person "tom" 1 2 3 4 5 6 "T\u00f6m" "Says \"hi\"."
@@ -351,6 +351,36 @@ public class SavingTests
             end
 
             """.Replace("\r\n", "\n"), string.Join("\n", text.Split('\n').Except(settings)));
+    }
+
+    /// <summary>What version 0.1.2 wrote for the same world.</summary>
+    private static string InForm1(string text)
+    {
+        List<string> lines = text.Split('\n').ToList();
+        Assert.Equal("knowledge-world 2", lines[0]);
+        lines[0] = "knowledge-world 1";
+        Assert.Equal(1, lines.RemoveAll(line => line.StartsWith("setting RejectAt ")));
+        return string.Join("\n", lines);
+    }
+
+    [Fact]
+    public void A_text_from_an_older_version_still_loads()
+    {
+        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 60 }, seed: 3);
+        world.AddPerson("tom");
+        world.AddPerson("greta", new Traits { Skepticism = 70 });
+        world.AddRelationship("tom", "greta");
+        world.AddClaim("flew", "sky", exaggeration: 40);
+        world.Tell("tom", "greta", "flew", 1);
+
+        KnowledgeWorld loaded = KnowledgeWorld.Load(InForm1(world.Save()));
+
+        Assert.Equal(world.Save(), loaded.Save());
+        Assert.Equal(Stance.Disbelieves, loaded.GetBelief("greta", "flew").Stance);
+        // Each form has exactly its own settings.
+        string text = world.Save();
+        Assert.Throws<FormatException>(() => KnowledgeWorld.Load(text.Replace("knowledge-world 2", "knowledge-world 1")));
+        Assert.Throws<FormatException>(() => KnowledgeWorld.Load(InForm1(text).Replace("knowledge-world 1", "knowledge-world 2")));
     }
 
     [Theory]
@@ -618,7 +648,7 @@ public class SavingTests
     [InlineData("", "not a saved world")]
     [InlineData("{}", "not a saved world")]
     [InlineData("knowledge-worlds 1\n", "not a saved world")]
-    [InlineData("knowledge-world 2\nanything", "newer version")]
+    [InlineData("knowledge-world 3\nanything", "newer version")]
     [InlineData("knowledge-world 0\n", "from 1")]
     [InlineData("knowledge-world 1\nday -\nrandom 18446744073709551616\n", "18446744073709551616")]
     [InlineData("knowledge-world 1\nday -\nrandom -1\n", "'-1'")]

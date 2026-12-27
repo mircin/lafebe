@@ -48,7 +48,10 @@ public enum AnswerKind
     Unsure,
 
     /// <summary>They say it as a fact.</summary>
-    Sure
+    Sure,
+
+    /// <summary>They mention it and find it impossible. Only what the visitor made up can sound like that.</summary>
+    Impossible
 }
 
 /// <summary>
@@ -129,8 +132,10 @@ public static class Conversation
             .FirstOrDefault();
         if (speech != null)
         {
-            bool sure = speech.Kind == SpeechKind.Lie || world.GetBelief(villagerId, speech.ClaimId!).Stance == Stance.Believes;
-            return new Answer(sure ? AnswerKind.Sure : AnswerKind.Unsure, speech.ClaimId, speech.DeniedClaimId);
+            Stance stance = world.GetBelief(villagerId, speech.ClaimId!).Stance;
+            AnswerKind kind = speech.Kind == SpeechKind.Lie || stance == Stance.Believes ? AnswerKind.Sure
+                : stance == Stance.Disbelieves ? AnswerKind.Impossible : AnswerKind.Unsure;
+            return new Answer(kind, speech.ClaimId, speech.DeniedClaimId);
         }
         return claims.Any(claimId => StaysOutOf(story, villagerId, claimId)) ? Answer.StaysOut : Answer.Unheard;
     }

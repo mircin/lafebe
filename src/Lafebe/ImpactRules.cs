@@ -29,10 +29,20 @@ namespace Lafebe
             return impact * (100 + changePercent) / 100;
         }
 
-        /// <summary>The more far-fetched a claim sounds, the less any telling of it convinces.</summary>
-        public static int Doubt(int impact, int exaggeration)
+        /// <summary>
+        /// The more far-fetched a claim sounds, the less any telling of it convinces. Gullible people notice it less: at
+        /// skepticism 0 it counts half, from 50 on in full.
+        /// </summary>
+        public static int Doubt(int impact, int exaggeration, int skepticism)
         {
-            return impact * (100 - exaggeration) / 100;
+            int noticed = exaggeration * (50 + Math.Min(skepticism, 50)) / 100;
+            return impact * (100 - noticed) / 100;
+        }
+
+        /// <summary>Whether somebody waves a claim aside because of how it sounds. An ordinary one never.</summary>
+        public static bool SoundsImpossible(EngineSettings settings, int exaggeration, int skepticism)
+        {
+            return exaggeration > 0 && exaggeration + skepticism >= settings.RejectAt;
         }
 
         /// <summary>How much an opposing old belief loses. Stubbornness protects it, and one hearing can only do so much.</summary>

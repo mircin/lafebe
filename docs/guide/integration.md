@@ -116,7 +116,7 @@ world.SetImportance("mara", "horse", 80);
 
 The first claim is about Finn and speaks badly of Finn, so people who like Finn find it harder to believe. The contradiction tells the engine that both cannot be true. It never guesses that on its own.
 
-`AddClaim` can also take an `exaggeration` (the higher, the harder to believe) and a `believability` (the higher, the less skepticism matters). `SetSecret` makes a claim somebody's secret.
+`AddClaim` can also take an `exaggeration` (the higher, the harder to believe; in versions after 0.1.2, skeptical people reject such a claim and gullible ones may still believe it) and a `believability` (the higher, the less skepticism matters). `SetSecret` makes a claim somebody's secret.
 
 ## 5. Tell the engine what happens
 
