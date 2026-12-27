@@ -256,6 +256,11 @@ public class ClaimVoiceTests
     [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Duymadın mı? Veli peygamber olmuş!", false)]
     [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş, ben inanıyorum.", false)]
     [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş, bilmem ki.", false)]
+    // They have heard it, or they could not laugh at it.
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş diye konuşulanları duymadım beyim. Köyde kimse böyle bir şey söylemiyor.", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Masal bunlar, Veli peygamber olmuş diye kimse konuşmaz kardeş.", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş ha? Böylesini duymadım.", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş ha? Buna kimse inanmaz.", true)]
     // And many to leave it open.
     [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil ekmeği çalıyor mu çalmıyor mu, orasını bilemem.", true)]
     [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil ekmeği çalıyormuş, günahı söyleyenin boynuna.", true)]
@@ -292,6 +297,8 @@ public class ClaimVoiceTests
     [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Veli a prophet? And I am the sultan.", true)]
     [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Get away with you, Veli can hardly count sheep, let alone be a prophet.", true)]
     [InlineData("Veli has become a prophet", AnswerKind.Impossible, "They say Veli has become a prophet.", false)]
+    [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Nonsense, nobody says that Veli is a prophet.", false)]
+    [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Veli a prophet? I have never heard such nonsense.", true)]
     [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Veli has become a prophet, I'm not sure.", false)]
     [InlineData("Veli has become a prophet", AnswerKind.Sure, "There is no way around it, Veli is not a prophet.", false)]
     [InlineData("Veli has become a prophet", AnswerKind.Sure, "Veli has become a prophet?", false)]

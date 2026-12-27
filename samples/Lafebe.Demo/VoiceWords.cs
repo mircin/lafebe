@@ -76,6 +76,9 @@ public sealed class VoiceWords
 
     public required Regex Unheard { get; init; }
 
+    /// <summary>They have not heard it, or nobody says it. Wrong for somebody who laughs at what they heard.</summary>
+    public required Regex NobodySaysSo { get; init; }
+
     public static VoiceWords Of(Wording words) => words.Code == "tr" ? Turkish : English;
 
     public static readonly VoiceWords Turkish = new()
@@ -166,7 +169,8 @@ public sealed class VoiceWords
             + @"|asılsız|aslı (yok|astarı yok)(?! mı)|mümkün değil|imkansız|imkânsız|akıl alacak|aklım almaz|aklım almıyor|kandır\p{L}*|külahıma|sanm(am|ıyorum)|alay\p{L}*|kimse (öyle )?(bir şey )?demiyor)(?!\p{L})", Plain),
         Denies = new(@"(?<!\p{L})(?<!(yalan|şaka|laf|iftira|uydurma|yeni|sürpriz|kesin|belli|emin|mu|mı|mi|mü|öyle) )değil(dir|miş)?(?!\p{L})(?! mi)|(?<!\p{L})de(miyor|medi)\p{L}*", Plain),
         Undecided = new(@"(?<!\p{L})(emin değil\p{L}*|doğru mu bil\p{L}*|kararsız\p{L}*)(?!\p{L})", Plain),
-        Unheard = new(@"(?<!\p{L})(duymadım|haberim yok|bir şey bilmiyorum)(?!\p{L})", Plain)
+        Unheard = new(@"(?<!\p{L})(duymadım|haberim yok|bir şey bilmiyorum)(?!\p{L})", Plain),
+        NobodySaysSo = new(@"(?<!\p{L})(?<!böylesini )(duymadım|duymamış\p{L}*|haberim yok)(?!\p{L})|(?<!\p{L})kimse(?!\p{L})[^.!?]*(?<!\p{L})(demiyor|demedi|demez|söyleme\p{L}+|söylemiyor|konuşm\p{L}+|bilmiyor|bilmez)(?!\p{L})", Plain)
     };
 
     public static readonly VoiceWords English = new()
@@ -256,6 +260,7 @@ public sealed class VoiceWords
             + @"|what next|joking|kidding|not buying|thousand years|how could that be|likely story|nobody says)\b", Plain),
         Denies = new(@"\b(doesn't|does not|didn't(?! (you|hear it from))|did not|((isn't|is not|it's not|wasn't|was not)(?! (it\b|that\b|sure|certain|clear|known|(a |just )?(lie|joke|rumou?r|gossip|talk))))|hasn't(?! been (proven|shown))|has not|never(?! mind| lie))\b", Plain),
         Undecided = new(@"\b(not (so |really |quite )?(sure|certain)|don't know (if|whether)|can't tell)\b", Plain),
-        Unheard = new(@"\b(haven't|have not|never) heard\b(?!\W*(you\b|\?))", Plain)
+        Unheard = new(@"\b(haven't|have not|never) heard\b(?!\W*(you\b|\?))", Plain),
+        NobodySaysSo = new(@"\b(haven't|have not|never) heard\b(?!\W*(you\b|such\b|anything so\b|\?))|\b(nobody|no one)\b( \w+)? (says?|said|saying|talks?|talking|knows)\b", Plain)
     };
 }

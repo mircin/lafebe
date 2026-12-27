@@ -131,7 +131,7 @@ public static class ClaimVoice
             AnswerKind.Unsure => ((isCertain || rejects || isPlain) && !doubts) || voice.Unheard.IsMatch(rest) || voice.Denies.IsMatch(rest)
                 || TurnsAround(voice.Asked.Replace(text, " "), claim),
             // There are countless ways to laugh at something, but few to believe it or to waver.
-            _ => affirms || voice.Undecided.IsMatch(own) || ((isCertain || doubts) && !rejects) || onlyPassesOn
+            _ => affirms || voice.NobodySaysSo.IsMatch(rest) || voice.Undecided.IsMatch(own) || ((isCertain || doubts) && !rejects) || onlyPassesOn
         };
         return isWrong ? null : text;
     }
