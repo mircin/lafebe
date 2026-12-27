@@ -155,7 +155,7 @@ public class DemoLanguageTests
         player.Ask(Question.Bread);
         string after = WebUtility.HtmlDecode(Assert.Single(await Render(new[] { player }, English)));
 
-        Assert.Matches("aria-live=\"polite\"><p><span>Nazli:</span> <q>They say Halil steals the bread, but I don't know if it's true.</q></p>", after);
+        Assert.Matches("aria-live=\"polite\"><p><span>Nazli:</span> <q>Halil is the bread thief, they say. Don't take my word for it.</q></p>", after);
         Assert.Matches("aria-pressed=\"true\"[^>]*>Bread is missing. Who takes it\\?</button>", after);
         Assert.Matches("aria-pressed=\"false\"[^>]*>What do people say about Halil\\?</button>", after);
     }

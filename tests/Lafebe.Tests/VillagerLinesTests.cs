@@ -137,8 +137,12 @@ public class VillagerLinesTests
         {
             LineFile file = FileOf(words.Code);
             VillagerLines lines = VillagerLines.Parse(file.Read(), file);
-            Assert.Equal(lines[LineKind.Unheard], words.Lines(Answer.Unheard, VillageData.Nazli));
-            Assert.Equal(lines[LineKind.OwnHonesty], words.Lines(new Answer(AnswerKind.Sure, BreadStory.HalilIsHonest), VillageData.Halil));
+            Assert.All(VillageData.People, person =>
+            {
+                Assert.Equal(lines.For(LineKind.Unheard, person.Id), words.Lines(Answer.Unheard, person.Id));
+                Assert.Contains(words.Reply(person.Id, Question.Bread, Answer.Unheard), lines[LineKind.Unheard]);
+            });
+            Assert.Equal(lines.For(LineKind.OwnHonesty, VillageData.Halil), words.Lines(new Answer(AnswerKind.Sure, BreadStory.HalilIsHonest), VillageData.Halil));
             string reply = words.Reply(VillageData.Zeynep, Question.Bread, new Answer(AnswerKind.Sure, BreadStory.HalilIsHonest, BreadStory.HalilSteals));
             Assert.Contains(lines[LineKind.HalilIsAccusedWrongly], line => reply.StartsWith(line + " "));
         }

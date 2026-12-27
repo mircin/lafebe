@@ -177,7 +177,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
-**The rules.** `dotnet test` runs 983 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 1027 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -234,7 +234,7 @@ dotnet run --project samples/Lafebe.Demo
 
 Open http://localhost:5210. The page starts in Turkish; the button EN switches to English.
 
-To add a sentence for the villagers, open `samples/Lafebe.Demo/Lines/turkce.txt` or `english.txt`, write a new line under the heading that fits, and start the demo again. The languages do not need the same number of sentences, and no code has to be changed.
+To add a sentence for the villagers, open `samples/Lafebe.Demo/Lines/turkce.txt` or `english.txt`, write a new line under the heading that fits, and start the demo again. The languages do not need the same number of sentences, and no code has to be changed. A sentence can start with tags, such as `(kadın)` or `(old, hot-tempered)`; then only villagers whom all of them fit say it. Every sentence is used by some villager while there is room; the top of the file explains what happens when there is not. The file `koyluler.txt` in the same folder says who is a woman, old or a shepherd, and the temper comes from the numbers of the villager.
 
 ### Talk to the villagers in your own words
 

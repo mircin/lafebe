@@ -100,6 +100,30 @@ public class ConversationTests
         Assert.True(unheard > 100 && secrets > 100 && guilt > 10, $"{unheard} {secrets} {guilt}");
     }
 
+    // The words, with tags too: compared with the first evening, when nobody but Asiye and the thief knew anything.
+    [Fact]
+    public void In_every_story_on_every_day_the_words_do_not_show_who_hides_something()
+    {
+        var first = new WhisperStory();
+        var known = new Dictionary<(Wording, string, Question, Answer), string>();
+        IReadOnlyList<Wording> all = FixedWording.AlsoWithTags;
+        int hidden = 0;
+        foreach (Moment moment in Moments())
+        {
+            foreach (Wording words in all)
+            {
+                string said = words.Reply(moment.PersonId, moment.Question, moment.Answer);
+                var key = (words, moment.PersonId, moment.Question, moment.Answer);
+                Assert.True(known.TryAdd(key, said) || known[key] == said, moment.ToString());
+                if (moment.Answer.Kind != AnswerKind.Unheard || moment.Story is SecretStory)
+                    continue;
+                Assert.Equal(words.Reply(moment.PersonId, moment.Question, Conversation.Ask(first, moment.PersonId, moment.Question)), said);
+                hidden += moment.Known.Any(one => one.Belief.Hearings.Count > 0) ? 1 : 0;
+            }
+        }
+        Assert.True(hidden > 10, $"{hidden}");
+    }
+
     // And the other way round: who heard something and has nothing to hide never pretends otherwise.
     [Fact]
     public void Who_hides_nothing_never_claims_to_have_heard_nothing()
@@ -141,7 +165,7 @@ public class ConversationTests
     [Fact]
     public void The_thief_says_the_same_before_and_after_hearing_of_the_theft()
     {
-        foreach (Wording words in FixedWording.All)
+        foreach (Wording words in FixedWording.AlsoWithTags)
         {
             var player = new StoryPlayer(StoryKind.Whisper);
             player.Select(VillageData.Duran);
@@ -183,6 +207,20 @@ public class ConversationTests
         story.World.Tell(VillageData.Asiye, VillageData.Veli, story.Rumor, day: 0);
         Assert.Equal(Stance.Indifferent, story.World.GetBelief(VillageData.Veli, story.Rumor).Stance);
         Assert.Equal(Answer.Unheard, Conversation.Ask(story, VillageData.Veli, Question.Inn));
+    }
+
+    // The sentences are only shared out among those who can need them.
+    [Fact]
+    public void Everybody_who_gets_into_a_situation_was_counted_on()
+    {
+        Assert.All(Moments(), moment => Assert.True(
+            VillagerLines.CanSay(Wording.KindOf(moment.Answer, moment.PersonId), moment.PersonId, moment.Question)
+            && (moment.Answer.DeniedId == null
+                || VillagerLines.CanSay(Wording.DenialOf(moment.Answer.DeniedId, moment.PersonId), moment.PersonId, moment.Question)),
+            moment.ToString()));
+        Assert.False(VillagerLines.CanSay(LineKind.SureDuranSteals, VillageData.Duran, Question.Bread));
+        Assert.False(VillagerLines.CanSay(LineKind.SureDuranSteals, VillageData.Halil, Question.Halil));
+        Assert.True(VillagerLines.CanSay(LineKind.SureDuranSteals, VillageData.Halil, Question.Bread));
     }
 
     // Saying something
@@ -253,7 +291,7 @@ public class ConversationTests
             Assert.Equal(Stance.Believes, story.World.GetBelief(lie.PersonId, BreadStory.HalilSteals).Stance);
 
             Answer meant = Conversation.Ask(story, lie.PersonId, lie.Question);
-            Assert.All(FixedWording.All, words => Assert.Equal(
+            Assert.All(FixedWording.AlsoWithTags, words => Assert.Equal(
                 words.Reply(lie.PersonId, lie.Question, meant), words.Reply(lie.PersonId, lie.Question, lie.Answer)));
         });
     }
@@ -368,26 +406,29 @@ public class ConversationTests
     {
         foreach (Wording words in FixedWording.All)
         {
-            for (int i = 0; i < VillageData.People.Count; i++)
+            // Read again, and asked in another order.
+            Wording again = words == FixedWording.Turkish
+                ? new TurkishWording(VillagerLines.Parse(FixedWording.TurkishLines, LineFile.Turkish))
+                : new EnglishWording(VillagerLines.Parse(FixedWording.EnglishLines, LineFile.English));
+            var replies = (
+                from person in VillageData.People from question in Enum.GetValues<Question>() from answer in Answers()
+                select (person.Id, question, answer, words.Reply(person.Id, question, answer))).ToList();
+            foreach (var (id, question, answer, reply) in Enumerable.Reverse(replies))
             {
-                string id = VillageData.People[i].Id;
-                foreach (Question question in Enum.GetValues<Question>())
-                {
-                    foreach (Answer answer in Answers())
-                    {
-                        IReadOnlyList<string> lines = words.Lines(answer, id);
-                        Assert.Equal(lines[(i + 10 * (int)question) % lines.Count], words.Reply(id, question, answer));
-                    }
-                }
+                Assert.Contains(reply, words.Lines(answer, id));
+                Assert.Equal(reply, again.Reply(id, question, answer));
+                // The two questions of a story get different sentences, and it does not matter which story it is.
+                Assert.NotEqual(reply, words.Reply(id, question ^ (Question)1, answer));
+                Assert.Equal(reply, words.Reply(id, (Question)(((int)question + 2) % 4), answer));
             }
         }
     }
 
     // Written here by hand: the choice may not depend on anything that is different the next time the page is opened.
     [Theory]
-    [InlineData(VillageData.Idris, "Ben bir şey duymadım, hayırdır?", "I haven't heard anything. Why do you ask?")]
-    [InlineData(VillageData.Duran, "Bana bir şey diyen olmadı.", "Nobody has said anything to me.")]
-    [InlineData(VillageData.Nazli, "Ekmeği Halil çalıyor diyorlar ama doğru mu, bilmem.", "They say Halil steals the bread, but I don't know if it's true.")]
+    [InlineData(VillageData.Idris, "Bana bir şey diyen olmadı.", "Nobody has said anything to me.")]
+    [InlineData(VillageData.Duran, "Valla benim kulağıma bir şey gelmedi.", "I can't say I've heard anything.")]
+    [InlineData(VillageData.Nazli, "Ekmeği çalan Halil diyorlar. Vebali söyleyenin boynuna.", "Halil is the bread thief, they say. Don't take my word for it.")]
     public void The_sentences_are_the_same_whenever_the_page_is_opened(string id, string turkish, string english)
     {
         Answer answer = new StoryPlayer(StoryKind.Slander).Today.Ask(id, Question.Bread);
@@ -407,7 +448,7 @@ public class ConversationTests
     {
         var answer = new Answer(AnswerKind.Sure, BreadStory.HalilIsHonest, BreadStory.HalilSteals);
 
-        Assert.Equal("Bana hırsız diyorlar, yalan. Ben dürüst adamım, kimsenin malına el uzatmam.",
+        Assert.Equal("Bana hırsız diyorlar, yalan. Ben kimsenin hakkını yemem, bütün köy bilir.",
             FixedWording.Turkish.Reply(VillageData.Halil, Question.Bread, answer));
         Assert.StartsWith("Halil'e hırsız diyorlar, yalan. ", FixedWording.Turkish.Reply(VillageData.Zeynep, Question.Bread, answer));
         Assert.All(Moments().Where(moment => moment.PersonId == VillageData.Halil), moment =>
