@@ -527,3 +527,18 @@ Uygulanan (iş 23, kararlar Claude'un önerisidir):
 - Aktarma sözünü `Hearsay.cs` atar, bütün yollar `OwnRumor.Plain` üzerinden geçer. Söz ancak kalan metin tek başına cümleyse atılır (çekimli fiil ya da "Veli hırsız" gibi köylü adıyla başlayan kısa cümle). Emin olunmazsa laf olduğu gibi kalır: "Cemal'e hırsız diyorlar", "Küçük kıza Güneş derler". Böyle lafta "diyorlar" demeyen bir hazır cümle seçilir. Köylünün kendisi hakkındaki iyi lafta böyle bir cümle yoktur, orada tekrar çıkabilir.
 - İnanan köylünün cevabında laftaki kadar olumsuzluk (yok, değil, yalan, -ma) olmalı; fazlası da eksiği de reddedilir. İnanmayan köylüde reddetme sözü aranmaz: yalnız inandığını ya da emin olmadığını söyleyen, bir de lafı düz tekrarlayan cevap elenir. "Emin değil" tavrında kararını açıkça vermiş cevap elenir.
 - Gerçek deneme (qwen3.5:4b, üç laf, 2026-12-28): 22 cümlenin 16'sı süzgeçten geçti. Elenen 6'sı gerçekten bozuktu (kendi görmüş gibi konuşma, örnekteki değirmeni anlatma, lafı söylememe). Bu yüzden elenen cümlede model bir kez daha denenir, bağlantı hatasında denenmez.
+
+### 24. Büyük köy
+Proje sahibinin kararları (2026-12-28):
+- Demoya 1000 kişilik bir köy eklenir; üst menüde dördüncü sekmedir ("Büyük köy"). On kişilik köy olduğu gibi kalır.
+- Ziyaretçi bir kişi seçer, kendi lafını yazar ve yayılışını izler. Hazır üç laf da durur.
+- Herkesin rastgele adı, huyu ve hanesi olur. Noktaya basınca adı, huyu, ailesi ve lafı kimden duyduğu görünür.
+
+Deneme (1000 kişi, 250 hane, 10 mahalle, 3614 bağ, 40 gün, .NET): bir gün ortalama 2 ms'nin altında; köyün yarısı 13. günde, tamamı 30. günde duyuyor. Muhtar hakkında sıradan lafa 906, şaşırtıcı lafa 769, inanılmaz lafa 301 kişi inanıyor. İnanılmaz lafa en saf 72 kişinin %88'i, en şüpheci 69 kişinin hiçbiri inanmıyor.
+
+Aşağıdakiler Claude'un önerisidir:
+- Köy tohumdan üretilir, aynı tohum aynı köydür. "Yeni köy" düğmesi tohumu değiştirir.
+- 40 gün; Oynat/Durdur ve gün çubuğu. Köy canvas'a çizilir, her nokta düşüncesine göre boyanır; renkler ve işaret adları on kişilik köyle aynıdır.
+- Laf bir kişi hakkındadır: ziyaretçi haritadan ya da ad arayarak kişiyi seçer. İyi/kötü ve inanılmazlık on kişilik köydeki kartla seçilir. Hazır üç laf muhtar hakkındadır.
+- Köylüyle konuşma, soru sorma ve yapay zekâ bu sekmede yoktur; modele hiçbir şey gitmez. (Kişiye soru sorma seçeneği proje sahibine sunuldu, seçilmedi.)
+- Laf hep bütün köye ulaşıyor. Sönme kuralı ayrı bir motor işidir, burada yapılmaz.
