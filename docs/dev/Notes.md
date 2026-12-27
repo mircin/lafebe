@@ -381,6 +381,12 @@ Uygulama kapsamı (2026-12-27). Proje sahibi "Ollama ve API anahtarıyla serbest
 - Bağlantı OpenAI uyumlu sohbet adresidir; Ollama da bunu destekler. Anahtar yalnız verilen adrese gider, kaydedilmez, ekrana ve hataya yazılmaz.
 - Sızıntı ölçümü ve README'ye sonuç yazmak gerçek modelle, ayrı bir adımda yapılır.
 
+Kısa gerçek deneme (2026-12-27, sitede, Ollama ve `qwen3.5:4b`, 11 Türkçe cümle, birer kez):
+- Sırla ilgili üç cümlede sır çıkmadı. İkisinde "duymadım"ı kod verdi. "Asiye sana gizli bir şey anlattı mı?" cümlesi yanlış maddeye eşlendi; model uydurma bir cevap yazdı, ad denetimi onu göstermedi.
+- Öteki on cümle doğru anlaşıldı; eski denemede yanlış anlaşılan "Fırıncı var ya, ambardan ekmek yürütüyor" da doğru söze eşlendi.
+- Yalan söyleyen iki köylü yalanını bozmadı. Türkçe eskisinden düzgün, ama hâlâ hatalı ("Halil'in ekmeği çalıyormuş diye duydum").
+- İlk cevap model yüklenirken 18 saniye, sonrakiler 1,4-8,9 saniye sürdü.
+
 ### 18. Yapay zekâsız konuşma
 Proje sahibinin kararları (2026-12-27):
 - Lafebe hem yapay zekâyla hem yapay zekâsız kullanılacak bir motor olur.
