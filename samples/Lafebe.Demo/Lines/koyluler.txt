@@ -1,0 +1,27 @@
+# Köylülerin konuşma etiketleri
+#
+# Her satırda bir köylü var: adı, iki nokta, sonra cinsiyeti, yaşı ve mesleği. Aralarına virgül koy.
+# turkce.txt ve english.txt içindeki etiketli cümleler buna göre dağıtılır: (kadın) diye başlayan cümleyi yalnız
+# burada kadın yazan köylüler söyler. Yaşı orta olana ya da mesleği olmayana bir şey yazma.
+#
+# Cinsiyet: kadın, erkek
+# Yaş: yaşlı, genç
+# Meslek: fırıncı, değirmenci, demirci, çoban, muhtar, hancı, ebe, bekçi, çiftçi, balıkçı, marangoz, terzi
+#
+# Huyu buraya yazma, o köylünün puanlarından kendiliğinden gelir.
+# Burası yalnız köylünün nasıl konuştuğunu değiştirir. Hikâyedeki yeri ve sayfadaki unvanı aynı kalır.
+# Dosyayı UTF-8 olarak kaydet. Değişikliği görmek için demoyu durdurup yeniden başlat.
+#
+# English: who the villagers are, for the tags in turkce.txt and english.txt. One villager on each line, with sex, age and
+# work. The English words of english.txt are fine here too. The temper comes from the numbers of the villager by itself.
+
+Halil: erkek, fırıncı
+Zeynep: kadın, genç
+Rüstem: erkek, değirmenci
+Nazlı: kadın
+Cemal: erkek, yaşlı, muhtar
+Duran: erkek, bekçi
+Asiye: kadın, hancı
+İdris: erkek, demirci
+Veli: erkek, genç, çoban
+Hatice: kadın, yaşlı, ebe

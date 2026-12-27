@@ -199,7 +199,7 @@ public class FreeTalkTests
             story.Whisper(player.SelectedId, BreadStory.HalilSteals);
             Assert.Equal(SpeechKind.Claim, story.World.WhatWouldSay(player.SelectedId, BreadStory.HalilSteals).Kind);
 
-            Assert.Equal(story.World.DescribeOpenly(player.SelectedId, player.Selected.Person.PublicDescription), player.Selected.OpenText);
+            Assert.Equal(story.World.DescribeOpenly(player.SelectedId, VillagerTags.FromFile.Describe(player.Selected.Person)), player.Selected.OpenText);
             liars.Add(player.SelectedId);
         }
         Assert.Contains(VillageData.Duran, liars);

@@ -100,6 +100,30 @@ public class ConversationTests
         Assert.True(unheard > 100 && secrets > 100 && guilt > 10, $"{unheard} {secrets} {guilt}");
     }
 
+    // The words, with tags too: compared with the first evening, when nobody but Asiye and the thief knew anything.
+    [Fact]
+    public void In_every_story_on_every_day_the_words_do_not_show_who_hides_something()
+    {
+        var first = new WhisperStory();
+        var known = new Dictionary<(Wording, string, Question, Answer), string>();
+        IReadOnlyList<Wording> all = FixedWording.AlsoWithTags;
+        int hidden = 0;
+        foreach (Moment moment in Moments())
+        {
+            foreach (Wording words in all)
+            {
+                string said = words.Reply(moment.PersonId, moment.Question, moment.Answer);
+                var key = (words, moment.PersonId, moment.Question, moment.Answer);
+                Assert.True(known.TryAdd(key, said) || known[key] == said, moment.ToString());
+                if (moment.Answer.Kind != AnswerKind.Unheard || moment.Story is SecretStory)
+                    continue;
+                Assert.Equal(words.Reply(moment.PersonId, moment.Question, Conversation.Ask(first, moment.PersonId, moment.Question)), said);
+                hidden += moment.Known.Any(one => one.Belief.Hearings.Count > 0) ? 1 : 0;
+            }
+        }
+        Assert.True(hidden > 10, $"{hidden}");
+    }
+
     // And the other way round: who heard something and has nothing to hide never pretends otherwise.
     [Fact]
     public void Who_hides_nothing_never_claims_to_have_heard_nothing()
@@ -141,7 +165,7 @@ public class ConversationTests
     [Fact]
     public void The_thief_says_the_same_before_and_after_hearing_of_the_theft()
     {
-        foreach (Wording words in FixedWording.All)
+        foreach (Wording words in FixedWording.AlsoWithTags)
         {
             var player = new StoryPlayer(StoryKind.Whisper);
             player.Select(VillageData.Duran);
@@ -253,7 +277,7 @@ public class ConversationTests
             Assert.Equal(Stance.Believes, story.World.GetBelief(lie.PersonId, BreadStory.HalilSteals).Stance);
 
             Answer meant = Conversation.Ask(story, lie.PersonId, lie.Question);
-            Assert.All(FixedWording.All, words => Assert.Equal(
+            Assert.All(FixedWording.AlsoWithTags, words => Assert.Equal(
                 words.Reply(lie.PersonId, lie.Question, meant), words.Reply(lie.PersonId, lie.Question, lie.Answer)));
         });
     }

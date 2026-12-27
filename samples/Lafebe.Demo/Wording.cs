@@ -188,21 +188,19 @@ public abstract class Wording
 
     /// <summary>
     /// The words of an answer. The same villager always gives the same answer to the same question in the same words, and
-    /// the words depend on nothing else: not on a secret, not on a lie.
+    /// the words depend on nothing else but who they are: not on a secret, not on a lie.
     /// </summary>
     public string Reply(string villagerId, Question question, Answer answer)
     {
-        // Neighbours use different sentences, and twenty of them are all in use with two questions in a story.
-        int place = VillageData.People.TakeWhile(person => person.Id != villagerId).Count()
-            + VillageData.People.Count * (int)question;
-        string Choose(IReadOnlyList<string> lines) => lines[place % lines.Count];
-
-        string line = Choose(Lines(answer, villagerId));
-        return answer.DeniedId == null ? line : $"{Choose(Denials(answer.DeniedId, villagerId))} {line}";
+        VillagerLines lines = _lines.Value;
+        string line = lines.Choose(KindOf(answer, villagerId), villagerId, question);
+        return answer.DeniedId == null ? line : $"{lines.Choose(DenialOf(answer.DeniedId, villagerId), villagerId, question)} {line}";
     }
 
     /// <summary>Every sentence with which this villager can give an answer, without the accusation they deny.</summary>
-    public IReadOnlyList<string> Lines(Answer answer, string villagerId) => _lines.Value[(answer.Kind, answer.ClaimId) switch
+    public IReadOnlyList<string> Lines(Answer answer, string villagerId) => _lines.Value.For(KindOf(answer, villagerId), villagerId);
+
+    private static LineKind KindOf(Answer answer, string villagerId) => (answer.Kind, answer.ClaimId) switch
     {
         (AnswerKind.Unheard, _) => LineKind.Unheard,
         (AnswerKind.StaysOut, _) => LineKind.StaysOut,
@@ -215,14 +213,14 @@ public abstract class Wording
         (_, BreadStory.DuranSteals) => LineKind.SureDuranSteals,
         (_, SecretStory.AsiyeLeaves) => LineKind.SureAsiyeLeaves,
         _ => throw new ArgumentException($"Unknown claim '{answer.ClaimId}'.", nameof(answer))
-    }];
+    };
 
-    private IReadOnlyList<string> Denials(string claimId, string villagerId) => _lines.Value[claimId switch
+    private static LineKind DenialOf(string claimId, string villagerId) => claimId switch
     {
         BreadStory.HalilSteals => villagerId == VillageData.Halil ? LineKind.AccusedWronglyThemselves : LineKind.HalilIsAccusedWrongly,
         BreadStory.DuranSteals => LineKind.DuranIsAccusedWrongly,
         _ => throw new ArgumentException($"'{claimId}' accuses nobody.", nameof(claimId))
-    }];
+    };
 
     // Talking in one's own words, with a language model
     /// <summary>The name of the language in English, for the instructions of a model.</summary>

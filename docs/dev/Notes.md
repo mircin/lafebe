@@ -404,7 +404,7 @@ Aşağıdaki ayrıntılar Claude'un önerisidir:
 Hazır cümle dosyaları (proje sahibi istedi, 2026-12-27; ayrıntılar Claude'un önerisidir):
 - Köylülerin hazır cevapları koddan çıkar, her dil için düz bir metin dosyasında durur. Kod bilmeyen biri başlığın altına satır yazarak cümle ekler, siler ya da değiştirir.
 - Cümle eklemek hiçbir testi kırmaz; iki dilde sayıların eşit olması gerekmez. Boş ya da eksik bölüm, bilinmeyen başlık gibi hatalar dosya ve satırı söyleyerek anlaşılır biçimde bildirilir.
-- Saklama kuralı korunur: "duymadım" cümleleri herkes için ortaktır.
+- Saklama kuralı korunur: "duymadım" cümleleri saklayan ve duymayan için ortaktır. Etiketler bunu köylüye göre ayırır, ne bildiğine göre ayırmaz (bölüm 20).
 - Dosyalar `samples/Lafebe.Demo/Lines/turkce.txt` ve `english.txt`; programa gömülür, sayfa onlar için istek atmaz. Hata iletisi dosyanın dilindedir ve sayfanın yerinde görünür (`BrokenLines.razor`).
 - Sayılar eşit olmadığı için köylünün Türkçe ve İngilizce cümlesi artık birbirinin çevirisi olmayabilir. Cümle ekleyince ya da silince öteki köylülerin cümleleri de yer değiştirebilir.
 - Bir hikâyenin iki sorusu on köylüyle yirmi ayrı cümle çıkarabilir; bir başlığın altında yirmiden fazlası görünmez. Az kişinin söylediği başlıklarda (Halil'in kendisi için söyledikleri) sınır daha düşüktür.
@@ -425,3 +425,8 @@ Aşağıdaki ayrıntılar Claude'un önerisidir:
 - Etiketler köylünün ne bildiğinden, yalan söylediğinden ya da sır sakladığından etkilenmez. Aynı köylü hiç duymadığında da sakladığında da aynı cümleyi söyler.
 - Yapay zekâ bağlıysa köylünün etiketleri modele de verilir, o da buna göre konuşur.
 - Motor değişmez; etiketler demodadır.
+- Köylüler `samples/Lafebe.Demo/Lines/koyluler.txt` dosyasında, iki dil için tek dosyadır; hata iletisi iki dilde verilir. Dosya yalnız konuşmayı değiştirir, hikâyedeki rol ve sayfadaki unvan aynı kalır.
+- Huy sınırları motorun karakter metniyle aynıdır: 60 ve üstü sinirli, geveze, gururlu, inatçı, şüpheci; 40'ın altı sakin, sessiz, alçakgönüllü. Dürüstlük etiketi yoktur, çünkü yalancıyı ele verirdi.
+- Dağıtım (`LineChoice.cs`), önem sırasıyla: köylü bir hikâyenin iki sorusuna aynı cümleyi vermez; etiketli cümlesi olan onu kullanır; aynı cümleyi az kişi söyler; başlığın altında sonra gelen öne geçer. Tek etiketli cümlesi olan köylü öteki soruda etiketsiz cümle kullanır. Bir köylüye bir başlıktan en çok iki cümle düşer.
+- Cümle hangi soruya cevap olduğunu bilmez: "Kim olacak, Halil!" sözü "Halil için ne diyorlar?" sorusuna da düşebilir.
+- Modele cinsiyet ve yaş "You are an old woman." diye verilir. Meslek köylünün tanımında zaten vardır; dosyada başka bir meslek yazılırsa o da eklenir.

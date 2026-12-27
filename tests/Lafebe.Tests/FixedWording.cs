@@ -120,4 +120,42 @@ internal static class FixedWording
     public static readonly Wording Turkish = new TurkishWording(VillagerLines.Parse(TurkishLines, LineFile.Turkish));
     public static readonly Wording English = new EnglishWording(VillagerLines.Parse(EnglishLines, LineFile.English));
     public static readonly IReadOnlyList<Wording> All = new[] { Turkish, English };
+
+    public const string Villagers = """
+        Halil: erkek, fırıncı
+        Zeynep: kadın, genç
+        Rüstem: erkek, değirmenci
+        Nazlı: kadın
+        Cemal: erkek, yaşlı, muhtar
+        Duran: erkek, bekçi
+        Asiye: kadın, hancı
+        İdris: erkek, demirci
+        Veli: erkek, genç, çoban
+        Hatice: kadın, yaşlı, ebe
+        """;
+
+    /// <summary>The Turkish sentences with some that only fit certain villagers.</summary>
+    public static readonly string TaggedLines = TurkishLines.Replace("\r", "")
+        .Replace("[Bir şey duymadım]\n", """
+            [Bir şey duymadım]
+            (kadın) Ayol ben duymadım.
+            (erkek) Duymadım hemşerim.
+            (yaşlı, kadın) Duymadım yavrum.
+            (sessiz) Duymadım.
+            (bekçi) Gece bekliyorum, duymadım.
+
+            """.Replace("\r", ""))
+        .Replace("[Halil çalıyor, eminim]\n", """
+            [Halil çalıyor, eminim]
+            (sinirli) Halil! Çalan o!
+            (geveze) Duymadın mı? Halil çalıyor!
+            (sessiz) Halil çalıyor.
+
+            """.Replace("\r", ""));
+
+    public static readonly VillagerTags Tags = VillagerTags.Parse(Villagers);
+
+    /// <summary>With tags, and as the page has it right now: for what must be true whatever is in the files.</summary>
+    public static IReadOnlyList<Wording> AlsoWithTags => All.Concat(Wording.All)
+        .Append(new TurkishWording(VillagerLines.Parse(TaggedLines, LineFile.Turkish, Tags))).ToList();
 }

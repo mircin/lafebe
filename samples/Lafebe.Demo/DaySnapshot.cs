@@ -146,6 +146,6 @@ public sealed class DaySnapshot
             speech.Motive,
             claimId == story.Rumor && person.Id == story.RumorOwner,
             world.DescribeCharacter(person.Id),
-            world.DescribeOpenly(person.Id, person.PublicDescription));
+            world.DescribeOpenly(person.Id, VillagerTags.FromFile.Describe(person)));
     }
 }

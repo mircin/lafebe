@@ -3,69 +3,141 @@
 # To add a sentence, write a new line under the heading that fits. Every line is one sentence, without quotation marks.
 # You can change or delete any sentence, but leave at least one under every heading.
 # If you mention another villager under a heading about Halil, Duran or Asiye, mention the one from the heading too.
+# If only some villagers should say a sentence, start the line with tags in round brackets:
+#   (woman) Oh dear, I haven't heard a thing.   Only women say it.
+#   (old, hot-tempered) Go and bother others!   Only those who are both old and hot-tempered say it.
+#   I haven't heard anything.                   No tag, anybody can say it.
+# The tags: woman, man, old, young
+#   temper: hot-tempered, calm, talkative, quiet, proud, humble, stubborn, skeptical
+#   work: baker, miller, blacksmith, shepherd, headman, innkeeper, midwife, watchman, farmer, fisher, carpenter, tailor
+# The file koyluler.txt says who is a woman, old or a shepherd. The temper comes from the numbers of the villager by itself.
+# A villager uses sentences with fitting tags, or one without tags if there are none. Nobody says a sentence that fits
+# nobody. So leave a few sentences without tags under every heading. Brackets inside or at the end of a sentence are fine.
+#
 # Do not change the headings in square brackets. Lines that start with # and empty lines do not count.
 #
 # A villager always answers the same question with the same sentence. So your new sentence comes from one of them;
 # ask a few villagers to find out which. If you write many sentences, some may never be heard.
 # Save the file as UTF-8. To see the change, stop the demo and start it again.
 
-# Used by those who keep a secret, those who hide what they did and those who really heard nothing. So it has to
-# fit everybody and must not show that somebody hides something.
+# Used by those who keep a secret, those who hide what they did and those who really heard nothing. So no
+# sentence may show that somebody hides something.
 [I have not heard anything]
 I can't say I've heard anything.
 Nobody has said anything to me.
 I haven't heard a thing. Have you?
 I haven't heard anything. Why do you ask?
+(woman) Oh dear, I haven't heard a thing.
+(man) Haven't heard a thing, friend. What's going on?
+(old) Nobody has told me anything, my child.
+(old, woman) I haven't heard, dearie. Who said what?
+(young) Nope, haven't heard. Why, what happened?
+(hot-tempered) How should I know? I haven't heard anything!
+(talkative) Ooh, that never reached my ears! What happened? Do tell!
+(quiet) Haven't heard.
+(proud) Nobody brings gossip to me. I haven't heard anything.
+(baker) I've been at the oven since dawn. I haven't heard anything.
+(miller) Who can hear talk over the noise of the mill? I haven't heard anything.
+(blacksmith) Who can hear talk over the anvil? I haven't heard anything.
+(shepherd) I'm out with my sheep all day. Talk doesn't get that far.
+(headman) Nobody has come to me about anything.
+(innkeeper) There's always talk at an inn, but I haven't heard anything.
+(midwife) I run to births, not to gossip. I haven't heard anything.
+(watchman) I keep watch at night and sleep in the day. No talk gets to me.
 
 [I heard something but stay out of it]
 There is some talk, but I stay out of it.
 I did hear something, but I gave it no thought.
 People talk a lot here. I mind my own business.
+(woman) Oh, I heard this and that, but what's it to me, dear?
+(man) I heard some talk, friend, but I stay out of it.
+(old) There's always talk, my child. At my age I stay out of it.
+(young) Something's going on, but I'm not getting mixed up in it.
+(hot-tempered) I heard, so what? Leave me out of it!
+(quiet) I heard. I stay out of it.
+(shepherd) I have my sheep. I stay out of village talk.
+(headman) Something did reach my ears, but I don't act on mere talk.
 
 [They say Halil steals, I am not sure]
 They say Halil steals the bread, but I don't know if it's true.
 I heard that Halil takes the bread. I'm not sure.
 Halil is the bread thief, they say. Don't take my word for it.
+(woman) Oh dear, they say Halil steals the bread. I don't know if it's true.
+(old) They say Halil steals, my child. Whether it's true, I can't tell.
+(talkative) Wait till you hear this: Halil steals the bread, they say! If it's true, well, that I don't know.
+(quiet) They say Halil steals. I don't know.
 
 [Halil steals, I am sure]
 Halil steals the bread from the storehouse, just so you know.
 Halil is a thief. The bread from the storehouse goes to Halil.
 Let me tell you, it's Halil who steals the bread.
+(woman) Oh dear, didn't you know? Halil steals the bread.
+(hot-tempered) Who do you think? Halil! That's the bread thief!
+(talkative) You haven't heard yet? Halil steals the bread from the storehouse!
+(proud) I don't waste my words. Halil steals the bread.
+(quiet) Halil steals.
 
 [They say Halil is honest, I am not sure]
 They say Halil is honest. Maybe so, I can't tell.
 Some people call Halil honest. I can't make up my mind.
 Halil is honest, or so I heard. That's all I know.
+(old) They say Halil is honest, my child. I can't tell.
+(talkative) Some do call Halil honest, did you know? I can't make up my mind.
+(quiet) They say Halil is honest. I don't know.
 
 [Halil is honest, I am sure]
 Halil is honest and would never touch what belongs to others.
 I'll vouch for Halil. An honest soul.
 You won't easily find anyone as honest as Halil.
+(woman) Halil, a thief? Oh, come now, dear. Halil is honest.
+(old) Halil is honest, my child. I won't hear a word against Halil.
+(young) Halil's honest. No way Halil would do that.
+(hot-tempered) Not one word against Halil! Halil is honest!
+(blacksmith) Halil is as true as iron, and honest.
+(quiet) Halil is honest.
 
 [They say Duran steals, I am not sure]
 They say Duran steals the bread, but I don't know if it's true.
 I heard that Duran takes the bread. I'm not sure.
 Duran is the bread thief, they say. Don't take my word for it.
+(woman) Oh dear, they say Duran steals the bread. I don't know if it's true.
+(old) They say Duran steals, my child. Whether it's true, I can't tell.
+(talkative) Wait till you hear this: Duran steals the bread, they say! If it's true, well, that I don't know.
+(quiet) They say Duran steals. I don't know.
 
 [Duran steals, I am sure]
 Duran steals the bread from the storehouse, just so you know.
 You know Duran, the night watchman? That's the bread thief.
 Let me tell you, it's Duran who steals the bread.
+(woman) Oh dear, didn't you know? Duran steals the bread.
+(hot-tempered) Who do you think? Duran! That's the bread thief!
+(talkative) You haven't heard yet? Duran steals the bread from the storehouse!
+(proud) I don't waste my words. Duran steals the bread.
+(quiet) Duran steals.
 
 [They say Asiye is leaving, I am not sure]
 They say Asiye is thinking of selling the inn and leaving. I don't know if it's true.
 I heard that Asiye may sell the inn and leave the village. I'm not sure.
 There is talk that Asiye wants to sell the inn. Don't take my word for it.
+(woman) Oh dear, they say Asiye wants to sell the inn and leave. I don't know if it's true.
+(old) They say Asiye may sell the inn and leave, my child. I can't tell.
+(talkative) Have you heard? Asiye is thinking of selling the inn and leaving, they say! If there's anything to it, I don't know.
+(quiet) They say Asiye may leave and sell the inn. I don't know.
 
 [Asiye is leaving, I am sure]
 Asiye is thinking of selling the inn and leaving the village.
 Haven't you heard? Asiye is thinking of selling the inn and moving away.
 Let me tell you, Asiye is thinking of selling the inn and leaving.
+(woman) Oh dear, Asiye is thinking of selling the inn and leaving.
+(young) Asiye's thinking of selling the inn and moving away.
+(talkative) Shall I tell you something? Asiye is thinking of selling the inn and leaving!
+(quiet) Asiye is thinking of leaving. And of selling the inn.
 
 [Halil speaking: I am honest]
 I'm honest. I would never touch what belongs to others.
 I have never cheated anybody, and the whole village knows it.
 My conscience is clear. I never stole a thing.
+(baker) I bake my bread by the sweat of my brow. I don't steal anybody else's.
 
 # The sentences under the next three headings are never said alone; another sentence follows.
 [They call Halil a thief, that is a lie]
