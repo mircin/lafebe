@@ -366,6 +366,15 @@ Deneme (2026-12-27, `qwen3.5:4b`, dört köylü, Türkçe sorular, cevaplar elle
 
 Claude'un önerisi, onaylanmadı: soru, köylünün bilmediği ya da sakladığı bir söze aitse "duymadım" cevabını model değil kod versin. Böylece yanlış onay, cümlenin doğru eşlendiği her durumda engellenir.
 
+Uygulama kapsamı (2026-12-27). Proje sahibi "Ollama ve API anahtarıyla serbest konuşma, sahte modelle test" dedi; ayrıntılar Claude'un önerisidir ve yukarıdaki önerilerle çelişirse bunlar geçerlidir:
+- **Ne denileceğine motor karar verir, model yalnız söyler.** Cümle bir sözle ilgiliyse cevap bölüm 18'deki gibi seçilir. "Duymadım" cevabını her zaman kod verir, model çağrılmaz. Öteki cevaplarda model, seçilmiş cevabı köylünün ağzından yeniden söyler.
+- **Model sırrı da yalanı da görmez.** Cevap isteğine giren metinde yalnız köylünün açıkça söyleyeceği şeyler bulunur. Bir şeyi sakladığı, yalan söylediği ya da neden sustuğu yazmaz. Motora bunun için yeni, yalnız ekleme yapan bir metin verilir; `DescribeCharacter` değişmez. Tanım cümlesi sır taşıyorsa demo sırsız olanını verir.
+- **Söz söylemek** yalnız "Senin fısıltın"da köye işlenir ve günde bir fısıltı kuralına uyar. İftira ve sır hikâyeleri sabittir; orada köylü cevap verir, köy değişmez ve bu ziyaretçiye söylenir. İşlemeden önce onay istenir.
+- **Hiçbir söze uymayan cümle** (selam, hal hatır) modele aynı açık metinle gider.
+- **Model yoksa, geç kalırsa ya da saçmalarsa** demo çalışmayı sürdürür: anlaşılır bir uyarı verir, söz biliniyorsa hazır cümleyle cevaplar.
+- Bağlantı OpenAI uyumlu sohbet adresidir; Ollama da bunu destekler. Anahtar yalnız verilen adrese gider, kaydedilmez, ekrana ve hataya yazılmaz.
+- Sızıntı ölçümü ve README'ye sonuç yazmak gerçek modelle, ayrı bir adımda yapılır.
+
 ### 18. Yapay zekâsız konuşma
 Proje sahibinin kararları (2026-12-27):
 - Lafebe hem yapay zekâyla hem yapay zekâsız kullanılacak bir motor olur.
