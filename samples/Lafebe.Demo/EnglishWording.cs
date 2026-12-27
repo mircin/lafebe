@@ -145,9 +145,9 @@ public sealed class EnglishWording : Wording
     protected override IReadOnlyList<string> Unheard { get; } = new[]
     {
         "I can't say I've heard anything.",
-        "I don't know. Nobody has told me anything.",
+        "Nobody has said anything to me.",
         "I haven't heard a thing. Have you?",
-        "No idea. You could ask somebody else."
+        "I haven't heard anything. Why do you ask?"
     };
 
     protected override IReadOnlyList<string> StaysOut { get; } = new[]

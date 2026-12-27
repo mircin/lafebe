@@ -6,7 +6,8 @@ namespace Lafebe.Tests;
 /// </summary>
 public static class ReadmeExample
 {
-    public static List<string> Play()
+    /// <param name="answer">The function in the example that finds the line of a character, to try it in other worlds.</param>
+    public static List<string> Play(out Func<KnowledgeWorld, Dictionary<string, string>, string, string, string> answer)
     {
         var output = new List<string>();
         // guide: start
@@ -38,20 +39,29 @@ public static class ReadmeExample
         }
         output.Add(world.DescribeCharacter("ben"));
 
-        foreach (string id in new[] { "anna", "ben", "cora" })
+        static string Answer(KnowledgeWorld world, Dictionary<string, string> lines, string personId, string claimId)
         {
-            Speech speech = world.WhatWouldSay(id, "inn_for_sale");
-            string line = "Anna wants to sell the inn.";
-            if (speech.Kind == SpeechKind.Silence)
-                line = "I have not heard anything about the inn.";
-            else if (speech.Kind == SpeechKind.Claim && world.GetBelief(id, "inn_for_sale").Stance == Stance.Undecided)
-                line = "They say Anna wants to sell the inn. I am not sure.";
-            output.Add($"{id}: {line}");
+            Speech speech = world.WhatWouldSay(personId, claimId);
+            if (speech.ClaimId == null)
+                return "I have not heard anything about that.";
+
+            // What they say is not always the claim you asked about.
+            string line = lines[speech.ClaimId];
+            if (world.GetBelief(personId, speech.ClaimId).Stance == Stance.Undecided)
+                line = "I am not sure, but I heard this: " + line;
+            if (speech.DeniedClaimId != null)
+                line = $"Some say: {lines[speech.DeniedClaimId]} That is wrong. {line}";
+            return line;
         }
+
+        var lines = new Dictionary<string, string> { ["inn_for_sale"] = "Anna wants to sell the inn." };
+        foreach (string id in new[] { "anna", "ben", "cora" })
+            output.Add($"{id}: {Answer(world, lines, id, "inn_for_sale")}");
 
         string saved = world.Save();
         KnowledgeWorld loaded = KnowledgeWorld.Load(saved);
         // guide: end
+        answer = Answer;
         output.Add(world.DescribeCharacter("ben"));
         output.Add(loaded.DescribeCharacter("ben"));
         return output;

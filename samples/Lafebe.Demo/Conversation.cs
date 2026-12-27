@@ -74,10 +74,12 @@ public static class Conversation
         KnowledgeWorld world = story.World;
         IReadOnlyList<string> claims = ClaimsOf(question);
 
-        // Liars stick to their lie; the others say what they believe most.
+        // Liars stick to their lie. Who asks for the thief gets a name before a good word for somebody else;
+        // apart from that the villagers say what they believe most.
         Speech? speech = claims.Select(claimId => world.WhatWouldSay(villagerId, claimId))
             .Where(speech => speech.ClaimId != null)
             .OrderByDescending(speech => speech.Kind == SpeechKind.Lie)
+            .ThenByDescending(speech => question == Question.Bread && speech.ClaimId != BreadStory.HalilIsHonest)
             .ThenByDescending(speech => world.GetBelief(villagerId, speech.ClaimId!).Strength)
             .FirstOrDefault();
         if (speech != null)
@@ -90,15 +92,19 @@ public static class Conversation
 
     /// <summary>
     /// Whether a silent villager can admit that they heard the claim. The engine does not say why somebody is silent,
-    /// so this is true only where it cannot be a secret or guilt: whoever believes a claim or cannot decide would tell it
-    /// if there were nothing to hide, and what the owner of a secret told them may have to stay one.
+    /// so this rules out what they may have to hide: an accusation against themselves that they do not reject, and a
+    /// secret that is their own or that its owner told them. All that is left is that they do not care or do not
+    /// believe it.
     /// </summary>
     private static bool StaysOutOf(VillageStory story, string villagerId, string claimId)
     {
         Belief belief = story.World.GetBelief(villagerId, claimId);
         return belief.Hearings.Count > 0
-            && (belief.Stance is Stance.Indifferent or Stance.Disbelieves)
+            && (belief.Stance == Stance.Disbelieves || !Accuses(claimId, villagerId))
             && villagerId != story.RumorOwner
             && belief.Hearings.All(hearing => hearing.FromId != story.RumorOwner);
     }
+
+    private static bool Accuses(string claimId, string villagerId) =>
+        (claimId, villagerId) is (BreadStory.HalilSteals, VillageData.Halil) or (BreadStory.DuranSteals, VillageData.Duran);
 }

@@ -100,6 +100,43 @@ public class ConversationTests
         Assert.True(unheard > 100 && secrets > 100 && guilt > 10, $"{unheard} {secrets} {guilt}");
     }
 
+    // And the other way round: who heard something and has nothing to hide never pretends otherwise.
+    [Fact]
+    public void Who_hides_nothing_never_claims_to_have_heard_nothing()
+    {
+        int heardAndSilent = 0;
+        foreach (Moment moment in Moments())
+        {
+            // The thief may hide everything about the bread; everybody else has nothing to hide in the stories about it.
+            var known = moment.Known.ToList();
+            bool hides = moment.Story is SecretStory
+                ? moment.PersonId == VillageData.Asiye || known[0].Belief.Hearings.Any(h => h.FromId == VillageData.Asiye)
+                : moment.PersonId == VillageData.Duran && moment.Question == Question.Bread;
+            if (hides || known.All(one => one.Belief.Hearings.Count == 0))
+                continue;
+
+            heardAndSilent += known.All(one => one.Speech.Kind == SpeechKind.Silence) ? 1 : 0;
+            Assert.True(moment.Answer.Kind != AnswerKind.Unheard, moment.ToString());
+        }
+        Assert.True(heardAndSilent > 50, $"{heardAndSilent}");
+    }
+
+    // Believing a good word without caring about it is a stance of its own in the engine.
+    [Theory]
+    [InlineData(BreadStory.HalilIsHonest)]
+    [InlineData(BreadStory.HalilSteals)]
+    public void Veli_admits_having_heard_whatever_was_whispered(string claimId)
+    {
+        var player = new StoryPlayer(StoryKind.Whisper);
+        player.Select(VillageData.Veli);
+        player.Ask(Question.Halil);
+        Assert.Equal(Answer.Unheard, player.Answer);
+
+        player.Whisper(claimId);
+
+        Assert.Equal(Answer.StaysOut, player.Answer);
+    }
+
     // The same person before and after: nothing about the answer shows that there is something to hide now.
     [Fact]
     public void The_thief_says_the_same_before_and_after_hearing_of_the_theft()
@@ -124,7 +161,8 @@ public class ConversationTests
         var staying = Moments().Where(moment => moment.Answer.Kind == AnswerKind.StaysOut).Select(moment =>
         {
             Assert.Null(moment.Answer.ClaimId);
-            Assert.Contains(moment.Known, one => one.Belief.Hearings.Count > 0 && one.Belief.Stance == Stance.Indifferent);
+            Assert.Contains(moment.Known, one => one.Belief.Hearings.Count > 0);
+            Assert.All(moment.Known, one => Assert.Equal(SpeechKind.Silence, one.Speech.Kind));
             return moment.PersonId;
         }).ToHashSet();
 
@@ -151,6 +189,7 @@ public class ConversationTests
     [Fact]
     public void The_answer_says_what_the_engine_says()
     {
+        int namesBeforeGoodWords = 0;
         var kinds = new HashSet<AnswerKind>();
         foreach (Moment moment in Moments())
         {
@@ -170,35 +209,53 @@ public class ConversationTests
             // Without lies, whoever sounds sure is sure, and nobody hides a firm belief behind a doubtful one.
             bool believes = moment.Story.World.GetBelief(moment.PersonId, moment.Answer.ClaimId!).Stance == Stance.Believes;
             Assert.True(moment.Answer.Kind == (believes ? AnswerKind.Sure : AnswerKind.Unsure), moment.ToString());
-            Assert.True(believes || told.All(one => one.Belief.Stance != Stance.Believes), moment.ToString());
+            // Who asks for the thief gets a name if there is one, even if the good word about Halil is believed more.
+            if (moment.Question == Question.Bread && told.Any(one => one.Speech.ClaimId != BreadStory.HalilIsHonest))
+            {
+                Assert.True(moment.Answer.ClaimId != BreadStory.HalilIsHonest, moment.ToString());
+                namesBeforeGoodWords += told.Any(one => one.Speech.ClaimId == BreadStory.HalilIsHonest) ? 1 : 0;
+                told.RemoveAll(one => one.Speech.ClaimId == BreadStory.HalilIsHonest);
+            }
+            believes = believes || told.All(one => moment.Story.World.GetBelief(moment.PersonId, one.Speech.ClaimId!).Stance != Stance.Believes);
+            Assert.True(believes, moment.ToString());
             int Strength(string claimId) => moment.Story.World.GetBelief(moment.PersonId, claimId).Strength;
             Assert.True(told.All(one => Strength(one.Speech.ClaimId!) <= Strength(moment.Answer.ClaimId!)), moment.ToString());
         }
         Assert.Equal(Enum.GetValues<AnswerKind>().ToHashSet(), kinds);
+        Assert.True(namesBeforeGoodWords > 10, $"{namesBeforeGoodWords}");
     }
 
     [Fact]
     public void A_lie_cannot_be_told_from_the_truth()
     {
-        var truths = new HashSet<Answer>();
-        var lies = new Dictionary<Answer, LieMotive>();
+        var lies = new HashSet<(string PersonId, Question Question, Answer Answer)>();
         var motives = new HashSet<LieMotive>();
         foreach (Moment moment in Moments())
         {
             var lie = moment.Known.Select(one => one.Speech).FirstOrDefault(speech => speech.Kind == SpeechKind.Lie);
             if (lie == null)
-            {
-                truths.Add(moment.Answer);
                 continue;
-            }
             motives.Add(lie.Motive);
-            lies[moment.Answer] = lie.Motive;
-            Assert.True(moment.Answer.Kind == AnswerKind.Sure, moment.ToString());
+            lies.Add((moment.PersonId, moment.Question, moment.Answer));
         }
 
-        // Every answer that is a lie is also given by somebody who means it, word for word if it is the same person.
+        // The same person who means it, here because of proof, says it word for word like that.
         Assert.Equal(3, motives.Count);
-        Assert.All(lies.Keys, answer => Assert.Contains(answer, truths));
+        Assert.All(lies, lie =>
+        {
+            Assert.Equal(BreadStory.HalilSteals, lie.Answer.ClaimId);
+            var story = new WhisperStory();
+            // The stubborn turn away the first time.
+            story.World.ShowProof(lie.PersonId, BreadStory.HalilSteals);
+            story.World.ShowProof(lie.PersonId, BreadStory.HalilSteals);
+            story.Whisper(lie.PersonId, BreadStory.HalilSteals);
+            Assert.Equal(SpeechKind.Claim, story.World.WhatWouldSay(lie.PersonId, BreadStory.HalilSteals).Kind);
+            Assert.Equal(Stance.Believes, story.World.GetBelief(lie.PersonId, BreadStory.HalilSteals).Stance);
+
+            Answer meant = Conversation.Ask(story, lie.PersonId, lie.Question);
+            Assert.All(Wording.All, words => Assert.Equal(
+                words.Reply(lie.PersonId, lie.Question, meant), words.Reply(lie.PersonId, lie.Question, lie.Answer)));
+        });
     }
 
     // Asking changes nothing
@@ -340,8 +397,8 @@ public class ConversationTests
 
     // Written here by hand: the choice may not depend on anything that is different the next time the page is opened.
     [Theory]
-    [InlineData(VillageData.Idris, "Haberim yok. Başkasına sor istersen.", "No idea. You could ask somebody else.")]
-    [InlineData(VillageData.Duran, "Bilmem, bana kimse bir şey anlatmadı.", "I don't know. Nobody has told me anything.")]
+    [InlineData(VillageData.Idris, "Ben bir şey duymadım, hayırdır?", "I haven't heard anything. Why do you ask?")]
+    [InlineData(VillageData.Duran, "Bana bir şey diyen olmadı.", "Nobody has said anything to me.")]
     [InlineData(VillageData.Nazli, "Ekmeği Halil çalıyor diyorlar ama doğru mu, bilmem.", "They say Halil steals the bread, but I don't know if it's true.")]
     public void The_sentences_are_the_same_whenever_the_page_is_opened(string id, string turkish, string english)
     {

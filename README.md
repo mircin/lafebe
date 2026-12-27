@@ -99,28 +99,36 @@ Yes, if they are dishonest and have a reason: to hide their own guilt, because t
 
 ## Can I use it without AI?
 
-Yes. Rumors, trust, secrets and lies are rules and never need a model. Ask what a character would say, and pick one of your own lines:
+Yes. Rumors, trust, secrets and lies are rules and never need a model. Write a line for every claim, and ask what a character would say:
 
 ```csharp
-foreach (string id in new[] { "anna", "ben", "cora" })
+static string Answer(KnowledgeWorld world, Dictionary<string, string> lines, string personId, string claimId)
 {
-    Speech speech = world.WhatWouldSay(id, "inn_for_sale");
-    string line = "Anna wants to sell the inn.";
-    if (speech.Kind == SpeechKind.Silence)
-        line = "I have not heard anything about the inn.";
-    else if (speech.Kind == SpeechKind.Claim && world.GetBelief(id, "inn_for_sale").Stance == Stance.Undecided)
-        line = "They say Anna wants to sell the inn. I am not sure.";
-    output.Add($"{id}: {line}");
+    Speech speech = world.WhatWouldSay(personId, claimId);
+    if (speech.ClaimId == null)
+        return "I have not heard anything about that.";
+
+    // What they say is not always the claim you asked about.
+    string line = lines[speech.ClaimId];
+    if (world.GetBelief(personId, speech.ClaimId).Stance == Stance.Undecided)
+        line = "I am not sure, but I heard this: " + line;
+    if (speech.DeniedClaimId != null)
+        line = $"Some say: {lines[speech.DeniedClaimId]} That is wrong. {line}";
+    return line;
 }
+
+var lines = new Dictionary<string, string> { ["inn_for_sale"] = "Anna wants to sell the inn." };
+foreach (string id in new[] { "anna", "ben", "cora" })
+    output.Add($"{id}: {Answer(world, lines, id, "inn_for_sale")}");
 ```
 
 ```text
-anna: I have not heard anything about the inn.
-ben: They say Anna wants to sell the inn. I am not sure.
+anna: I have not heard anything about that.
+ben: I am not sure, but I heard this: Anna wants to sell the inn.
 cora: Anna wants to sell the inn.
 ```
 
-Anna keeps the secret and answers like somebody who never heard of it, so the player cannot tell the difference. A `Speech` also says when an answer is a lie and why, and which accusation a character denies. Lafebe does not write the lines for you. The [demo](#try-the-demo) talks to the player this way.
+Anna keeps the secret and answers like somebody who never heard of it, so the player cannot tell the difference. `Speech` does not say why a character is silent, so characters who do not care or do not want to speak up get the same line. It does tell your game when an answer is a lie, and why; the line itself sounds as sure as any other. Lafebe does not write the lines for you. The [demo](#try-the-demo) talks to the player this way.
 
 ## Can I save the game?
 
@@ -169,7 +177,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
-**The rules.** `dotnet test` runs 706 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 710 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 

@@ -184,6 +184,7 @@ public abstract class Wording
         villagerId == VillageData.Halil && (claimId is BreadStory.HalilSteals or BreadStory.HalilIsHonest);
 
     // Several sentences each. They fit every question of the story and give no hint at why somebody says them.
+    // The first ones also have to sound right from the innkeeper about the inn and from Halil about Halil.
     protected abstract IReadOnlyList<string> Unheard { get; }
     protected abstract IReadOnlyList<string> StaysOut { get; }
     protected abstract IReadOnlyList<string> Unsure(string claimId);

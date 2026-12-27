@@ -47,10 +47,73 @@ public class GuideTests
         Assert.Equal(Example("ReadmeExample.cs"), Lines(string.Concat(Blocks(Readme, "csharp"))));
         Assert.True(Example("ReadmeExample.cs").Count() > 20);
 
-        List<string> output = ReadmeExample.Play();
+        List<string> output = ReadmeExample.Play(out _);
         Assert.Equal(string.Join("\n", output.SkipLast(2)) + "\n", string.Concat(Blocks(Readme, "text")));
         // The loaded world gives the same text as the saved one.
         Assert.Equal(output[^2], output[^1]);
+    }
+
+    // The function in the readme will be copied, so it has to be right for more than the three people there.
+    [Fact]
+    public void The_function_in_the_readme_finds_the_right_line_for_every_kind_of_speech()
+    {
+        ReadmeExample.Play(out var answer);
+        var lines = new Dictionary<string, string> { ["sale"] = "Anna sells the inn.", ["stay"] = "Anna stays.", ["theft"] = "Anna steals.", ["honest"] = "Anna is honest.", ["guest"] = "A guest steals." };
+        KnowledgeWorld World(Traits? ben = null)
+        {
+            var world = new KnowledgeWorld(seed: 1);
+            world.AddPerson("anna");
+            world.AddPerson("ben", ben);
+            world.AddPerson("cora");
+            world.AddClaim("sale", "inn", "anna", Tone.Bad);
+            world.AddClaim("stay", topicId: "inn");
+            world.AddContradiction("sale", "stay");
+            world.AddClaim("theft", "bread", "anna", Tone.Bad);
+            world.AddClaim("honest", "bread", "anna", Tone.Good);
+            world.AddClaim("guest", "bread");
+            world.AddContradiction("theft", "honest");
+            world.AddContradiction("theft", "guest");
+            world.SetTrust("ben", "cora", 50);
+            return world;
+        }
+        void Says(SpeechKind kind, string expected, KnowledgeWorld world, string claimId)
+        {
+            Assert.Equal(kind, world.WhatWouldSay("ben", claimId).Kind);
+            Assert.Equal(expected, answer(world, lines, "ben", claimId));
+        }
+
+        Says(SpeechKind.Silence, "I have not heard anything about that.", World(), "sale");
+
+        // Ben believes that Anna stays, heard that Anna sells, and must not say what they reject.
+        KnowledgeWorld denies = World(new Traits { Honesty = 90 });
+        denies.ShowProof("ben", "stay");
+        denies.Tell("cora", "ben", "sale", day: 1);
+        Says(SpeechKind.CounterClaim, "Some say: Anna sells the inn. That is wrong. Anna stays.", denies, "sale");
+
+        // Ben rejects the theft, but only passes on what they heard about a guest, without being sure of it.
+        KnowledgeWorld doubts = World();
+        doubts.ShowProof("ben", "honest");
+        doubts.Tell("cora", "ben", "theft", day: 1);
+        doubts.Tell("cora", "ben", "guest", day: 1);
+        Says(SpeechKind.CounterClaim, "Some say: Anna steals. That is wrong. I am not sure, but I heard this: A guest steals.", doubts, "theft");
+
+        KnowledgeWorld unsure = World();
+        unsure.Tell("cora", "ben", "sale", day: 1);
+        Says(SpeechKind.Claim, "I am not sure, but I heard this: Anna sells the inn.", unsure, "sale");
+
+        KnowledgeWorld sure = World();
+        sure.ShowProof("ben", "sale");
+        sure.Tell("cora", "ben", "sale", day: 1);
+        Says(SpeechKind.Claim, "Anna sells the inn.", sure, "sale");
+
+        // A lie sounds sure, whichever of the two claims it is about.
+        KnowledgeWorld lies = World(new Traits { Honesty = 10 });
+        lies.SetAffection("ben", "anna", 0);
+        lies.ShowProof("ben", "honest");
+        lies.Tell("cora", "ben", "theft", day: 1);
+        lies.Tell("cora", "ben", "honest", day: 1);
+        Says(SpeechKind.Lie, "Anna steals.", lies, "theft");
+        Says(SpeechKind.Lie, "Anna steals.", lies, "honest");
     }
 
     [Fact]

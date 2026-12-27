@@ -193,9 +193,9 @@ public sealed class TurkishWording : Wording
     protected override IReadOnlyList<string> Unheard { get; } = new[]
     {
         "Valla benim kulağıma bir şey gelmedi.",
-        "Bilmem, bana kimse bir şey anlatmadı.",
+        "Bana bir şey diyen olmadı.",
         "Hiç duymadım. Sen bir şey mi duydun?",
-        "Haberim yok. Başkasına sor istersen."
+        "Ben bir şey duymadım, hayırdır?"
     };
 
     protected override IReadOnlyList<string> StaysOut { get; } = new[]
