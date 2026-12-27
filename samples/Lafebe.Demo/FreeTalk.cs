@@ -49,13 +49,17 @@ public sealed class FreeTalk
     /// <summary>Where and in which language a sentence was said. An answer that comes later belongs only there.</summary>
     private sealed record Turn(object Moment, string VillagerId, Wording Words, CancellationTokenSource Cancel);
 
-    public FreeTalk(StoryPlayer player, TimeSpan? patience = null)
+    public FreeTalk(StoryPlayer player, TimeSpan? patience = null, TimeSpan? pause = null)
     {
         _player = player;
         _patience = patience ?? Patience;
+        Asked = new SpokenAnswer(player, _patience, pause);
     }
 
     public bool IsConnected => _model != null;
+
+    /// <summary>The answer to the question chosen with a button, in the words of the same model.</summary>
+    public SpokenAnswer Asked { get; }
 
     /// <summary>The last sentence and what came of it; null if there is nothing to show.</summary>
     public Exchange? Exchange { get; private set; }
@@ -65,6 +69,7 @@ public sealed class FreeTalk
     {
         Stop();
         _model = model;
+        Asked.Use(model);
     }
 
     /// <summary>Forgets the model and its key.</summary>
@@ -72,6 +77,7 @@ public sealed class FreeTalk
     {
         Stop();
         _model = null;
+        Asked.Use(null);
     }
 
     /// <summary>Gives up what is going on and shows nothing.</summary>
@@ -233,6 +239,7 @@ public sealed class FreeTalk
     {
         Stop();
         _player.StopAsking();
+        Asked.Stop();
         return _turn = new Turn(_player.Moment, _player.SelectedId, words, new CancellationTokenSource());
     }
 
@@ -243,33 +250,30 @@ public sealed class FreeTalk
     {
         // Everything about the villager is looked up while it is certain that the right one is shown.
         VillagerSnapshot villager = _player.Selected;
-        string? prepared = null;
+        Exchange = Exchange! with { NotTold = notTold };
         if (meaning.Question is Question asked)
         {
             Answer answer = meaning.NothingHeard ? Demo.Answer.Unheard : _player.Today.Ask(turn.VillagerId, asked);
-            prepared = turn.Words.Reply(turn.VillagerId, asked, answer);
-            if (answer.Kind == AnswerKind.Unheard || meaning.Exactly || OwnRumor.IsOwn(answer.ClaimId))
+            string said = turn.Words.Reply(turn.VillagerId, asked, answer);
+            // The rest is never left to the model: it could agree with the visitor or admit that there is a secret.
+            if (!meaning.Exactly && ClaimVoice.CanWord(turn.VillagerId, answer))
             {
-                // Never left to the model: it could agree with the visitor or admit that there is a secret. And what the
-                // visitor made up stays word for word the same, which nothing here could check in other words.
-                Exchange = Exchange! with { IsWaiting = false, Reply = prepared, NotTold = notTold };
-                return;
+                try
+                {
+                    said = await Asked.Say(new AnswerKey(turn.VillagerId, asked, answer, turn.Words), turn.Cancel.Token);
+                }
+                catch (ModelException)
+                {
+                    // The prepared sentence says the same.
+                }
             }
-        }
-
-        // Kept ready in case the model fails.
-        Exchange = Exchange! with { NotTold = notTold };
-        string reply;
-        try
-        {
-            string sentence = Exchange.Sentence;
-            reply = await Patiently(turn, cancel => VillagerVoice.Speak(_model!, villager, turn.Words, sentence, prepared, cancel));
-        }
-        catch (ModelException problem) when (IsCurrent(turn))
-        {
-            Exchange = Exchange with { IsWaiting = false, Reply = prepared, Trouble = problem.Trouble };
+            if (IsCurrent(turn))
+                Exchange = Exchange with { IsWaiting = false, Reply = said };
             return;
         }
+
+        string sentence = Exchange.Sentence;
+        string reply = await Patiently(turn, cancel => VillagerVoice.Speak(_model!, villager, turn.Words, sentence, cancel));
         if (IsCurrent(turn))
             Exchange = Exchange with { IsWaiting = false, Reply = reply };
     }
@@ -291,16 +295,18 @@ public sealed class FreeTalk
         }
     }
 
+    private Task<T> Patiently<T>(Turn turn, Func<CancellationToken, Task<T>> request) => Patiently(_patience, turn.Cancel.Token, request);
+
     /// <summary>Waits no longer than allowed, also for a model that does not listen when it is told to stop.</summary>
-    private async Task<T> Patiently<T>(Turn turn, Func<CancellationToken, Task<T>> request)
+    internal static async Task<T> Patiently<T>(TimeSpan patience, CancellationToken cancel, Func<CancellationToken, Task<T>> request)
     {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(turn.Cancel.Token);
-        limit.CancelAfter(_patience);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(patience);
         try
         {
             return await request(limit.Token).WaitAsync(limit.Token);
         }
-        catch (OperationCanceledException) when (!turn.Cancel.IsCancellationRequested)
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
         {
             throw new ModelException(ModelTrouble.TooSlow);
         }

@@ -38,12 +38,31 @@ public class FreeTalkTests
             return _voice(message);
         }
 
-        /// <summary>Says exactly the prepared line, or a greeting.</summary>
-        public static Task<string> Repeat(string message) => Task.FromResult(PreparedIn(message) ?? "Hoş geldin.");
+        /// <summary>Tells the claim it was given with the attitude it was given, or greets.</summary>
+        public static Task<string> Repeat(string message) => Task.FromResult(Told(message) ?? "Hoş geldin.");
     }
 
-    private static string? PreparedIn(string message) =>
-        Regex.Match(message, "^Your answer is: \"(.*)\"$", RegexOptions.Multiline) is { Success: true } match ? match.Groups[1].Value : null;
+    /// <summary>What a good model makes of a request to tell a claim; null for small talk.</summary>
+    internal static string? Told(string message)
+    {
+        if (ClaimIn(message) is not string claim)
+            return null;
+        string attitude = Regex.Match(message, "^(Tavrın|Your attitude): (.*)$", RegexOptions.Multiline).Groups[2].Value;
+        return attitude switch
+        {
+            "İnanıyor" => $"Haberin olsun, {claim}.",
+            "Emin değil" => $"{claim} diyorlar ama doğru mu bilmem.",
+            "İnanmıyor" => $"Güya {claim}. Güldürme beni.",
+            "believes it" => $"Just so you know, {claim}.",
+            "is not sure" => $"They say {claim}, but I don't know if it's true.",
+            "does not believe it" => $"{claim}? Don't make me laugh.",
+            _ => throw new ArgumentException(message)
+        };
+    }
+
+    /// <summary>The claim in a request to tell one.</summary>
+    internal static string? ClaimIn(string message) =>
+        Regex.Match(message, "^(Laf|Gossip): (.*)$", RegexOptions.Multiline) is { Success: true } match ? match.Groups[2].Value : null;
 
     private static string Act(string act, string about) => $"{{\"act\":\"{act}\",\"about\":\"{about}\"}}";
 
@@ -126,8 +145,11 @@ public class FreeTalkTests
                 foreach (var (instructions, message) in model.Speaking)
                 {
                     requests++;
-                    string prepared = PreparedIn(message) ?? "";
-                    string rest = instructions + "\n" + message.Replace(Greeting, "").Replace($"\"{prepared}\"", "");
+                    string told = ClaimIn(message) is string claim ? claim : "-";
+                    string rest = instructions + "\n" + message.Replace(Greeting, "").Replace(told, "");
+                    // Telling a claim needs nothing else about the villager.
+                    if (told != "-")
+                        Assert.DoesNotContain(player.Selected.OpenText, instructions + message);
                     foreach (string claimId in player.Claims.Where(claimId => !said.Contains(claimId)))
                     {
                         Assert.DoesNotContain(English.Sentence(claimId), rest);
@@ -228,16 +250,18 @@ public class FreeTalkTests
 
             Answer answer = player.Today.Ask(player.SelectedId, question);
             string prepared = Turkish.Reply(player.SelectedId, question, answer);
-            Assert.Equal(new Exchange("Doğru mu bu?", Reply: prepared), talk.Exchange);
-            if (answer.Kind == AnswerKind.Unheard)
+            if (!ClaimVoice.CanWord(player.SelectedId, answer))
             {
-                unheard++;
+                unheard += answer.Kind == AnswerKind.Unheard ? 1 : 0;
                 Assert.Empty(model.Speaking);
+                Assert.Equal(new Exchange("Doğru mu bu?", Reply: prepared), talk.Exchange);
             }
             else
             {
                 spoken++;
-                Assert.Equal(prepared, PreparedIn(Assert.Single(model.Speaking).Message));
+                string message = Assert.Single(model.Speaking).Message;
+                Assert.Equal(Turkish.Sentence(answer.ClaimId!).TrimEnd('.'), ClaimIn(message));
+                Assert.Equal(new Exchange("Doğru mu bu?", Reply: Told(message)), talk.Exchange);
             }
         }
         Assert.True(unheard > 100 && spoken > 100, $"{unheard} {spoken}");
@@ -251,7 +275,7 @@ public class FreeTalkTests
         await talk.Say(Greeting, Turkish);
 
         Assert.Equal(new Exchange(Greeting, Reply: "Hoş geldin, buyur otur."), talk.Exchange);
-        Assert.Null(PreparedIn(Assert.Single(model.Speaking).Message));
+        Assert.Null(ClaimIn(Assert.Single(model.Speaking).Message));
         Assert.Contains("Answer in Turkish", model.Speaking[0].Instructions);
     }
 
@@ -790,7 +814,7 @@ public class FreeTalkTests
         var (_, talk) = With(new FakeModel(() => Act("ask", "A"), _ => throw new ModelException(trouble)));
         await talk.Say("Halil mi?", Turkish);
         string prepared = Turkish.Reply(VillageData.Nazli, Question.Bread, new StoryPlayer().Today.Ask(VillageData.Nazli, Question.Bread));
-        Assert.Equal(new Exchange("Halil mi?", Reply: prepared, Trouble: trouble), talk.Exchange);
+        Assert.Equal(new Exchange("Halil mi?", Reply: prepared), talk.Exchange);
 
         (_, talk) = With(new FakeModel(() => Act("none", ""), _ => throw new ModelException(trouble)));
         await talk.Say(Greeting, Turkish);
@@ -806,8 +830,12 @@ public class FreeTalkTests
     {
         var (_, talk) = With(new FakeModel(Act("ask", "A"), "I have not heard about that."));
         await talk.Say("Halil mi?", Turkish);
-        Assert.Equal(ModelTrouble.Nonsense, talk.Exchange!.Trouble);
-        Assert.Contains("Halil", talk.Exchange.Reply);
+        string prepared = Turkish.Reply(VillageData.Nazli, Question.Bread, new StoryPlayer().Today.Ask(VillageData.Nazli, Question.Bread));
+        Assert.Equal(new Exchange("Halil mi?", Reply: prepared), talk.Exchange);
+
+        (_, talk) = With(new FakeModel(Act("none", ""), "I have not heard about that."));
+        await talk.Say(Greeting, Turkish);
+        Assert.Equal(new Exchange(Greeting, Trouble: ModelTrouble.Nonsense), talk.Exchange);
     }
 
     // Also when the model does not listen to being told to stop.
@@ -817,9 +845,12 @@ public class FreeTalkTests
         var never = new TaskCompletionSource<string>();
         var (_, talk) = With(new FakeModel(() => Act("ask", "A"), _ => never.Task), patience: TimeSpan.FromMilliseconds(30));
         await talk.Say("Halil mi?", Turkish);
-
-        Assert.Equal(ModelTrouble.TooSlow, talk.Exchange!.Trouble);
+        Assert.Null(talk.Exchange!.Trouble);
         Assert.NotNull(talk.Exchange.Reply);
+
+        (_, talk) = With(new FakeModel(() => Act("none", ""), _ => never.Task), patience: TimeSpan.FromMilliseconds(30));
+        await talk.Say(Greeting, Turkish);
+        Assert.Equal(new Exchange(Greeting, Trouble: ModelTrouble.TooSlow), talk.Exchange);
     }
 
     [Theory]

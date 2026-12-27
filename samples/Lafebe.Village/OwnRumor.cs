@@ -79,7 +79,10 @@ namespace Lafebe.Village
         /// <summary>Whether a claim comes from the visitor or says that something of theirs is a lie.</summary>
         public static bool IsOwn(string? claimId) => TryRead(claimId, out _, out _, out _);
 
-        /// <summary>One line without control characters, invisible signs, backslashes and double quotation marks.</summary>
+        /// <summary>
+        /// One line without control characters, invisible signs, backslashes and double quotation marks, and without
+        /// "they say" around it. Every rumor comes through here, however it was entered.
+        /// </summary>
         public static string Plain(string text)
         {
             var plain = new StringBuilder();
@@ -95,7 +98,7 @@ namespace Lafebe.Village
                 else if (sign != '\\' && char.GetUnicodeCategory(sign) != System.Globalization.UnicodeCategory.Format)
                     plain.Append(sign);
             }
-            return plain.ToString().Trim();
+            return Hearsay.Without(plain.ToString().Trim());
         }
 
         /// <summary>

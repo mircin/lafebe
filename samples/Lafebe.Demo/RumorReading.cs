@@ -181,7 +181,7 @@ public static class RumorReading
         if (!names.Contains(listenerId) || !certain.IsSubsetOf(names)
             || names.Any(id => id != listenerId && !certain.Contains(id) && !possible.Contains(id)))
             return false;
-        sentence = Understanding.WithoutAsides(sentence);
+        sentence = OwnRumor.Plain(Understanding.WithoutAsides(sentence));
         List<string> before = Words(sentence), after = Words(text);
         return Covers(before, after) && Covers(after, before) && Negations(sentence) == Negations(text);
     }
@@ -189,6 +189,9 @@ public static class RumorReading
     private static readonly Regex Negation = new(
         @"(?<!\p{L})(değil\p{L}*|yok\p{L}*|not|no|never)(?!\p{L})|n['’]t(?!\p{L})|(?<=\p{L})(m[ıiuü]yor|m[ae](z|d[ıi]|m[ıi]ş|yaca|yece))",
         RegexOptions.CultureInvariant);
+
+    /// <summary>Whether a word says "not", by itself or by its ending.</summary>
+    internal static bool Negates(string word) => Negations(word) > 0;
 
     private static int Negations(string text) => Negation.Matches(Understanding.InTurkishSmallLetters(text)).Count;
 

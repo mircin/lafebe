@@ -125,7 +125,7 @@ public abstract class Wording
 
     protected abstract string StoryShort(string claimId);
 
-    private static string WithoutStop(string text) => text.EndsWith('.') && !text.EndsWith("..") ? text[..^1] : text;
+    internal static string WithoutStop(string text) => text.EndsWith('.') && !text.EndsWith("..") ? text[..^1] : text;
 
     // People
     public abstract string Name(string personId);
@@ -325,7 +325,6 @@ public abstract class Wording
     public abstract string SomethingElse { get; }
     public abstract string Explain(NotTold reason);
     public abstract string Explain(ModelTrouble trouble);
-    public abstract string PreparedInstead { get; }
     public abstract string NoReplyNow { get; }
 
     /// <summary>The visitor may have wanted to tell something, and for that no model is needed.</summary>

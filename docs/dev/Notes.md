@@ -517,3 +517,11 @@ Aşağıdakiler Claude'un önerisidir:
 - Süzgeç: bugünkü `Clean` kuralları, artı tanıklık iddiası ("gördüm") ve tavrın tersi reddedilir.
 - Aynı gün, aynı köylü, aynı soru için cevap saklanır; model yeniden çağrılmaz.
 - Yapay zekâ yokken de çift "diyorlar" olmamalı: ziyaretçinin lafının sonundaki "diyorlar", "diyolar", "deniyor", baştaki "They say" gibi aktarma sözü laf alınırken atılır. Lafın gerisi değişmez.
+
+Uygulanan (iş 23, kararlar Claude'un önerisidir):
+- İstek `ClaimVoice.cs`, iki dilin sözleri ve süzgeç kalıpları `VoiceWords.cs`, düğmelerin beklemesi ve saklanan cevaplar `SpokenAnswer.cs` içinde. Serbest konuşma aynı yolu kullanır. Modele giden metin yalnız köylü, soru, cevap ve dilden kurulur; `OpenText` gitmez.
+- Örnekler köylünün huyuna, hitabına ve sırasına göre değişir. Konuları değirmendir; laf değirmenle ilgiliyse köprüdür. Örnek konusunun geçtiği cevap reddedilir.
+- Süzgeç lafın kendi sözlerini saymaz. Emin olmadığında reddeder; o zaman hazır cümle görünür. "Bana Cemal söyledi" gibi uydurma kaynak da reddedilir.
+- Cevap; köylü, soru, dil ve söylenecek şey aynı kaldıkça saklanır. Yani başka bir günde de aynı şeyi söyleyecekse model yeniden çağrılmaz. Model değişince saklananlar silinir. Başarısız cevap için model ancak düğmeye yeniden basılınca çağrılır.
+- Soru açıkken başka köylü ya da gün seçilirse model 0,4 saniye sonra çağrılır; hızlı gezerken istek birikmez.
+- Aktarma sözünü `Hearsay.cs` atar, bütün yollar `OwnRumor.Plain` üzerinden geçer. "Cemal'e hırsız diyorlar" ve "Buraya Deli Dere derler" gibi laflar olduğu gibi kalır, çünkü söz atılınca anlam kaybolur. Bu laflarda hazır cümlede çift "diyorlar" çıkabilir.
