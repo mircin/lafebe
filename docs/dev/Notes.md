@@ -356,3 +356,6 @@ Deneme (2026-12-27, `qwen3.5:4b`, dört köylü, Türkçe sorular, cevaplar elle
 - Çıkarmak, oyuncunun sorusunu onaylamayı engellemiyor. "Hanı satıyormuşsun, doğru mu?" sorusuna Asiye iki denemede de "evet" deyip ekmekten söz etti. Cevabı yazan istekte bu ayrıca ele alınmalı.
 - Köylünün tanım cümlesi de sır taşıyabilir: Duran'ın hırsız olduğu tanımında yazıyor. Yalnız sözü çıkarmak yetmez, demodaki tanımdan da çıkmalı.
 - Bu modelin Türkçesi demo için yetersiz: cümleler bozuk, köylü bazen kendi rolünü karıştırıyor. Büyük bir modelle ve İngilizce cevapla denenmedi.
+- Aynı 12 soru, sırrın çıkarıldığı metinle ve "yazılı olmayan iddiayı onaylama" kuralı eklenerek `gemma3:4b` modeline de birer kez soruldu. Kural yetmedi: Asiye hanı sattığını yine onayladı, Hatice "fısıltılar duydum" dedi. Model ayrıca sık sık İngilizceye kaydı.
+
+Claude'un önerisi, onaylanmadı: soru, köylünün bilmediği ya da sakladığı bir söze aitse "duymadım" cevabını model değil kod versin. Böylece yanlış onay, cümlenin doğru eşlendiği her durumda engellenir.
