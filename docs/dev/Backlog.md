@@ -3,6 +3,7 @@
 İlk sürümün işleri bitti; sıradaki işi proje sahibi seçer.
 
 **İlk sürümden sonra:**
+- **Köylülerle konuşma (iş 17):** kapsam `Notes.md` içinde; önce küçük modellerle deneme yapılacak.
 - **Gruplaşma:** köyü taraflara bölen mekanik. Proje sahibi şimdilik karmaşık buldu ve sonraya bıraktı (2026-12-26). Fikirler ve açık soru aşağıda, "Güven ölçümü ve gruplaşma" başlığında.
 
 ## Köy denemesinden açık konular (2026-12-26)

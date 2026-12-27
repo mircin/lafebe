@@ -334,3 +334,17 @@ Proje sahibi README'deki eksiklerin hepsinin giderilmesini istedi; aşağıdaki 
 - **Hız:** 10, 100, 300 ve 1000 kişilik dünyalarda ölçülür; README ölçülen sayıları, ölçüm koşuluyla birlikte söyler. Ölçümü herkes tek komutla yineleyebilir. Sonuçlar ve davranış değişmez.
 - **NuGet:** paket yayına hazırdır, içinde bilgisayar yolu taşımaz. Yayın proje sahibinin hesabıyla yapılır.
 - Bir ortamda gerçekten çalıştırılmadan "çalışır" denmez.
+
+### 17. Köylülerle konuşma
+Proje sahibinin kararları (2026-12-27):
+- Demoda köylüyle gerçekten konuşulur. Model hem yerel (Ollama) hem de deneyenin kendi API anahtarıyla çalışabilir.
+- Köylü, oyuncunun serbestçe yazdığı cümleyi anlar: cümle köydeki bilinen bir sözü anlatıyorsa köylü onu duymuş sayılır ve yayabilir.
+- Cevaplar sayfanın dilindedir. Modele verilen karakter metni İngilizce kalır.
+- Modelin karaktere bilmediği bir şeyi söyletip söyletmediği ölçülür, kötü sonuç da README'ye yazılır.
+
+Aşağıdaki ayrıntılar Claude'un önerisidir, onaylanmadı:
+- Motora AI ve ağ girmez; sohbet yalnız demodadır. Kapalıyken demo bugünkü gibi internetsiz çalışır.
+- İki seçenek tek bağlantı biçimiyle desteklenir: adres, model adı, isteğe bağlı anahtar. Anahtar yalnız sayfa açıkken bellekte durur, kaydedilmez.
+- Bir mesaj iki ayrı istektir. Birincisi cümleyi bilinen sözlerden biriyle eşler ya da "hiçbiri" der; soru sormak söylemek sayılmaz. İkincisi köylünün cevabını yazar ve yalnız onun karakter metnini görür, bütün sözlerin listesini görmez.
+- Eşleşen söz köye işlenmeden önce oyuncuya gösterilir ve onayı istenir, çünkü küçük model yanlış anlayabilir.
+- Kodlamadan önce iki küçük modelle Türkçe konuşma ve cümle eşleme denenir.
