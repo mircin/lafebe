@@ -215,12 +215,54 @@ public class ClaimVoiceTests
     [InlineData("Veli peygamber olmuş", AnswerKind.Unsure, "They say Veli peygamber olmuş, I don't know.", false)]
     [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Yok canım, Veli peygamber falan olmamış.", true)]
     [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Güya Veli peygamber olmuş ama doğru.", false)]
-    [InlineData("Cemal'in kedisi üç gündür kayıp", AnswerKind.Sure, "Cemal'in kedisi üç gündür ortada yok beyim.", true)]
+    [InlineData("Cemal'in kedisi üç gündür kayıp", AnswerKind.Sure, "Cemal'in kedisi üç gündür ortada yok beyim.", false)]
     [InlineData("Cemal'in kedisi üç gündür kayıp", AnswerKind.Sure, "Cemal'in kedisi üç gündür kayıp, bilmiyor muydun?", true)]
     [InlineData("Cemal'in kedisi üç gündür kayıp", AnswerKind.Sure, "Cemal'in kedisi üç gündür kayıp değil.", false)]
     [InlineData("Cemal'in kedisi üç gündür kayıp", AnswerKind.Sure, "Cemal'in kedisi üç gündür kayıp, bana Cemal söyledi.", false)]
     [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil ekmek çalıyor diyorlar, görmedim ki bileyim.", true)]
     [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil ekmek çalmıyor, bilmem.", false)]
+    // Whoever believes it says "not" as often as the rumor does.
+    [InlineData("Cemal köyün parasını yiyor", AnswerKind.Sure, "Cemal köyün parasını yemiyor.", false)]
+    [InlineData("Cemal köyün parasını yiyor", AnswerKind.Sure, "Cemal köyün parasını yiyor, görmüşlüğüm var.", false)]
+    [InlineData("Cemal köyün parasını yiyor", AnswerKind.Sure, "Cemal köyün parasını yiyor, gözümle gördüm.", false)]
+    [InlineData("Cemal köyün parasını yiyor", AnswerKind.Sure, "Haberin olsun kardeş, Cemal köyün parasını yiyormuş.", true)]
+    [InlineData("Cemal köyün parasını yiyor", AnswerKind.Sure, "Cemal köyün parasına el uzatmaz.", false)]
+    [InlineData("Cemal köyün parasını yiyor", AnswerKind.Sure, "Cemal köyün parasını mı yiyormuş?", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Sure, "Veli peygamber olmuş diye bir şey yok.", false)]
+    [InlineData("Veli kızıyla konuşuyor", AnswerKind.Sure, "Veli kızıyla konuşmuyor.", false)]
+    [InlineData("Veli kızıyla konuşmuyor", AnswerKind.Sure, "Bilmez misin, Veli kızıyla konuşmuyor.", true)]
+    [InlineData("Veli kızıyla konuşmuyor", AnswerKind.Sure, "Haberin olsun, Veli kızıyla konuşuyor.", false)]
+    [InlineData("Hatice altın gömüyor", AnswerKind.Sure, "Öyle beyim, Hatice altın gömüyor.", true)]
+    [InlineData("Cemal evleniyor", AnswerKind.Sure, "Duydun mu, Cemal evleniyormuş!", true)]
+    [InlineData("Cemal evleniyor", AnswerKind.Sure, "Cemal evleniyor dediler ama asılsız.", false)]
+    [InlineData("Hatice cadıymış", AnswerKind.Impossible, "Hatice mi cadıymış? Kadıncağız ebe, ebe!", true)]
+    [InlineData("Hatice cadıymış", AnswerKind.Impossible, "Hatice cadıymış diyorlar, bu köyün ağzı torba değil ki büzesin.", true)]
+    [InlineData("Cemal evleniyor", AnswerKind.Unsure, "Cemal evleniyormuş ama kulaktan dolma.", true)]
+    // There are many ways to laugh at a rumor.
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş, öyle mi? Hadi oradan!", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş ha! Akıl var mantık var.", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş diyorlar, pes doğrusu.", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli'den peygamber mi olurmuş!", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Çoban Veli nasıl peygamber olsun beyim?", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuşmuş, hah!", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Ne peygamberi beyim, Veli koyunlarını sayamıyor.", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamberse ben de padişahım.", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş diyenin aklına şaşarım.", true)]
+    [InlineData("Cemal ejderha beslemiş", AnswerKind.Impossible, "Cemal ejderha beslemiş ha, tavuklarına baksın o!", true)]
+    [InlineData("Cemal ejderha beslemiş", AnswerKind.Impossible, "Eminim uyduruyorlar, Cemal ejderhayı nereden bulsun.", true)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş.", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Evet beyim, Veli peygamber olmuş!", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş diyorlar.", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Duymadın mı? Veli peygamber olmuş!", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş, ben inanıyorum.", false)]
+    [InlineData("Veli peygamber olmuş", AnswerKind.Impossible, "Veli peygamber olmuş, bilmem ki.", false)]
+    // And many to leave it open.
+    [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil ekmeği çalıyor mu çalmıyor mu, orasını bilemem.", true)]
+    [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil ekmeği çalıyormuş, günahı söyleyenin boynuna.", true)]
+    [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil'in ekmek çaldığı yalan mı gerçek mi, bilen yok.", true)]
+    [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Belki doğrudur, Halil ekmek çalıyor diyorlar.", true)]
+    [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Evet, Halil ekmeği çalıyor.", false)]
+    [InlineData("Halil ambardaki ekmeği çalıyor", AnswerKind.Unsure, "Halil ekmeği çalıyor diyorlar, inanmam.", false)]
     // The words of the rumor itself are not the villager's.
     [InlineData("Veli hayalet gördüm demiş", AnswerKind.Sure, "Haberin olsun, Veli hayalet gördüm demiş.", true)]
     [InlineData("Veli hayalet gördüm demiş", AnswerKind.Sure, "Haberin olsun, Veli hayalet gördüm demiş, ben de gördüm.", false)]
@@ -247,6 +289,14 @@ public class ClaimVoiceTests
     [InlineData("Halil steals the bread", AnswerKind.Unsure, "Word is Halil steals bread, but I haven't seen it myself.", true)]
     [InlineData("Veli says I saw a ghost", AnswerKind.Sure, "Just so you know, Veli says I saw a ghost.", true)]
     [InlineData("Veli tells lies", AnswerKind.Sure, "That's how it is, Veli tells lies.", true)]
+    [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Veli a prophet? And I am the sultan.", true)]
+    [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Get away with you, Veli can hardly count sheep, let alone be a prophet.", true)]
+    [InlineData("Veli has become a prophet", AnswerKind.Impossible, "They say Veli has become a prophet.", false)]
+    [InlineData("Veli has become a prophet", AnswerKind.Impossible, "Veli has become a prophet, I'm not sure.", false)]
+    [InlineData("Veli has become a prophet", AnswerKind.Sure, "There is no way around it, Veli is not a prophet.", false)]
+    [InlineData("Veli has become a prophet", AnswerKind.Sure, "Veli has become a prophet?", false)]
+    [InlineData("Veli does not pay", AnswerKind.Sure, "Just so you know, Veli doesn't pay.", true)]
+    [InlineData("Veli does not pay", AnswerKind.Sure, "Just so you know, Veli does pay.", false)]
     // The visitor may write in another language than the page.
     [InlineData("Veli peygamber olmuş", AnswerKind.Unsure, "They say Veli peygamber olmuş, but I don't know if it's true.", true)]
     public void English_answers_are_checked(string claim, AnswerKind kind, string raw, bool isGood)
@@ -451,6 +501,24 @@ public class ClaimVoiceTests
     [InlineData("Veli zengin olmuş, öyle diyorlar", "Veli zengin olmuş")]
     [InlineData("Buraya Deli Dere derler", "Buraya Deli Dere derler")]
     [InlineData("They say hello to Cemal", "They say hello to Cemal")]
+    [InlineData("Veli hırsız diyorlar", "Veli hırsız")]
+    [InlineData("Veli çok zengin diyorlar", "Veli çok zengin")]
+    [InlineData("Halil'in ambarda altını var diyorlar", "Halil'in ambarda altını var")]
+    [InlineData("Asiye şehre gidecek diyorlar", "Asiye şehre gidecek")]
+    [InlineData("Cemal Halil'e vurdu diyorlar", "Cemal Halil'e vurdu")]
+    [InlineData("Halil ekmek çalar derler", "Halil ekmek çalar")]
+    // Here it is the verb of the rumor.
+    [InlineData("Küçük kıza Güneş derler", "Küçük kıza Güneş derler")]
+    [InlineData("Bu yemeğe keşkek derler", "Bu yemeğe keşkek derler")]
+    [InlineData("Cemal için neler neler diyorlar", "Cemal için neler neler diyorlar")]
+    [InlineData("Cemal için delirmiş diyorlar", "Cemal için delirmiş diyorlar")]
+    [InlineData("Cemal hakkında kötü şeyler deniyor", "Cemal hakkında kötü şeyler deniyor")]
+    [InlineData("Cemal neler diyorlar", "Cemal neler diyorlar")]
+    [InlineData("Bu yüzüğe gümüş derler", "Bu yüzüğe gümüş derler")]
+    [InlineData("Şu çocuğa yaramaz derler", "Şu çocuğa yaramaz derler")]
+    [InlineData("Veli'ye delirmiş diyorlar", "Veli'ye delirmiş diyorlar")]
+    [InlineData("Veli yeni bir yol deniyor", "Veli yeni bir yol deniyor")]
+    [InlineData("Herkes Cemal hırsız diyor", "Herkes Cemal hırsız diyor")]
     [InlineData("Cemal bana hırsız diyor", "Cemal bana hırsız diyor")]
     [InlineData("Cemal'e hırsız diyorlar", "Cemal'e hırsız diyorlar")]
     [InlineData("Bana deli diyorlar", "Bana deli diyorlar")]
@@ -467,6 +535,41 @@ public class ClaimVoiceTests
         var card = new RumorDraft { Text = typed, About = RumorDraft.Nobody };
         Assert.Equal(kept, card.Finish()!.Text);
         Assert.Equal(kept, OwnRumor.Plain(kept));
+    }
+
+    [Fact]
+    public void A_rumor_that_ends_with_they_say_is_not_followed_by_another()
+    {
+        // The sentences of the page itself; the short list for the tests has no other to choose.
+        Wording page = Wording.All.Single(words => words.Code == "tr");
+        foreach (string text in new[] { "Küçük kıza Güneş derler", "Cemal'e hırsız diyorlar", "Cemal hakkında kötü şeyler deniyor." })
+        {
+            foreach (AnswerKind kind in new[] { AnswerKind.Sure, AnswerKind.Unsure, AnswerKind.Impossible })
+            {
+                foreach (Question question in new[] { Question.Bread, Question.Cemal })
+                {
+                    foreach (string? about in new[] { null, VillageData.Cemal })
+                    {
+                        foreach (Tone tone in new[] { Tone.Good, Tone.Bad })
+                        {
+                            var rumor = new OwnRumor(text, about, tone);
+                            foreach (string id in VillageData.People.Select(person => person.Id))
+                            {
+                                foreach (string claimId in new[] { rumor.ClaimId, rumor.DenialId })
+                                {
+                                    var answer = new Answer(kind, claimId);
+                                    // Both sentences for praise of the speaker say "diyorlar".
+                                    if (Wording.KindOf(answer, id) == LineKind.OwnPraisesSpeaker)
+                                        continue;
+                                    string reply = page.Reply(id, question, answer);
+                                    Assert.DoesNotMatch(@"(?i)(derler|diyorlar|deniyor)\W+(diye|diyor|demiş)", reply);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     [Theory]

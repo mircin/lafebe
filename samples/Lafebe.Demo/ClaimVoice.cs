@@ -37,7 +37,7 @@ public static class ClaimVoice
     public static async Task<string> Speak(IChatModel model, AnswerKey key, CancellationToken cancel) =>
         Clean(await model.Complete(Instructions(key), Message(key), cancel), key) ?? throw new ModelException(ModelTrouble.Nonsense);
 
-    private static VoiceWords WordsOf(AnswerKey key) => key.Words.Code == "tr" ? VoiceWords.Turkish : VoiceWords.English;
+    private static VoiceWords WordsOf(AnswerKey key) => VoiceWords.Of(key.Words);
 
     private static string ClaimOf(AnswerKey key) => Wording.WithoutStop(key.Words.Sentence(key.Answer.ClaimId!));
 
@@ -112,13 +112,23 @@ public static class ClaimVoice
         string rest = voice.Small(VillagerVoice.Without(claim, text));
         ExampleTopic? copied = voice.Topics.FirstOrDefault(topic => topic.Stems.Any(stem =>
             OwnRumor.Letters(rest).Contains(stem) && !OwnRumor.Letters(claim).Contains(stem)));
-        bool isOpposite = voice.Denies.IsMatch(rest) || TurnsAround(text, claim);
+        // "Haven't you heard?" is no "not" and no doubt.
+        string own = voice.AsksBack.Replace(rest, " ");
+        bool asks = own.Contains('?') && !voice.AsksBack.IsMatch(rest);
+        bool doubts = voice.Doubts.IsMatch(own), rejects = voice.Rejects.IsMatch(own), affirms = voice.Affirms.IsMatch(rest);
+        bool isCertain = affirms || voice.Certain.IsMatch(rest);
+        // "Veli gitmiş.", "Evet, Veli gitmiş.": nothing but the rumor, so they stand by it.
+        bool isPlain = !asks && !voice.Fillers.Replace(own, "").Any(char.IsLetter);
+        bool onlyPassesOn = !asks && !voice.Fillers.Replace(voice.PassesOn.Replace(own, ""), "").Any(char.IsLetter);
         bool isWrong = copied != null || voice.Witness.IsMatch(rest) || voice.Twice.IsMatch(voice.Small(text)) || key.Answer.Kind switch
         {
-            AnswerKind.Sure => voice.Doubts.IsMatch(rest) || voice.Rejects.IsMatch(rest) || voice.Unheard.IsMatch(rest) || isOpposite,
-            AnswerKind.Unsure => !(voice.Doubts.IsMatch(rest) || voice.PassesOn.IsMatch(rest)) || voice.Affirms.IsMatch(rest)
-                || voice.Rejects.IsMatch(rest) || voice.Unheard.IsMatch(rest) || isOpposite,
-            _ => !(voice.Rejects.IsMatch(rest) || isOpposite) || voice.Affirms.IsMatch(rest) || voice.Undecided.IsMatch(rest)
+            AnswerKind.Sure => doubts || rejects || asks || voice.Questions.IsMatch(own) || voice.Unheard.IsMatch(rest)
+                || Negations(text, voice) != Negations(claim, voice),
+            // Refused only if they have clearly made up their mind.
+            AnswerKind.Unsure => ((isCertain || rejects || isPlain) && !doubts) || voice.Unheard.IsMatch(rest) || voice.Denies.IsMatch(rest)
+                || TurnsAround(voice.Asked.Replace(text, " "), claim),
+            // There are countless ways to laugh at something, but few to believe it or to waver.
+            _ => affirms || voice.Undecided.IsMatch(own) || ((isCertain || doubts) && !rejects) || onlyPassesOn
         };
         return isWrong ? null : text;
     }
@@ -134,6 +144,11 @@ public static class ClaimVoice
     }
 
     private static List<string> Letters(string text) => Word.Matches(text).Select(match => OwnRumor.Letters(match.Value)).ToList();
+
+    /// <summary>
+    /// How often a text says "not", "no" or "lie". Whoever believes a rumor says it as often as the rumor does.
+    /// </summary>
+    private static int Negations(string text, VoiceWords voice) => voice.No.Matches(voice.AsksBack.Replace(voice.Small(text), " ")).Count;
 
     /// <summary>Whether a word of the claim comes back with "not" in it: "çalıyor", "çalmıyor".</summary>
     private static bool TurnsAround(string text, string claim)

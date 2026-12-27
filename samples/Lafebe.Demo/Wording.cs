@@ -255,8 +255,19 @@ public abstract class Wording
         VillagerLines lines = _lines.Value;
         string line = lines.Choose(KindOf(answer, villagerId), villagerId, question);
         if (OwnRumor.TryRead(answer.ClaimId, out string text, out _, out _))
-            return Fill(line, WithoutStop(text));
+        {
+            text = WithoutStop(text);
+            // A rumor that ends with "diyorlar" itself: rather a sentence that does not say it again.
+            return new[] { line }.Concat(Lines(answer, villagerId))
+                .Select(one => Fill(one, text)).FirstOrDefault(one => !SaysTwice(one)) ?? Fill(line, text);
+        }
         return answer.DeniedId == null ? line : $"{lines.Choose(DenialOf(answer.DeniedId, villagerId), villagerId, question)} {line}";
+    }
+
+    private bool SaysTwice(string text)
+    {
+        VoiceWords voice = VoiceWords.Of(this);
+        return voice.Twice.IsMatch(voice.Small(text));
     }
 
     /// <summary>Puts the words of the visitor in their place. No full stop follows after "!" and "?", and no sign twice.</summary>

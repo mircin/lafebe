@@ -45,7 +45,27 @@ public sealed class VoiceWords
 
     public required Regex Doubts { get; init; }
     public required Regex PassesOn { get; init; }
+    /// <summary>They say that it is true.</summary>
     public required Regex Affirms { get; init; }
+
+    /// <summary>They are certain, or bring it as news; of what, the rest has to show.</summary>
+    public required Regex Certain { get; init; }
+
+    /// <summary>Words that say nothing about the attitude.</summary>
+    public required Regex Fillers { get; init; }
+
+    /// <summary>"Haven't you heard?"</summary>
+    public required Regex AsksBack { get; init; }
+
+    /// <summary>The particle that makes a question, where the language has one.</summary>
+    public required Regex Questions { get; init; }
+
+    /// <summary>A word that is asked, not said: "çalmıyor mu".</summary>
+    public required Regex Asked { get; init; }
+
+    /// <summary>Every kind of "not", and "lie".</summary>
+    public required Regex No { get; init; }
+
     public required Regex Rejects { get; init; }
 
     /// <summary>The rumor turned into its opposite with "not".</summary>
@@ -55,6 +75,8 @@ public sealed class VoiceWords
     public required Regex Undecided { get; init; }
 
     public required Regex Unheard { get; init; }
+
+    public static VoiceWords Of(Wording words) => words.Code == "tr" ? Turkish : English;
 
     public static readonly VoiceWords Turkish = new()
     {
@@ -86,10 +108,10 @@ public sealed class VoiceWords
                 new(null, "Haberin olsun{a}, {x}."),
                 new(null, "Öyle{a}, {x}."),
                 new(Tag.HotTempered, "{X} işte, daha ne olsun!"),
-                new(Tag.Calm, "{X}, yapacak bir şey yok."),
+                new(Tag.Calm, "{X}, olur böyle şeyler."),
                 new(Tag.Talkative, "Ah bir bilsen neler oluyor, {x}!"),
                 new(Tag.Quiet, "{X}. Öyle."),
-                new(Tag.Proud, "Ben boş konuşmam, {x}."),
+                new(Tag.Proud, "Ben söylüyorsam öyledir, {x}."),
                 new(Tag.Humble, "Benden duymuş olma ama {x}."),
                 new(Tag.Stubborn, "Kim ne derse desin, {x}."),
                 new(Tag.Skeptical, "Düşündüm taşındım, {x}.")
@@ -125,18 +147,25 @@ public sealed class VoiceWords
         },
         Small = Understanding.InTurkishSmallLetters,
         Label = new(@"^[\s\-–•]*(cevabın|cevabım|cevap|inanıyor|inanmıyor|emin değil)\s*:\s*", Plain | RegexOptions.IgnoreCase),
-        Witness = new(@"(?<!\p{L})(gördü[mk]|görmüştü[mk]|şahit\p{L}*|şahid\p{L}*|tanığ?[ıi]?[ymk]\p{L}*|(ora|or|yanın)da(y)?dı[mk]"
+        Witness = new(@"(?<!\p{L})(gör(dü[mk]|müştü[mk]|müşüm|müşüz|müşlüğ\p{L}*|üyorum|üyoruz)|göz(üm|ümüz|lerim|lerimiz)(l?e|le|ün önünde)(?! gör(me|se))|şahit\p{L}*|şahid\p{L}*|tanığ?[ıi]?[ymk]\p{L}*|(ora|or|yanın)da(y)?dı[mk]"
             + @"|kendi(si|m)? (bana )?(söyledi|anlattı|dedi|itiraf)\p{L}*|(bana|bize) (\S+ )?(söyledi|anlattı|itiraf)\p{L}*|kulağımla)(?!\p{L})", Plain),
-        Twice = new(@"(diyor|diyo|derler|deniyor)\p{L}*\W+(diye )?(diyor|diyo|derler|deniyor)", Plain),
+        Twice = new(@"(diyor|diyo|derler|deniyor)\p{L}*\W+(diye|diyen|demiş|diyor|diyo|derler|deniyor)", Plain),
         Doubts = new(@"(?<!\p{L})(bilm(em|iyor\p{L}*(?! mu)|eyiz)|bilem\p{L}*|bileyim|emin (değil|ol)\p{L}*|doğru mu(dur)?|gerçek mi|aslı (var|yok) mı|aslı astarı|belki|galiba|herhalde"
             + @"|acaba|sanırım|kim bilir|bakalım|bekleyip|ikna olma\p{L}*|kararsız\p{L}*|aklım ermez|şüphe(li|m var)\p{L}*|kuşku\p{L}*)(?!\p{L})", Plain),
         PassesOn = new(@"(?<!\p{L})(diyorlar|diyolar|derler|deniyor|söyleniyor|söylüyorlar|anlatıyorlar|konuşuluyor|konuşuyorlar|duydum|duymuştum|kulağıma geldi)(?!\p{L})", Plain),
-        Affirms = new(@"(?<!\p{L})(eminim|kesin(likle)?(?! (değil|bilm|bir şey|mi|inanm|olmaz|olamaz|olmamış|yalan|hayır|yok))|ama (doğru|gerçek)(?! (mu|mi|değil))|besbelli|şüphem yok|kuşkum yok|inan bana|inanıyorum|doğru söylüyor\p{L}*|doğrudur|gerçekten (öyle|doğru)|yalan değil)(?!\p{L})", Plain),
-        Rejects = new(@"(?<!\p{L})(olmaz|olamaz|olur mu|olacak (iş|şey)|inanm(am|ıyorum|a|ayın|az|adım|ıyor)|inanılmaz|inanılacak|inanay\p{L}*(?! mı,? inanma)|inandın mı|doğru değil|imk[aâ]nı yok|işine|geç bunları|olacak adam|inanır(ım|lar)? ?(mı\p{L}*)?|inansın"
+        Affirms = new(@"(?<!\p{L})(ama (doğru|gerçek)(?! (mu|mi|değil))|inanıyorum|inandım(?! m[ıi])|inanırım(?! m[ıi])|doğru söylüyor\p{L}*|doğrudur|gerçekten (öyle|doğru)|yalan değil|şaka değil)(?!\p{L})", Plain),
+        Certain = new(@"(?<!\p{L})(eminim|kesin(likle)?(?! (değil|bilm|bir şey|mi))|besbelli|şüphe[mn]? yok|kuşku[mn]? yok|şüphesiz|inan bana|haberin olsun|(duyma|bilm)\p{L}* m[ıiuü]\p{L}*|haberin yok mu|evet|elbette|tabii?)(?!\p{L})", Plain),
+        Fillers = new(@"(?<!\p{L})(beyim|kardeş|kardeşim|yabancı|evladım|evet|valla|vallahi|işte|öyle|aynen|ben|bak|de|da|ya)(?!\p{L})", Plain),
+        AsksBack = new(@"(?<!\p{L})(((duyma|bilm)\p{L}*|duydun|biliyor|haberin (yok|var)) m[ıiuü]\p{L}*|değil mi)(?!\p{L})", Plain),
+        Questions = new(@"(?<!\p{L})m[ıiuü](yd\p{L}*|ym\p{L}*)?(?!\p{L})", Plain),
+        Asked = new(@"\p{L}+ m[ıiuü](?!\p{L})", Plain),
+        No = new(@"(?<!\p{L})(yok(tur|muş)?|değil\p{L}*|yalan\p{L}*|hayır)(?!\p{L})|(?<=\p{L})(?<!(?<!\p{L})(gö|e|u))m[ıiuü]yor"
+            + @"|(?<=\p{L})m[ae](z|d[ıi]|m[ıi]ş|yaca|yece|yan|yen|yız|yiz|s[ıi]n|(dan|den)(?!\p{L}))|(?<=\p{L})(?<!(?<!\p{L})(ta|ha|i))m[ae]m(?!\p{L})", Plain),
+        Rejects = new(@"(?<!\p{L})(olmaz|olamaz|olur mu|olacak (iş|şey)|inanm(am|ıyorum|a|ayın|az|adım|ıyor)|inanılmaz|inanılacak|inanay\p{L}*(?! mı,? inanma)|inandın mı|doğru değil|imk[aâ]nı yok|hadi or(a)?dan|akıl var|pes|inanır(ım|lar)? ?(mı\p{L}*)?|inansın"
             + @"|yalan(dır)?(?! (mı|değil|söylemez))|uydur\p{L}*|güldür\p{L}*|güler\p{L}*|saçma\p{L}*|hadi can\p{L}*|yok artık|daha neler|güya|sözde|masal\p{L}*|palavra\p{L}*|atıyorlar|atma"
-            + @"|aslı (yok|astarı yok)(?! mı)|mümkün değil|imkansız|imkânsız|akıl alacak|aklım almaz|aklım almıyor|kandır\p{L}*|külahıma|sanm(am|ıyorum)|alay\p{L}*|kimse (öyle )?(bir şey )?demiyor)(?!\p{L})", Plain),
-        Denies = new(@"(?<!\p{L})(?<!(yalan|şaka|laf|iftira|uydurma|yeni|sürpriz|kesin|belli|emin|mu|mı|mi|mü|öyle) )değil(dir|miş)?(?!\p{L})(?! mi)", Plain),
-        Undecided = new(@"(?<!\p{L})(emin değil\p{L}*|doğru mu bil\p{L}*|belki|galiba|herhalde|kararsız\p{L}*)(?!\p{L})", Plain),
+            + @"|asılsız|aslı (yok|astarı yok)(?! mı)|mümkün değil|imkansız|imkânsız|akıl alacak|aklım almaz|aklım almıyor|kandır\p{L}*|külahıma|sanm(am|ıyorum)|alay\p{L}*|kimse (öyle )?(bir şey )?demiyor)(?!\p{L})", Plain),
+        Denies = new(@"(?<!\p{L})(?<!(yalan|şaka|laf|iftira|uydurma|yeni|sürpriz|kesin|belli|emin|mu|mı|mi|mü|öyle) )değil(dir|miş)?(?!\p{L})(?! mi)|(?<!\p{L})de(miyor|medi)\p{L}*", Plain),
+        Undecided = new(@"(?<!\p{L})(emin değil\p{L}*|doğru mu bil\p{L}*|kararsız\p{L}*)(?!\p{L})", Plain),
         Unheard = new(@"(?<!\p{L})(duymadım|haberim yok|bir şey bilmiyorum)(?!\p{L})", Plain)
     };
 
@@ -173,8 +202,8 @@ public sealed class VoiceWords
                 new(Tag.Calm, "{X}, and that's that."),
                 new(Tag.Talkative, "Oh, the things that happen here, {x}!"),
                 new(Tag.Quiet, "{X}. That's all."),
-                new(Tag.Proud, "I don't waste my words, {x}."),
-                new(Tag.Humble, "You didn't hear it from me, but {x}."),
+                new(Tag.Proud, "Mark my words, {x}."),
+                new(Tag.Humble, "Between you and me, {x}."),
                 new(Tag.Stubborn, "Say what you like, {x}."),
                 new(Tag.Skeptical, "I have thought it over, {x}.")
             },
@@ -215,12 +244,18 @@ public sealed class VoiceWords
         Doubts = new(@"\b((don't|do not|wouldn't|can't|cannot) (really )?(know|tell|say)|not (so |really |quite |entirely )?(sure|certain|convinced)|maybe|perhaps|might|i wonder|who knows|who am i to know"
             + @"|how should i know|how would i know|we'll see|if (it's|that's|it is|there's)|is (it|that) true|hard to (say|tell)|no idea)\b", Plain),
         PassesOn = new(@"\b((they|people|some|folks|everybody|everyone) (say|says|talk|talks|are saying)|i('ve| have)? heard|word is|rumou?r has it|supposedly|apparently)\b", Plain),
-        Affirms = new(@"\b((?<!not )(i'm|i am) (sure|certain)|(?<!not )(definitely|certainly|surely)|no doubt|believe me|trust me|i believe (it|that)|it's true(?!\?)(?<!if it's true)(?<!whether it's true))\b", Plain),
+        Affirms = new(@"\b(i believe (it|that|him|her|them)|(?<!(if|whether) )it's true(?! or)(?!\?)|it is true(?!\?)|not a (lie|joke))\b", Plain),
+        Certain = new(@"\b((?<!not )(i'm|i am) (sure|certain)|(?<!not )(definitely|certainly|surely)|no doubt|believe me|trust me|just so you know|(haven't|didn't|don't) you (hear|heard|know)|yes|of course|indeed)\b", Plain),
+        Fillers = new(@"\b(sir|friend|stranger|yes|oh|well|a|an|the|is|has|have|that|it)\b", Plain),
+        AsksBack = new(@"\b((haven't|didn't|don't) you (hear|heard|know)|no (doubt|wonder))\b", Plain),
+        Questions = new(@"(?!)", Plain),
+        Asked = new(@"(?!)", Plain),
+        No = new(@"\b(\w+n't|not|never|no|nobody|nothing|none|cannot|lies?|lying|liar|false|untrue)\b", Plain),
         Rejects = new(@"\b((don't|do not|won't|can't|cannot|wouldn't|never) (ever )?believe|(can't|cannot|couldn't|could not|won't) (possibly )?be\b(?! sure)|impossible|nonsense|rubbish|fairy tales?|make me laugh|laughable"
             + @"|ridiculous|absurd|who would believe|who believes|beyond belief|unbelievable|come on|fool me|fools?|made up|make up|making (it |that |this )?up|makes? things up|a lie|lies|no way|not true|isn't true"
             + @"|what next|joking|kidding|not buying|thousand years|how could that be|likely story|nobody says)\b", Plain),
         Denies = new(@"\b(doesn't|does not|didn't(?! (you|hear it from))|did not|((isn't|is not|it's not|wasn't|was not)(?! (it\b|that\b|sure|certain|clear|known|(a |just )?(lie|joke|rumou?r|gossip|talk))))|hasn't(?! been (proven|shown))|has not|never(?! mind| lie))\b", Plain),
-        Undecided = new(@"\b(not (so |really |quite )?(sure|certain)|maybe|perhaps|don't know (if|whether)|can't tell)\b", Plain),
+        Undecided = new(@"\b(not (so |really |quite )?(sure|certain)|don't know (if|whether)|can't tell)\b", Plain),
         Unheard = new(@"\b(haven't|have not|never) heard\b(?!\W*(you\b|\?))", Plain)
     };
 }
