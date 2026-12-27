@@ -3,7 +3,7 @@
 İlk sürümün işleri bitti; sıradaki işi proje sahibi seçer.
 
 **İlk sürümden sonra:**
-- **Köylülerle konuşma, kalan adım (iş 17):** kısa gerçek deneme yapıldı (`Notes.md` bölüm 17). Sızıntı ölçümü ve sonucun README'ye yazılması kaldı. Sır soran cümleler iş 19 ile listeye eklendi; yeni liste gerçek modelle kısaca denendi, bulunan iki sorun giderildi; giderilmiş hâli gerçek modelle denenmedi. Ölçüm `FreeTalk` sınıfını kullanabilir.
+- **Köylülerle konuşma, kalan adım (iş 17):** kısa gerçek deneme yapıldı (`Notes.md` bölüm 17). Sızıntı ölçümü ve sonucun README'ye yazılması kaldı. Sır soran cümleler iş 19 ile listeye eklendi; gerçek modelle kısaca denendi. Ölçüm `FreeTalk` sınıfını kullanabilir.
 - **Yeni sürüm:** `DescribeOpenly` ve `CharacterPhrases.TalksTo` yayınlanan pakette yok; README onlardan söz ediyor.
 - **Gruplaşma:** köyü taraflara bölen mekanik. Proje sahibi şimdilik karmaşık buldu ve sonraya bıraktı (2026-12-26). Fikirler ve açık soru aşağıda, "Güven ölçümü ve gruplaşma" başlığında.
 
