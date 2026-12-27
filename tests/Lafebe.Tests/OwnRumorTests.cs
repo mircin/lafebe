@@ -894,13 +894,14 @@ public class OwnRumorTests
     public async Task What_was_told_can_be_asked_and_told_again_in_free_words()
     {
         // I is the first entry after those of the story: the rumor. J: what people say about Cemal.
-        var model = new FakeModel("{\"act\":\"ask\",\"about\":\"J\"}", "{\"act\":\"tell\",\"about\":\"I\"}", "{\"act\":\"new\",\"about\":\"\"}");
+        var model = new FakeModel("{\"act\":\"ask\",\"about\":\"J\"}", "Cemal köyün parasını yiyormuş, doğru mu bilmem.",
+            "{\"act\":\"tell\",\"about\":\"I\"}", "{\"act\":\"new\",\"about\":\"\"}");
         var (player, talk) = With(model);
         player.Whisper(Accusation);
         await talk.Say("Cemal için ne diyorlar?", Turkish);
-        Assert.Equal(Turkish.Reply(VillageData.Nazli, Question.Cemal, player.Today.Ask(VillageData.Nazli, Question.Cemal)), talk.Exchange!.Reply);
-        Assert.Contains("Cemal köyün parasını yiyor", talk.Exchange.Reply);
-        Assert.Contains(CemalSteals, Assert.Single(model.Requests).Instructions); // the model did not speak for Nazlı
+        Assert.Equal("Cemal köyün parasını yiyormuş, doğru mu bilmem.", talk.Exchange!.Reply);
+        Assert.Equal(2, model.Requests.Count);
+        Assert.Contains(CemalSteals, model.Requests[0].Instructions);
 
         player.NextDay();
         await talk.Say("Cemal köyün parasını yiyor", Turkish);

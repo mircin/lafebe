@@ -163,9 +163,13 @@
                 <button aria-pressed="@Pressed(question == _player.Asked)" @onclick="() => Ask(question)">@_words.Ask(question, _player.SelectedId)</button>
             }
             <div class="reply" aria-live="polite">
-                @if (_player.Asked is Question asked && _player.Answer is Answer answer)
+                @if (_talk.Asked.Reply(_words) is string reply)
                 {
-                    <p><span>@_words.Name(_player.SelectedId):</span> <q>@_words.Reply(_player.SelectedId, asked, answer)</q></p>
+                    <p><span>@_words.Name(_player.SelectedId):</span> <q>@reply</q></p>
+                }
+                else if (_player.Asked != null)
+                {
+                    <p class="note">@_words.Waiting(_player.SelectedId)</p>
                 }
             </div>
         </div>
@@ -239,6 +243,8 @@
     // The language belongs to the page around this component.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Also after another villager, day or language was chosen while the question stays.
+        _ = ShowAnswer(_talk.Asked.Update(_words));
         if (_told == _words)
             return;
         _told = _words;
@@ -276,6 +282,16 @@
     {
         _talk.Stop();
         _player.Ask(question);
+        _ = ShowAnswer(_talk.Asked.Update(_words, isPressed: true));
+    }
+
+    /// <summary>Draws the page again when the model has answered.</summary>
+    private async Task ShowAnswer(Task asking)
+    {
+        if (asking.IsCompleted)
+            return;
+        await asking;
+        await InvokeAsync(StateHasChanged);
     }
 
     private static string Pressed(bool pressed) => pressed ? "true" : "false";

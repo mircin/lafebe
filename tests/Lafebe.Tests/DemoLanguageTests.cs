@@ -209,7 +209,7 @@ public class DemoLanguageTests
             Assert.Contains(pages, page => WebUtility.HtmlDecode(page).Contains(words.Explain(NotTold.NotNow)));
             pages.AddRange(Enum.GetValues<ModelTrouble>().Select(words.Explain));
             pages.AddRange(Enum.GetValues<ConnectionMistake>().Select(words.Explain));
-            pages.AddRange(new[] { words.PreparedInstead, words.OpenTextTitle, words.OpenTextNote, words.Waiting(VillageData.Halil) });
+            pages.AddRange(new[] { words.OpenTextTitle, words.OpenTextNote, words.Waiting(VillageData.Halil) });
             Assert.All(pages, page => Assert.DoesNotContain("_", Words(page)));
             return Vocabulary(pages);
         }

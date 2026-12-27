@@ -265,7 +265,6 @@ public sealed class TurkishWording : Wording
         _ => "Yapay zekâdan işe yarar bir cevap gelmedi."
     };
 
-    public override string PreparedInstead => "Yukarıdaki hazır cevap.";
     public override string NoReplyNow => "Yeniden deneyebilir ya da yukarıdaki hazır soruları sorabilirsin.";
     public override string ModelUnderstood => "Yapay zekâ şöyle anladı:";
     public override string Correct => "Yanlış anladı, düzelt";
@@ -274,7 +273,7 @@ public sealed class TurkishWording : Wording
     public override string ConnectModel => "Yapay zekâ bağla";
     public override string ModelSettings => "Yapay zekâ ayarları";
     public override string AddressLabel => "Adres";
-    public override string AddressNote => "Yazılı olan, bu bilgisayardaki Ollama'nın adresi. OpenAI uyumlu başka bir adres de olur. Yazdıkların ve köylünün açık metni bu adrese gönderilir.";
+    public override string AddressNote => "Yazılı olan, bu bilgisayardaki Ollama'nın adresi. OpenAI uyumlu başka bir adres de olur. Yazdıkların, sorduğun soruya verilecek cevap ve köylünün açık metni bu adrese gönderilir.";
     public override string ModelLabel => "Modelin adı";
     public override string ServiceKeyLabel => "Anahtar (gerekiyorsa)";
     public override string KeyNote => "Yalnız yukarıdaki adrese gönderilir. Kaydedilmez; adresi değiştirirsen yeniden yazman gerekir, sayfa kapanınca silinir.";
@@ -293,5 +292,5 @@ public sealed class TurkishWording : Wording
     public override string ModelTextTitle(string villagerId) => $"{Name(villagerId)} için yapay zekâya verilen metin";
     public override string? ModelTextNote => "Bu metin İngilizce, çünkü yapay zekâya bu dilde veriliyor.";
     public override string OpenTextTitle => "Sen konuşurken verilen metin";
-    public override string OpenTextNote => "Burada yalnız köylünün açıkça söyleyeceği şeyler var. Köylünün bir şey sakladığı ya da yalan söylediği yapay zekâya söylenmez.";
+    public override string OpenTextNote => "Havadan sudan konuşurken verilir. Burada yalnız köylünün açıkça söyleyeceği şeyler var. Köylünün bir şey sakladığı ya da yalan söylediği yapay zekâya söylenmez.";
 }

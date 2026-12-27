@@ -217,7 +217,6 @@ public sealed class EnglishWording : Wording
         _ => "The model gave no useful answer."
     };
 
-    public override string PreparedInstead => "The answer above is a prepared one.";
     public override string NoReplyNow => "You can try again or use the questions above.";
     public override string ModelUnderstood => "The model understood:";
     public override string Correct => "That is wrong, correct it";
@@ -226,7 +225,7 @@ public sealed class EnglishWording : Wording
     public override string ConnectModel => "Connect a model";
     public override string ModelSettings => "Model settings";
     public override string AddressLabel => "Address";
-    public override string AddressNote => "The one filled in is Ollama on this computer. Any other address that works like OpenAI's is fine too. What you write and the open text of the villager are sent there.";
+    public override string AddressNote => "The one filled in is Ollama on this computer. Any other address that works like OpenAI's is fine too. What you write, the answer to a question you ask and the open text of the villager are sent there.";
     public override string ModelLabel => "Name of the model";
     public override string ServiceKeyLabel => "Key (if needed)";
     public override string KeyNote => "Sent only to the address above. It is not saved: you type it again for another address, and it is gone when you close the page.";
@@ -245,5 +244,5 @@ public sealed class EnglishWording : Wording
     public override string ModelTextTitle(string villagerId) => $"What a language model is told to play {Name(villagerId)}";
     public override string? ModelTextNote => null;
     public override string OpenTextTitle => "What it is told while you talk";
-    public override string OpenTextNote => "Only what the villager would say openly. The model is not told what the villager hides or that they lie.";
+    public override string OpenTextNote => "For small talk. Only what the villager would say openly. The model is not told what the villager hides or that they lie.";
 }

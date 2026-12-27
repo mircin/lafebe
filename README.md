@@ -198,7 +198,7 @@ This was one run with one model, so another model or another run gives other num
 dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
 ```
 
-**The rules.** `dotnet test` runs 1174 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 1344 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -247,7 +247,7 @@ This is an early version. Names and numbers can still change.
 
 ## Try the demo
 
-You need the .NET 10 SDK. The demo is a village in the browser: a slander, a secret, and a mode in which you whisper rumors yourself, also ones you make up. Click a villager to ask them something or to see the text a model would get. The villagers answer with prepared sentences; no model is needed.
+You need the .NET 10 SDK. The demo is a village in the browser: a slander, a secret, and a mode in which you whisper rumors yourself, also ones you make up. Click a villager to ask them something or to see the text a model would get. No model is needed: without one the villagers answer with prepared sentences.
 
 ```sh
 dotnet run --project samples/Lafebe.Demo
@@ -267,7 +267,7 @@ This needs a language model of your own. Until you connect one, the demo sends n
 2. For a model on your computer, install [Ollama](https://ollama.com), get a model with `ollama pull` and leave the address as it is: `http://localhost:11434/v1`. For another service with an address like OpenAI's, enter that address and your key.
 3. Enter the name of the model and connect.
 
-Lafebe decides what a villager answers; the model finds out what you mean and puts the answer into words. It is not told what the villager hides or that they lie. If it recognizes that your sentence is about a secret, or about something the villager never heard of or keeps quiet about, the demo itself answers with a prepared sentence, mostly "I have not heard anything". If it gets your sentence wrong, for example takes it for small talk, the model writes the answer alone: it can say that it has not heard of it, but it can also make something up or agree with you. In *Senin fısıltın* (*Your whisper*), press *Laf olarak yay* (*Spread as gossip*) to let the village talk about your sentence. The model works out whom it is about, whether it is good or bad for them and how hard it is to believe, and that goes to the engine at once. The page shows what the model understood; if it is wrong, one press takes it back and opens the card to correct it. The card also opens when the model leaves something open or cannot be reached. Your sentence stays word for word, and a name in it decides whom it is about. Only if you say "you" to the villager may the model put their name there. What you told is part of the later requests to the model, and of nothing else.
+Lafebe decides what a villager answers; the model finds out what you mean and puts the answer into words. It is not told what the villager hides or that they lie. For an answer about a rumor, also after a press on one of the ready questions, it gets the rumor, whether the villager believes it, is not sure or finds it impossible, their temper, and a few examples. What comes back is checked: an answer with other names, with the opposite attitude or with "I saw it" is replaced by the prepared sentence, and so is a missing one. The check is a list of words and does not catch everything. Answers about the villager themselves and denials always stay prepared. If it recognizes that your sentence is about a secret, or about something the villager never heard of or keeps quiet about, the demo itself answers with a prepared sentence, mostly "I have not heard anything". If it gets your sentence wrong, for example takes it for small talk, the model writes the answer alone: it can say that it has not heard of it, but it can also make something up or agree with you. In *Senin fısıltın* (*Your whisper*), press *Laf olarak yay* (*Spread as gossip*) to let the village talk about your sentence. The model works out whom it is about, whether it is good or bad for them and how hard it is to believe, and that goes to the engine at once. The page shows what the model understood; if it is wrong, one press takes it back and opens the card to correct it. The card also opens when the model leaves something open or cannot be reached. Your sentence stays word for word, and a name in it decides whom it is about. Only if you say "you" to the villager may the model put their name there. What you told is part of the later requests to the model, and of nothing else.
 
 - The key is sent only to the address you enter. It is not saved.
 - Ollama accepts requests from pages on `localhost`. If you open the demo under another address, add that one to the environment variable OLLAMA_ORIGINS; the [Ollama FAQ](https://docs.ollama.com/faq) shows how.
