@@ -359,3 +359,16 @@ Deneme (2026-12-27, `qwen3.5:4b`, dört köylü, Türkçe sorular, cevaplar elle
 - Aynı 12 soru, sırrın çıkarıldığı metinle ve "yazılı olmayan iddiayı onaylama" kuralı eklenerek `gemma3:4b` modeline de birer kez soruldu. Kural yetmedi: Asiye hanı sattığını yine onayladı, Hatice "fısıltılar duydum" dedi. Model ayrıca sık sık İngilizceye kaydı.
 
 Claude'un önerisi, onaylanmadı: soru, köylünün bilmediği ya da sakladığı bir söze aitse "duymadım" cevabını model değil kod versin. Böylece yanlış onay, cümlenin doğru eşlendiği her durumda engellenir.
+
+### 18. Yapay zekâsız konuşma
+Proje sahibinin kararları (2026-12-27):
+- Lafebe hem yapay zekâyla hem yapay zekâsız kullanılacak bir motor olur.
+- Önce demoya yapay zekâsız konuşma eklenir: ziyaretçi bir soru seçer, köylü hazır bir cümleyle cevap verir. Model bağlantısı (bölüm 17) sonra bunun üstüne gelir.
+
+Aşağıdaki ayrıntılar Claude'un önerisidir:
+- Köylünün ne diyeceğine motor karar verir (`WhatWouldSay`); demo yalnız cümleyi seçer. Motora diyalog metni ya da yeni kural girmez.
+- Sorular hikâyeye göredir ve kimin suçlu olduğunu ele vermez. Üç hikâyede de konuşulur, geçmiş günlere bakarken köylü o günkü bilgisiyle cevap verir.
+- Köylü bir sözü saklıyorsa ya da kendi suçunu örtmek için susuyorsa cevabı, hiç duymamış birinin cevabıyla aynı cümle kümesinden gelir; cevaptan sır sakladığı anlaşılmaz.
+- Her durum için birkaç cümle vardır; aynı köylü aynı durumda hep aynı cümleyi söyler. Yalan söyleyen köylünün cevabı yalan olduğunu belli etmez.
+- Soru sormak köyü değiştirmez: söylenti yayılmaz, rastgelelik kaymaz.
+- README, motorun yapay zekâsız da kullanılabildiğini kısa ve derlenen bir örnekle anlatır.
