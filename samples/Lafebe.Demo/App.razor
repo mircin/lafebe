@@ -27,11 +27,16 @@
     <section class="@(_player.Kind == StoryKind.Whisper ? "stage whispering" : "stage")" aria-label="@_words.VillageLabel">
         @if (_player.Kind == StoryKind.Whisper)
         {
-            <div class="@(_player.OwnClaims.Count == 0 ? "follow" : "follow many")" role="group" aria-label="@_words.FollowLabel">
+            <div class="follow" role="group" aria-label="@_words.FollowLabel">
                 <span>@_words.Follow</span>
                 @foreach (string claimId in _player.Claims)
                 {
                     <button aria-pressed="@Pressed(claimId == _player.FollowedId)" title="@(OwnRumor.IsOwn(claimId) ? _words.Sentence(claimId) : null)" @onclick="() => _player.Follow(claimId)">@_words.Short(claimId)</button>
+                }
+                @* Until there is one of the visitor's own, this shows how to get it. *@
+                @if (_player.OwnClaims.Count == 0)
+                {
+                    <button class="add" disabled="@(!_player.CanWhisper)" aria-expanded="@Pressed(_card.Draft != null)" @onclick="_card.Toggle">+ @_words.OwnWords</button>
                 }
             </div>
         }

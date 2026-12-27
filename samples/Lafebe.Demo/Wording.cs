@@ -326,6 +326,9 @@ public abstract class Wording
     public abstract string PreparedInstead { get; }
     public abstract string NoReplyNow { get; }
 
+    /// <summary>The visitor may have wanted to tell something, and for that no model is needed.</summary>
+    public abstract string SpreadWithoutModel { get; }
+
     public abstract string ConnectModel { get; }
     public abstract string ModelSettings { get; }
     public abstract string AddressLabel { get; }

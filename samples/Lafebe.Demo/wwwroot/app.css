@@ -108,8 +108,7 @@ nav button[aria-pressed=true] { color: var(--text); border-color: var(--text); }
 
 /* The visitor can write one endless word. */
 main q, main pre, .stance, .whisper button { overflow-wrap: anywhere; }
-.follow.many { flex-wrap: wrap; white-space: normal; }
-.follow.many button { max-width: 100%; overflow-wrap: anywhere; }
+.follow button { max-width: 100%; overflow-wrap: anywhere; }
 
 /* Stays in sight below the village, however small the window is. */
 .dock { position: sticky; bottom: 0; z-index: 1; padding: 8px 0 24px; background: var(--ink); }
@@ -225,7 +224,7 @@ pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color:
     .map { margin-bottom: 12px; }
     /* The longer Turkish words would reach past the edge. */
     :lang(tr) .beside .lying { margin-left: 0; padding: 0 3px; }
-    .follow { flex-wrap: nowrap; gap: 0 12px; font-size: 14px; white-space: nowrap; }
+    .follow { gap: 0 12px; font-size: 14px; }
     .dock { padding-bottom: 8px; }
     .controls { row-gap: 20px; }
     .whisper { gap: 4px 6px; }

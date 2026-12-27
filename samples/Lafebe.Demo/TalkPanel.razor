@@ -49,6 +49,10 @@
             @if (exchange.Trouble is ModelTrouble trouble)
             {
                 <p class="trouble">@Words.Explain(trouble) @(exchange.Reply == null ? Words.NoReplyNow : Words.PreparedInstead)</p>
+                @if (exchange.Reply == null && Talk.Player.CanWhisper)
+                {
+                    <p class="note">@Words.SpreadWithoutModel</p>
+                }
             }
         }
     </div>

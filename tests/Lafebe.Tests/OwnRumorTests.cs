@@ -594,6 +594,30 @@ public class OwnRumorTests
     }
 
     [Fact]
+    public async Task Whoever_talks_without_reaching_the_model_learns_that_gossip_needs_none()
+    {
+        var (player, talk) = With(new FakeModel());
+        async Task<string> Panel() => WebUtility.HtmlDecode(await Render<TalkPanel>(new()
+            { ["Talk"] = talk, ["Words"] = Turkish, ["VillagerId"] = player.SelectedId }));
+        await talk.Say(CemalSteals, Turkish);
+        Assert.Contains(Turkish.SpreadWithoutModel, await Panel());
+        await talk.Spread(CemalSteals, Turkish);
+        Assert.NotNull(talk.Exchange!.Draft);
+        Assert.DoesNotContain(Turkish.SpreadWithoutModel, await Panel());
+    }
+
+    [Fact]
+    public async Task Beside_the_claims_to_follow_is_the_way_to_ones_own_until_there_is_one()
+    {
+        var player = new StoryPlayer(StoryKind.Whisper, 1);
+        Assert.Contains("+ " + Turkish.OwnWords, WebUtility.HtmlDecode(await Render(player, Turkish)));
+        player.Whisper(new OwnRumor(CemalSteals, VillageData.Cemal, Tone.Bad));
+        string page = WebUtility.HtmlDecode(await Render(player, Turkish));
+        Assert.DoesNotContain("+ " + Turkish.OwnWords, page);
+        Assert.Contains(Turkish.Short(player.OwnClaims[0]) + "</button>", page);
+    }
+
+    [Fact]
     public async Task When_nothing_can_be_whispered_the_button_says_why_and_does_nothing()
     {
         var model = new FakeModel();

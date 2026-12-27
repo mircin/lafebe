@@ -466,3 +466,4 @@ Gerçek modelle denemeden sonra düzeltilenler (2026-12-28). qwen3.5:4b 18 yeni 
 - Cümlede tek ad varsa laf onun hakkındadır. Cümle aynı zamanda "sen" diyorsa ("Sen Cemal'in parasını çalmışsın") model aynı adı seçmedikçe alan boş kalır. Birden çok ad varsa modelin seçimi bunlardan biriyse geçerlidir. Ad ve "sen" yoksa "kimse" önerilir. Küçük harfle yazılmış ad da sayılır; "duran", "veli" ve "nazlı" küçük harfle başka anlama da geldiği için o zaman model karar verir.
 - Model lafı başka birine yakıştırdıysa verdiği iyi/kötü de sayılmaz, ziyaretçi seçer.
 - Elle açılan kart köylü, deneme ya da hikâye değişince kapanır (`OwnCard.cs`).
+- Proje sahibi ilk denemesinde kendi lafının "İzlenen" satırında yeri olmadığını söyledi (2026-12-28). Henüz kendi lafı yokken satırın sonunda kartı açan bir düğme durur; laf söylenince yerini lafın kendisi alır. Yapay zekâya ulaşılamayınca sayfa, lafı yaymak için yapay zekâ gerekmediğini söyler.

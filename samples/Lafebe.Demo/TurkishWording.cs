@@ -261,6 +261,7 @@ public sealed class TurkishWording : Wording
 
     public override string PreparedInstead => "Yukarıdaki hazır cevap.";
     public override string NoReplyNow => "Yeniden deneyebilir ya da yukarıdaki hazır soruları sorabilirsin.";
+    public override string SpreadWithoutModel => "Bunu köye yaymak istiyorsan “Laf olarak yay”a bas. Onun için yapay zekâ gerekmez.";
 
     public override string ConnectModel => "Yapay zekâ bağla";
     public override string ModelSettings => "Yapay zekâ ayarları";
