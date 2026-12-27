@@ -124,6 +124,11 @@
 - README, adın anlamını Türkçe "laf ebesi" sözüyle açıklar.
 - Unity paketi en az 2021.2 ister, çünkü .NET Standard 2.1 desteği o sürümde başlar.
 - Unity ve NuGet sürüm numarası aynıdır; bir test eşitliği denetler.
+- Yapay zekâsız konuşmada her hikâyenin iki sorusu vardır: iftira ve fısıltıda "kim alıyor" ile "Halil için ne diyorlar", sırda "han için bir şey duydun mu" ile "Asiye için ne diyorlar".
+- Umursamayan köylü (Veli) duyduğunu saklamaz, "karışmam" der. Sözü sırrın sahibinden duyduysa o da "duymadım" der.
+- Sessizliğin nedeni sır ya da suç olabiliyorsa cevap hep "duymadım" olur. Kanıtı gören ama kimseden duymamış köylü de bu cevabı verir, çünkü motor onu susturuyor.
+- Köylü bir soruda iki ayrı söz söyleyebilecekse en çok inandığını söyler; yalan söyleyecekse yalanını söyler.
+- Sorulan soru başka köylüye ya da güne geçince seçili kalır, cevap yenilenir; hikâye değişince silinir.
 
 ## Bitti ölçütleri
 

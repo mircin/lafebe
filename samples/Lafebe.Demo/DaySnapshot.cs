@@ -56,9 +56,12 @@ internal sealed record Said(
 public sealed class DaySnapshot
 {
     private readonly HashSet<(string, string)> _seen;
+    private readonly IReadOnlyDictionary<(string, Question), Answer> _answers;
 
-    private DaySnapshot(VillageStory story, string claimId, IEnumerable<Said> said, DaySnapshot? before)
+    private DaySnapshot(VillageStory story, string claimId, IEnumerable<Said> said, DaySnapshot? before,
+        IReadOnlyDictionary<(string, Question), Answer> answers)
     {
+        _answers = answers;
         Day = story.Day;
         RumorId = claimId;
         Talks = said.Select(one => new Talk(
@@ -97,12 +100,20 @@ public sealed class DaySnapshot
 
     public VillagerSnapshot Of(string villagerId) => Villagers.Single(villager => villager.Person.Id == villagerId);
 
+    /// <summary>What a villager answers at the end of this day. It does not depend on the claim being followed.</summary>
+    public Answer Ask(string villagerId, Question question) => _answers[(villagerId, question)];
+
     /// <summary>The village as it is now, once for each claim of the story.</summary>
     internal static IReadOnlyDictionary<string, DaySnapshot> Take(
         VillageStory story, IReadOnlyList<Said> said, IReadOnlyDictionary<string, DaySnapshot>? before)
     {
+        // Answered now and kept, because the village moves on and old days can still be looked at.
+        var answers = (
+            from person in VillageData.People
+            from question in Conversation.QuestionsFor(story)
+            select (person.Id, question)).ToDictionary(asked => asked, asked => Conversation.Ask(story, asked.Id, asked.question));
         return story.Claims.ToDictionary(
-            claimId => claimId, claimId => new DaySnapshot(story, claimId, said, before?[claimId]));
+            claimId => claimId, claimId => new DaySnapshot(story, claimId, said, before?[claimId], answers));
     }
 
     /// <summary>What people had been told before the first day.</summary>

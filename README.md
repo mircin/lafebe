@@ -1,8 +1,8 @@
 # Lafebe
 
-Lafebe is a C# library that keeps track of what every character in your game knows, so that the language model playing a character is never told what that character does not know.
+Lafebe is a C# library that keeps track of what every character in your game knows, believes and would say. You can use it with a language model, which is then never told what its character does not know, or without any AI, with lines you write yourself.
 
-For each character separately it remembers what they heard, from whom, whether they believe it and what they would say about it. Rumors spread from character to character by themselves, people trust or distrust each other, and some lie. When the player talks to a character, you ask Lafebe for a short English text about that one character and give it to your model.
+For each character separately it remembers what they heard, from whom, whether they believe it and what they would say about it. Rumors spread from character to character by themselves, people trust or distrust each other, and some lie. When the player talks to a character, you either ask Lafebe for a short English text about that one character and give it to your model, or ask what this character would say and show your own line for it.
 
 Lafebe never calls a model itself. It has no dependencies, uses no network and writes no files. It runs in Unity, Godot and any project for .NET Standard 2.1; see [what was tested](#what-was-tested).
 
@@ -97,6 +97,31 @@ By rules, not by a model. It depends on how much they trust the speaker, how ske
 
 Yes, if they are dishonest and have a reason: to hide their own guilt, because they are too proud to take back a rumor, or because they strongly dislike the person it is about. The text for the model then says what they really believe, what they claim and why.
 
+## Can I use it without AI?
+
+Yes. Rumors, trust, secrets and lies are rules and never need a model. Ask what a character would say, and pick one of your own lines:
+
+```csharp
+foreach (string id in new[] { "anna", "ben", "cora" })
+{
+    Speech speech = world.WhatWouldSay(id, "inn_for_sale");
+    string line = "Anna wants to sell the inn.";
+    if (speech.Kind == SpeechKind.Silence)
+        line = "I have not heard anything about the inn.";
+    else if (speech.Kind == SpeechKind.Claim && world.GetBelief(id, "inn_for_sale").Stance == Stance.Undecided)
+        line = "They say Anna wants to sell the inn. I am not sure.";
+    output.Add($"{id}: {line}");
+}
+```
+
+```text
+anna: I have not heard anything about the inn.
+ben: They say Anna wants to sell the inn. I am not sure.
+cora: Anna wants to sell the inn.
+```
+
+Anna keeps the secret and answers like somebody who never heard of it, so the player cannot tell the difference. A `Speech` also says when an answer is a lie and why, and which accusation a character denies. Lafebe does not write the lines for you. The [demo](#try-the-demo) talks to the player this way.
+
 ## Can I save the game?
 
 Yes. The whole world becomes one text, and you put it into your save file:
@@ -144,7 +169,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 These are tests, not a proof. They cover what Lafebe writes, not what a model does with it.
 
-**The rules.** `dotnet test` runs 684 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 706 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -193,7 +218,7 @@ This is an early version. Names and numbers can still change.
 
 ## Try the demo
 
-You need the .NET 10 SDK. The demo is a village in the browser: a slander, a secret, and a mode in which you whisper rumors yourself. Click a villager to see the text the model would get.
+You need the .NET 10 SDK. The demo is a village in the browser: a slander, a secret, and a mode in which you whisper rumors yourself. Click a villager to ask them something or to see the text a model would get. The villagers answer with prepared sentences; no model is involved.
 
 ```sh
 dotnet run --project samples/Lafebe.Demo

@@ -38,9 +38,21 @@ public static class ReadmeExample
         }
         output.Add(world.DescribeCharacter("ben"));
 
+        foreach (string id in new[] { "anna", "ben", "cora" })
+        {
+            Speech speech = world.WhatWouldSay(id, "inn_for_sale");
+            string line = "Anna wants to sell the inn.";
+            if (speech.Kind == SpeechKind.Silence)
+                line = "I have not heard anything about the inn.";
+            else if (speech.Kind == SpeechKind.Claim && world.GetBelief(id, "inn_for_sale").Stance == Stance.Undecided)
+                line = "They say Anna wants to sell the inn. I am not sure.";
+            output.Add($"{id}: {line}");
+        }
+
         string saved = world.Save();
         KnowledgeWorld loaded = KnowledgeWorld.Load(saved);
         // guide: end
+        output.Add(world.DescribeCharacter("ben"));
         output.Add(loaded.DescribeCharacter("ben"));
         return output;
     }

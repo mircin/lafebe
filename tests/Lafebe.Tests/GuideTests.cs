@@ -48,7 +48,7 @@ public class GuideTests
         Assert.True(Example("ReadmeExample.cs").Count() > 20);
 
         List<string> output = ReadmeExample.Play();
-        Assert.Equal(string.Join("\n", output.SkipLast(1)) + "\n", string.Concat(Blocks(Readme, "text")));
+        Assert.Equal(string.Join("\n", output.SkipLast(2)) + "\n", string.Concat(Blocks(Readme, "text")));
         // The loaded world gives the same text as the saved one.
         Assert.Equal(output[^2], output[^1]);
     }

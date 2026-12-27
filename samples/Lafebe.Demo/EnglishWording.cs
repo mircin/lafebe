@@ -52,8 +52,8 @@ public sealed class EnglishWording : Wording
     };
 
     public override string Hint(StoryKind kind) => kind == StoryKind.Whisper
-        ? "You are the stranger here. You can whisper once a day. From the next day on, the villager may pass it on, or not."
-        : "Everyone knows only what they have heard. Choose a villager to see what they think and what they would say.";
+        ? "You are the stranger here. You can whisper once a day. From the next day on, the villager may pass it on, or not. Asking is free and spreads nothing."
+        : "Everyone knows only what they have heard. Choose a villager to see what they think, or ask them something.";
 
     public override string Sentence(string claimId) => Stories.First(story => story.Claims.Contains(claimId)).SentenceOf(claimId);
 
@@ -131,6 +131,98 @@ public sealed class EnglishWording : Wording
         SpeechKind.CounterClaim => "They speak up against the rumor.",
         _ => villager.Rumor == Stance.Undecided ? "They pass it on without being sure." : "They pass it on."
     };
+
+    public override string AskTitle(string villagerId) => $"Ask {Name(villagerId)}";
+
+    public override string Ask(Question question, string villagerId) => question switch
+    {
+        Question.Bread => "Bread is missing. Who takes it?",
+        Question.Halil => villagerId == VillageData.Halil ? "What do people say about you?" : "What do people say about Halil?",
+        Question.Inn => "Have you heard anything about the inn?",
+        _ => villagerId == VillageData.Asiye ? "What do people say about you?" : "What do people say about Asiye?"
+    };
+
+    protected override IReadOnlyList<string> Unheard { get; } = new[]
+    {
+        "I can't say I've heard anything.",
+        "I don't know. Nobody has told me anything.",
+        "I haven't heard a thing. Have you?",
+        "No idea. You could ask somebody else."
+    };
+
+    protected override IReadOnlyList<string> StaysOut { get; } = new[]
+    {
+        "There is some talk, but I stay out of it.",
+        "I did hear something, but I gave it no thought.",
+        "People talk a lot here. I mind my own business."
+    };
+
+    protected override IReadOnlyList<string> Unsure(string claimId) => claimId switch
+    {
+        BreadStory.HalilSteals => new[]
+        {
+            "They say Halil steals the bread, but I don't know if it's true.",
+            "I heard that Halil takes the bread. I'm not sure.",
+            "Halil is the bread thief, they say. Don't take my word for it."
+        },
+        BreadStory.HalilIsHonest => new[]
+        {
+            "They say Halil is honest. Maybe so, I can't tell.",
+            "Some people call Halil honest. I can't make up my mind.",
+            "Halil is honest, or so I heard. That's all I know."
+        },
+        BreadStory.DuranSteals => new[]
+        {
+            "They say Duran steals the bread, but I don't know if it's true.",
+            "I heard that Duran takes the bread. I'm not sure.",
+            "Duran is the bread thief, they say. Don't take my word for it."
+        },
+        SecretStory.AsiyeLeaves => new[]
+        {
+            "They say Asiye is thinking of selling the inn and leaving. I don't know if it's true.",
+            "I heard that Asiye may sell the inn and leave the village. I'm not sure.",
+            "There is talk that Asiye wants to sell the inn. Don't take my word for it."
+        },
+        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
+    };
+
+    protected override IReadOnlyList<string> Sure(string claimId) => claimId switch
+    {
+        BreadStory.HalilSteals => new[]
+        {
+            "Halil steals the bread from the storehouse, just so you know.",
+            "Halil is a thief. The bread from the storehouse goes to Halil.",
+            "Let me tell you, it's Halil who steals the bread."
+        },
+        BreadStory.HalilIsHonest => new[]
+        {
+            "Halil is honest and would never touch what belongs to others.",
+            "I'll vouch for Halil. An honest soul.",
+            "You won't easily find anyone as honest as Halil."
+        },
+        BreadStory.DuranSteals => new[]
+        {
+            "Duran steals the bread from the storehouse, just so you know.",
+            "You know Duran, the night watchman? That's the bread thief.",
+            "Let me tell you, it's Duran who steals the bread."
+        },
+        SecretStory.AsiyeLeaves => new[]
+        {
+            "Asiye is thinking of selling the inn and leaving the village.",
+            "Haven't you heard? Asiye is thinking of selling the inn and moving away.",
+            "Let me tell you, Asiye is thinking of selling the inn and leaving."
+        },
+        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
+    };
+
+    protected override IReadOnlyList<string> OwnHonesty { get; } = new[]
+    {
+        "I'm honest. I would never touch what belongs to others.",
+        "I have never cheated anybody, and the whole village knows it.",
+        "My conscience is clear. I never stole a thing."
+    };
+
+    protected override string DenialByAccused => "They call me a thief. That is a lie.";
 
     public override string ModelTextTitle(string villagerId) => $"What a language model is told to play {Name(villagerId)}";
     public override string? ModelTextNote => null;
