@@ -137,6 +137,14 @@ nav button[aria-pressed=true] { color: var(--text); border-color: var(--text); }
 
 /* The chosen villager */
 .stance { margin: 4px 0 16px; }
+.ask { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.ask h3, .reply { width: 100%; }
+.ask button { padding: 8px 12px; text-align: start; line-height: 1.35; }
+.ask button[aria-pressed=true] { border-color: var(--text); background: var(--line); }
+.reply { padding-left: 12px; border-left: 2px solid var(--text); }
+.reply:empty { display: none; }
+.reply q { font-size: 18px; line-height: 1.45; }
+.reply span { color: var(--quiet); }
 .sides { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 20px; border-block: 1px solid var(--line); }
 .sides > div { padding: 12px 12px 14px 0; min-width: 0; }
 .sides > div + div { padding: 12px 0 14px 12px; border-left: 1px solid var(--line); }

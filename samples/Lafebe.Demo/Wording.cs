@@ -150,6 +150,52 @@ public abstract class Wording
     /// <summary>What stands in place of a sentence, or explains it, under what somebody would say.</summary>
     public abstract string Explain(VillagerSnapshot villager);
 
+    // Talking to a villager
+    /// <summary>The title over the questions.</summary>
+    public abstract string AskTitle(string villagerId);
+
+    /// <summary>A question as the visitor asks it; people are asked about themselves with "you".</summary>
+    public abstract string Ask(Question question, string villagerId);
+
+    /// <summary>
+    /// The words of an answer. The same villager always gives the same answer to the same question in the same words, and
+    /// the words depend on nothing else: not on a secret, not on a lie.
+    /// </summary>
+    public string Reply(string villagerId, Question question, Answer answer)
+    {
+        IReadOnlyList<string> lines = Lines(answer, villagerId);
+        int villager = VillageData.People.TakeWhile(person => person.Id != villagerId).Count();
+        string line = lines[(villager + (int)question) % lines.Count];
+        if (answer.DeniedId == null)
+            return line;
+        return $"{(IsAbout(answer.DeniedId, villagerId) ? DenialByAccused : Denial(answer.DeniedId))} {line}";
+    }
+
+    /// <summary>Every sentence with which this villager can give an answer, without the accusation they deny.</summary>
+    public IReadOnlyList<string> Lines(Answer answer, string villagerId) => answer.Kind switch
+    {
+        AnswerKind.Unheard => Unheard,
+        AnswerKind.StaysOut => StaysOut,
+        AnswerKind.Unsure => Unsure(answer.ClaimId!),
+        _ => answer.ClaimId == BreadStory.HalilIsHonest && IsAbout(answer.ClaimId, villagerId) ? OwnHonesty : Sure(answer.ClaimId!)
+    };
+
+    private static bool IsAbout(string claimId, string villagerId) =>
+        villagerId == VillageData.Halil && (claimId is BreadStory.HalilSteals or BreadStory.HalilIsHonest);
+
+    // Several sentences each. They fit every question of the story and give no hint at why somebody says them.
+    // The first ones also have to sound right from the innkeeper about the inn and from Halil about Halil.
+    protected abstract IReadOnlyList<string> Unheard { get; }
+    protected abstract IReadOnlyList<string> StaysOut { get; }
+    protected abstract IReadOnlyList<string> Unsure(string claimId);
+    protected abstract IReadOnlyList<string> Sure(string claimId);
+
+    /// <summary>Halil about Halil.</summary>
+    protected abstract IReadOnlyList<string> OwnHonesty { get; }
+
+    /// <summary>The accused mentions the accusation and calls it a lie.</summary>
+    protected abstract string DenialByAccused { get; }
+
     // The text for the language model
     public abstract string ModelTextTitle(string villagerId);
 

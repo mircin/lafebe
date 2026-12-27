@@ -148,6 +148,19 @@
     <section class="person" aria-label="@_words.VillagerLabel">
         <h2>@_words.Name(_player.SelectedId) <span>@_words.Role(_player.SelectedId)</span></h2>
         <p class="stance"><StanceMark Stance="_player.Selected.Rumor" Lies="_player.Selected.WouldLie" />@if (_player.Kind == StoryKind.Whisper) { <text>“@_words.Short(_player.FollowedId)”: @_words.Thinks(_player.Selected)</text> } else { @_words.Capital(_words.Thinks(_player.Selected)) }</p>
+        <div class="ask" role="group" aria-labelledby="ask-title">
+            <h3 id="ask-title">@_words.AskTitle(_player.SelectedId)</h3>
+            @foreach (Question question in _player.Questions)
+            {
+                <button aria-pressed="@Pressed(question == _player.Asked)" @onclick="() => _player.Ask(question)">@_words.Ask(question, _player.SelectedId)</button>
+            }
+            <div class="reply" aria-live="polite">
+                @if (_player.Asked is Question asked && _player.Answer is Answer answer)
+                {
+                    <p><span>@_words.Name(_player.SelectedId):</span> <q>@_words.Reply(_player.SelectedId, asked, answer)</q></p>
+                }
+            </div>
+        </div>
         <div class="sides">
             <div>
                 <h3>@_words.BelievesTitle</h3>

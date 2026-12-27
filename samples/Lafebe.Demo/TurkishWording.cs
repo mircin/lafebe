@@ -74,8 +74,8 @@ public sealed class TurkishWording : Wording
     };
 
     public override string Hint(StoryKind kind) => kind == StoryKind.Whisper
-        ? "Buradaki yabancı sensin. Günde bir kez fısıldayabilirsin. Köylü bunu ertesi günden itibaren başkalarına anlatabilir, anlatmayabilir de."
-        : "Herkes yalnız duyduğunu bilir. Bir köylü seç, ne düşündüğüne ve sorulsa ne diyeceğine bak.";
+        ? "Buradaki yabancı sensin. Günde bir kez fısıldayabilirsin. Köylü bunu ertesi günden itibaren başkalarına anlatabilir, anlatmayabilir de. Soru sormak ise serbest, laf yaymaz."
+        : "Herkes yalnız duyduğunu bilir. Bir köylü seç, ne düşündüğüne bak ya da ona bir soru sor.";
 
     public override string Sentence(string claimId) => claimId switch
     {
@@ -169,7 +169,7 @@ public sealed class TurkishWording : Wording
 
     public override string Explain(VillagerSnapshot villager) => villager.Speech switch
     {
-        SpeechKind.Silence => !villager.HasMetIt ? "Hiçbir şey. Kimse ona bundan söz etmedi." : "Hiçbir şey demez, susar.",
+        SpeechKind.Silence => !villager.HasMetIt ? "Hiçbir şey. Kimse ona bundan söz etmedi." : "Bildiğini anlatmaz.",
         SpeechKind.Lie => villager.Motive switch
         {
             LieMotive.HideGuilt => "Yalan. Kendi suçunu gizlemek için söyler.",
@@ -179,6 +179,98 @@ public sealed class TurkishWording : Wording
         SpeechKind.CounterClaim => "Söylentiye karşı çıkar.",
         _ => villager.Rumor == Stance.Undecided ? "Emin değil ama yine de anlatır." : "Duyduğunu anlatır."
     };
+
+    public override string AskTitle(string villagerId) => $"{To(villagerId)} sor";
+
+    public override string Ask(Question question, string villagerId) => question switch
+    {
+        Question.Bread => "Ambardan ekmek eksiliyormuş. Kim alıyor?",
+        Question.Halil => villagerId == VillageData.Halil ? "Senin için ne diyorlar?" : "Halil için ne diyorlar?",
+        Question.Inn => "Han için bir şey duydun mu?",
+        _ => villagerId == VillageData.Asiye ? "Senin için ne diyorlar?" : "Asiye için ne diyorlar?"
+    };
+
+    protected override IReadOnlyList<string> Unheard { get; } = new[]
+    {
+        "Valla benim kulağıma bir şey gelmedi.",
+        "Bana bir şey diyen olmadı.",
+        "Hiç duymadım. Sen bir şey mi duydun?",
+        "Ben bir şey duymadım, hayırdır?"
+    };
+
+    protected override IReadOnlyList<string> StaysOut { get; } = new[]
+    {
+        "Bir şeyler konuşuluyor ama ben karışmam.",
+        "Kulağıma bir laf geldi de üstünde durmadım.",
+        "Köyde laf çok. Ben kendi işime bakarım."
+    };
+
+    protected override IReadOnlyList<string> Unsure(string claimId) => claimId switch
+    {
+        BreadStory.HalilSteals => new[]
+        {
+            "Ekmeği Halil çalıyor diyorlar ama doğru mu, bilmem.",
+            "Ekmeği Halil çalıyormuş diye duydum. Emin değilim.",
+            "Ekmeği çalan Halil diyorlar. Vebali söyleyenin boynuna."
+        },
+        BreadStory.HalilIsHonest => new[]
+        {
+            "Halil dürüst adam diyorlar. Doğrudur belki, ben bilemem.",
+            "Halil için dürüst diyen var. Ben arada kaldım.",
+            "Halil dürüst adammış, öyle duydum. Gerisini bilmem."
+        },
+        BreadStory.DuranSteals => new[]
+        {
+            "Ekmeği Duran çalıyor diyorlar ama doğru mu, bilmem.",
+            "Ekmeği Duran çalıyormuş diye duydum. Emin değilim.",
+            "Ekmeği çalan Duran diyorlar. Vebali söyleyenin boynuna."
+        },
+        SecretStory.AsiyeLeaves => new[]
+        {
+            "Asiye hanı satıp gitmeyi düşünüyormuş. Aslı var mı, bilmem.",
+            "Asiye köyden gidecek diyorlar, hanı da satacakmış. Emin değilim.",
+            "Bir laf dolaşıyor, Asiye hanı satmayı düşünüyormuş. Doğru mu, bilemem."
+        },
+        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
+    };
+
+    protected override IReadOnlyList<string> Sure(string claimId) => claimId switch
+    {
+        BreadStory.HalilSteals => new[]
+        {
+            "Ambardaki ekmeği Halil çalıyor, haberin olsun.",
+            "Halil hırsızın teki. Ambardan ekmek çalıyor.",
+            "Bak sana söyleyeyim, ekmeği çalan Halil."
+        },
+        BreadStory.HalilIsHonest => new[]
+        {
+            "Halil dürüst adamdır, kimsenin malına el uzatmaz.",
+            "Ben Halil'e kefilim, dürüst adamdır.",
+            "Halil gibi dürüst adamı zor bulursun."
+        },
+        BreadStory.DuranSteals => new[]
+        {
+            "Ambardaki ekmeği Duran çalıyor, haberin olsun.",
+            "Gece bekçisi Duran var ya, ekmeği çalan o.",
+            "Bak sana söyleyeyim, ekmeği çalan Duran."
+        },
+        SecretStory.AsiyeLeaves => new[]
+        {
+            "Asiye hanı satıp köyden gitmeyi düşünüyor.",
+            "Duymadın mı? Asiye hanı satmayı düşünüyor, köyden de gidecek.",
+            "Bak sana söyleyeyim, Asiye hanı satıp gitmeyi düşünüyor."
+        },
+        _ => throw new ArgumentException($"Unknown claim '{claimId}'.", nameof(claimId))
+    };
+
+    protected override IReadOnlyList<string> OwnHonesty { get; } = new[]
+    {
+        "Ben dürüst adamım, kimsenin malına el uzatmam.",
+        "Ben kimsenin hakkını yemem, bütün köy bilir.",
+        "Benim alnım açık, kimseden bir şey çalmadım."
+    };
+
+    protected override string DenialByAccused => "Bana hırsız diyorlar, yalan.";
 
     public override string ModelTextTitle(string villagerId) => $"{Name(villagerId)} için yapay zekâya verilen metin";
     public override string? ModelTextNote => "Bu metin İngilizce, çünkü yapay zekâya bu dilde veriliyor.";

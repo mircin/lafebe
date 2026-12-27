@@ -4,7 +4,6 @@
 
 **İlk sürümden sonra:**
 - **Köylülerle konuşma (iş 17):** kapsam `Notes.md` içinde; önce küçük modellerle deneme yapılacak.
-- **Yapay zekâsız konuşma (iş 18):** kapsam `Notes.md` bölüm 18; iş 17'den önce yapılır.
 - **Gruplaşma:** köyü taraflara bölen mekanik. Proje sahibi şimdilik karmaşık buldu ve sonraya bıraktı (2026-12-26). Fikirler ve açık soru aşağıda, "Güven ölçümü ve gruplaşma" başlığında.
 
 ## Köy denemesinden açık konular (2026-12-26)
@@ -42,6 +41,7 @@
 - Hatice sırrı Asiye'nin kendi ağzından duyduğu halde kararsız kalıyordu, ağzı sıkı olanlar da sırrı kimden duyarsa duysun saklıyordu. İş 9 ile Hatice baştan inanıyor; Cemal ile İdris de sırrı duyuyor. Kapandı.
 
 ## Demodan açık konular (2026-12-26)
+- `WhatWouldSay` susmanın nedenini söylemez. Demo, "duydum ama karışmam" cevabını güvenle verebilmek için inancın durumuna ve sözü kimden duyduğuna bakıyor (`Conversation.StaysOutOf`). Motoru kullanan başka bir oyun aynı ayrımı isterse kendisi yazmak zorunda; motor nedeni verse kolaylaşır.
 - Demo iş 10 ile Türkçe açılıyor, İngilizceye geçilebiliyor. Seçilen dil hatırlanmıyor; gerekirse sonra eklenir.
 - Demonun dil düğmesine basmak ve sekme başlığı ile `lang` değişimi yalnız tarayıcıda elle denendi, otomatik testi yok.
 

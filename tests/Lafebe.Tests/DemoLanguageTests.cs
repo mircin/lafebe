@@ -47,6 +47,9 @@ public class DemoLanguageTests
             var player = new StoryPlayer(kind);
             for (int day = 0; day <= VillageStory.Length; day++, player.NextDay())
             {
+                // Nobody is asked on the first day.
+                if (day > 0)
+                    player.Ask(player.Questions[day % 2]);
                 foreach (Villager person in VillageData.People)
                 {
                     player.Select(person.Id);
@@ -64,6 +67,7 @@ public class DemoLanguageTests
                   VillageData.Rustem, VillageData.Duran, VillageData.Cemal, VillageData.Hatice, VillageData.Idris })
             {
                 player.Select(listener);
+                player.Ask(player.Questions[player.Day % 2]);
                 yield return player;
                 player.Whisper(listener == VillageData.Veli ? BreadStory.DuranSteals : first);
                 foreach (string followed in player.Claims)
@@ -116,6 +120,44 @@ public class DemoLanguageTests
 
         Assert.Empty(Vocabulary(pages).Intersect(VillageData.People.Select(person => person.Id).Append(VillageData.Player)));
         Assert.All(pages, page => Assert.DoesNotContain("_", Words(page)));
+    }
+
+    // More than the page happens to show: every question and every answer there is.
+    [Fact]
+    public void The_conversation_shares_no_word_between_the_languages_and_shows_no_id()
+    {
+        static HashSet<string> Said(Wording words) => (
+            from person in VillageData.People
+            from question in Enum.GetValues<Question>()
+            from claimId in new[] { BreadStory.HalilSteals, BreadStory.HalilIsHonest, BreadStory.DuranSteals, SecretStory.AsiyeLeaves }
+            from kind in Enum.GetValues<AnswerKind>()
+            from text in words.Lines(new Answer(kind, claimId), person.Id).Append(words.Ask(question, person.Id))
+                .Append(words.Reply(person.Id, question, new Answer(kind, claimId, BreadStory.HalilSteals)))
+            from Match match in Regex.Matches(text, @"[\p{L}_]+(?:'\p{L}+)?")
+            select match.Value).ToHashSet();
+
+        HashSet<string> turkish = Said(Turkish), english = Said(English);
+
+        Assert.Equal(new[] { "Asiye", "Duran", "Halil" }, turkish.Intersect(english).Order());
+        Assert.All(turkish.Concat(english), word => Assert.DoesNotContain("_", word));
+        Assert.Empty(turkish.Concat(english).Intersect(VillageData.People.Select(person => person.Id)));
+    }
+
+    [Fact]
+    public async Task The_answer_is_read_aloud_and_the_asked_question_is_marked()
+    {
+        var player = new StoryPlayer(StoryKind.Slander);
+        player.Select(VillageData.Nazli);
+        string before = WebUtility.HtmlDecode(Assert.Single(await Render(new[] { player }, English)));
+        // The place for the answer is there before the answer, or a screen reader would not notice it.
+        Assert.Matches("<div class=\"reply\" aria-live=\"polite\">\\s*</div>", before);
+
+        player.Ask(Question.Bread);
+        string after = WebUtility.HtmlDecode(Assert.Single(await Render(new[] { player }, English)));
+
+        Assert.Matches("aria-live=\"polite\"><p><span>Nazli:</span> <q>They say Halil steals the bread, but I don't know if it's true.</q></p>", after);
+        Assert.Matches("aria-pressed=\"true\"[^>]*>Bread is missing. Who takes it\\?</button>", after);
+        Assert.Matches("aria-pressed=\"false\"[^>]*>What do people say about Halil\\?</button>", after);
     }
 
     // Written here by hand, apart from the page. Cemal takes -e although its last vowel is an a.
@@ -255,7 +297,7 @@ public class DemoLanguageTests
     [InlineData(Stance.Disbelieves, SpeechKind.CounterClaim, "Söylentiye karşı çıkar.")]
     [InlineData(Stance.Believes, SpeechKind.Claim, "Duyduğunu anlatır.")]
     [InlineData(Stance.Undecided, SpeechKind.Claim, "Emin değil ama yine de anlatır.")]
-    [InlineData(Stance.Undecided, SpeechKind.Silence, "Hiçbir şey demez, susar.")]
+    [InlineData(Stance.Undecided, SpeechKind.Silence, "Bildiğini anlatmaz.")]
     [InlineData(Stance.Unaware, SpeechKind.Silence, "Hiçbir şey. Kimse ona bundan söz etmedi.")]
     public void Turkish_explains_every_honest_answer(Stance stance, SpeechKind speech, string explanation)
     {

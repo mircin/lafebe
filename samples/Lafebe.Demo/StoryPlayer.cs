@@ -66,6 +66,18 @@ public sealed class StoryPlayer
 
     public VillagerSnapshot Selected => Today.Of(SelectedId);
 
+    /// <summary>What the visitor can ask in this story.</summary>
+    public IReadOnlyList<Question> Questions => Conversation.QuestionsFor(_story);
+
+    /// <summary>
+    /// The question the visitor asked; null if none yet. It stays when another villager or day is chosen, so that the
+    /// answers can be compared.
+    /// </summary>
+    public Question? Asked { get; private set; }
+
+    /// <summary>What the chosen villager answers on the day being looked at; null if nothing was asked.</summary>
+    public Answer? Answer => Asked is Question asked ? Today.Ask(SelectedId, asked) : null;
+
     /// <summary>Switches to the other story and starts it from the beginning. Does nothing if it is already shown.</summary>
     public void Choose(StoryKind kind)
     {
@@ -76,6 +88,7 @@ public sealed class StoryPlayer
     private void Start(StoryKind kind)
     {
         Kind = kind;
+        Asked = null;
         SelectedId = kind == StoryKind.Slander ? VillageData.Rustem : VillageData.Nazli;
         Restart();
     }
@@ -131,6 +144,14 @@ public sealed class StoryPlayer
             IsWhisper: true, IsRepeat: !reaction.IsNew));
         _days[Day] = DaySnapshot.Take(_story, _saidLast, Day == 0 ? null : _days[Day - 1]);
         FollowedId = claimId;
+    }
+
+    /// <summary>Asks the chosen villager something. Nothing in the village changes.</summary>
+    public void Ask(Question question)
+    {
+        if (!Questions.Contains(question))
+            throw new ArgumentException($"'{question}' does not fit this story.", nameof(question));
+        Asked = question;
     }
 
     /// <summary>Shows the village from the side of another claim.</summary>
