@@ -1,0 +1,14 @@
+@* In place of the whole page. Whoever edits a file with sentences does not look into the console of the browser. *@
+<div class="broken" role="alert">
+    <h1>Lafebe</h1>
+    <h2 lang="tr">Hazır cümle dosyasında bir hata var. Düzelt, sonra demoyu durdurup yeniden başlat.</h2>
+    <h2 lang="en">There is a mistake in a file with prepared sentences. Correct it, then stop the demo and start it again.</h2>
+    @foreach (string mistake in Mistakes)
+    {
+        <p>@mistake</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Mistakes { get; set; } = null!;
+}

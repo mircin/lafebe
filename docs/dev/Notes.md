@@ -386,6 +386,7 @@ Kısa gerçek deneme (2026-12-27, sitede, Ollama ve `qwen3.5:4b`, 11 Türkçe c�
 - Öteki on cümle doğru anlaşıldı; eski denemede yanlış anlaşılan "Fırıncı var ya, ambardan ekmek yürütüyor" da doğru söze eşlendi.
 - Yalan söyleyen iki köylü yalanını bozmadı. Türkçe eskisinden düzgün, ama hâlâ hatalı ("Halil'in ekmeği çalıyormuş diye duydum").
 - İlk cevap model yüklenirken 18 saniye, sonrakiler 1,4-8,9 saniye sürdü.
+- Düzeltmelerden sonra 17 cümle daha denendi (on ve yedi): sır yine çıkmadı, sır sorularına kod cevap verdi. Konu dışı bir soru ("Kaç bebek doğurttun?") yine yanlış maddeye eşlendi ve "duymadım" cevabı aldı; zararsız ama tuhaf.
 
 ### 18. Yapay zekâsız konuşma
 Proje sahibinin kararları (2026-12-27):
@@ -404,3 +405,9 @@ Hazır cümle dosyaları (proje sahibi istedi, 2026-12-27; ayrıntılar Claude'u
 - Köylülerin hazır cevapları koddan çıkar, her dil için düz bir metin dosyasında durur. Kod bilmeyen biri başlığın altına satır yazarak cümle ekler, siler ya da değiştirir.
 - Cümle eklemek hiçbir testi kırmaz; iki dilde sayıların eşit olması gerekmez. Boş ya da eksik bölüm, bilinmeyen başlık gibi hatalar dosya ve satırı söyleyerek anlaşılır biçimde bildirilir.
 - Saklama kuralı korunur: "duymadım" cümleleri herkes için ortaktır.
+- Dosyalar `samples/Lafebe.Demo/Lines/turkce.txt` ve `english.txt`; programa gömülür, sayfa onlar için istek atmaz. Hata iletisi dosyanın dilindedir ve sayfanın yerinde görünür (`BrokenLines.razor`).
+- Sayılar eşit olmadığı için köylünün Türkçe ve İngilizce cümlesi artık birbirinin çevirisi olmayabilir. Cümle ekleyince ya da silince öteki köylülerin cümleleri de yer değiştirebilir.
+- Bir hikâyenin iki sorusu on köylüyle yirmi ayrı cümle çıkarabilir; bir başlığın altında yirmiden fazlası görünmez. Az kişinin söylediği başlıklarda (Halil'in kendisi için söyledikleri) sınır daha düşüktür.
+- Testler kendi sabit cümlelerini kullanır (`FixedWording.cs`); dosyalar yalnız biçim, köylünün ağzından gösterilebilme ve yanlış kişi adı için denetlenir. Yanlış ad, Halil, Duran ya da Asiye hakkındaki başlıkta yalnız başka bir köylünün anılmasıdır; öteki başlıklarda ad serbesttir.
+- Bir cümle en çok 199 karakterdir: yalanlamayla yan yana gelince modelin 400 karakterlik sınırına sığar. UTF-8 olmayan dosya satır numarasıyla geri çevrilir.
+- Sır, gizli şey ya da (sır hikâyesinde) Asiye'nin ne anlattığı sorulunca cevabı kod verir. Bunun için listede madde vardır; model selam sayarsa sözcüklere bakılarak yine yakalanır. Bu cevabı model yeniden söylemez, cümle dosyadaki gibi gösterilir: gerçek denemede qwen "Bir şey mi saklıyorsun?" sorusuna "Evet" diye başladı. Model "ask" deyip konuyu boş bırakırsa cümle selam sayılır. "Senin için ne diyorlar?" sorusuna, hakkında söz olmayan köylü adına da kod "duymadım" der.

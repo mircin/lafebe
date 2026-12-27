@@ -4,10 +4,22 @@ namespace Lafebe.Demo;
 
 /// <summary>
 /// Every word of the page in one language, except the text for the language model, which is always the same.
+/// What the villagers answer is in the files of the folder Lines.
 /// A new language is a new class like <see cref="EnglishWording"/> and <see cref="TurkishWording"/>.
 /// </summary>
 public abstract class Wording
 {
+    private readonly LineFile _file;
+    private readonly Lazy<VillagerLines> _lines;
+
+    /// <param name="file">Where the sentences of the villagers are.</param>
+    /// <param name="lines">Other sentences to use instead; null for those of the file.</param>
+    protected Wording(LineFile file, VillagerLines? lines)
+    {
+        _file = file;
+        _lines = new(() => lines ?? VillagerLines.Parse(file.Read(), file));
+    }
+
     public static readonly Wording Turkish = new TurkishWording();
     public static readonly Wording English = new EnglishWording();
 
@@ -24,6 +36,23 @@ public abstract class Wording
         Bearing.Against => "answer",
         _ => "aside"
     };
+
+    /// <summary>
+    /// Reads the sentences of the villagers now, so that a mistake in the file shows at once and not in the middle of a
+    /// talk. Null if the file is in order, otherwise what is wrong with it.
+    /// </summary>
+    public string? MistakeInLines()
+    {
+        try
+        {
+            _ = _lines.Value;
+            return null;
+        }
+        catch (FormatException mistake)
+        {
+            return mistake.Message;
+        }
+    }
 
     // The language itself
     /// <summary>The code of the language for the browser, such as "tr".</summary>
@@ -163,45 +192,44 @@ public abstract class Wording
     /// </summary>
     public string Reply(string villagerId, Question question, Answer answer)
     {
-        IReadOnlyList<string> lines = Lines(answer, villagerId);
-        int villager = VillageData.People.TakeWhile(person => person.Id != villagerId).Count();
-        string line = lines[(villager + (int)question) % lines.Count];
-        if (answer.DeniedId == null)
-            return line;
-        return $"{(IsAbout(answer.DeniedId, villagerId) ? DenialByAccused : Denial(answer.DeniedId))} {line}";
+        // Neighbours use different sentences, and twenty of them are all in use with two questions in a story.
+        int place = VillageData.People.TakeWhile(person => person.Id != villagerId).Count()
+            + VillageData.People.Count * (int)question;
+        string Choose(IReadOnlyList<string> lines) => lines[place % lines.Count];
+
+        string line = Choose(Lines(answer, villagerId));
+        return answer.DeniedId == null ? line : $"{Choose(Denials(answer.DeniedId, villagerId))} {line}";
     }
 
     /// <summary>Every sentence with which this villager can give an answer, without the accusation they deny.</summary>
-    public IReadOnlyList<string> Lines(Answer answer, string villagerId) => answer.Kind switch
+    public IReadOnlyList<string> Lines(Answer answer, string villagerId) => _lines.Value[(answer.Kind, answer.ClaimId) switch
     {
-        AnswerKind.Unheard => Unheard,
-        AnswerKind.StaysOut => StaysOut,
-        AnswerKind.Unsure => Unsure(answer.ClaimId!),
-        _ => answer.ClaimId == BreadStory.HalilIsHonest && IsAbout(answer.ClaimId, villagerId) ? OwnHonesty : Sure(answer.ClaimId!)
-    };
+        (AnswerKind.Unheard, _) => LineKind.Unheard,
+        (AnswerKind.StaysOut, _) => LineKind.StaysOut,
+        (AnswerKind.Unsure, BreadStory.HalilSteals) => LineKind.UnsureHalilSteals,
+        (AnswerKind.Unsure, BreadStory.HalilIsHonest) => LineKind.UnsureHalilIsHonest,
+        (AnswerKind.Unsure, BreadStory.DuranSteals) => LineKind.UnsureDuranSteals,
+        (AnswerKind.Unsure, SecretStory.AsiyeLeaves) => LineKind.UnsureAsiyeLeaves,
+        (_, BreadStory.HalilSteals) => LineKind.SureHalilSteals,
+        (_, BreadStory.HalilIsHonest) => villagerId == VillageData.Halil ? LineKind.OwnHonesty : LineKind.SureHalilIsHonest,
+        (_, BreadStory.DuranSteals) => LineKind.SureDuranSteals,
+        (_, SecretStory.AsiyeLeaves) => LineKind.SureAsiyeLeaves,
+        _ => throw new ArgumentException($"Unknown claim '{answer.ClaimId}'.", nameof(answer))
+    }];
 
-    private static bool IsAbout(string claimId, string villagerId) =>
-        villagerId == VillageData.Halil && (claimId is BreadStory.HalilSteals or BreadStory.HalilIsHonest);
-
-    // Several sentences each. They fit every question of the story and give no hint at why somebody says them.
-    // The first ones also have to sound right from the innkeeper about the inn and from Halil about Halil.
-    protected abstract IReadOnlyList<string> Unheard { get; }
-    protected abstract IReadOnlyList<string> StaysOut { get; }
-    protected abstract IReadOnlyList<string> Unsure(string claimId);
-    protected abstract IReadOnlyList<string> Sure(string claimId);
-
-    /// <summary>Halil about Halil.</summary>
-    protected abstract IReadOnlyList<string> OwnHonesty { get; }
-
-    /// <summary>The accused mentions the accusation and calls it a lie.</summary>
-    protected abstract string DenialByAccused { get; }
+    private IReadOnlyList<string> Denials(string claimId, string villagerId) => _lines.Value[claimId switch
+    {
+        BreadStory.HalilSteals => villagerId == VillageData.Halil ? LineKind.AccusedWronglyThemselves : LineKind.HalilIsAccusedWrongly,
+        BreadStory.DuranSteals => LineKind.DuranIsAccusedWrongly,
+        _ => throw new ArgumentException($"'{claimId}' accuses nobody.", nameof(claimId))
+    }];
 
     // Talking in one's own words, with a language model
     /// <summary>The name of the language in English, for the instructions of a model.</summary>
     public abstract string EnglishLanguageName { get; }
 
     /// <summary>Common words that show that a reply is in another language, in small letters. None of them is a word of this one.</summary>
-    public abstract IReadOnlySet<string> ForeignWords { get; }
+    public IReadOnlySet<string> ForeignWords => _file.ForeignWords;
 
     public abstract string TalkTitle { get; }
     public abstract string TalkNeedsModel { get; }
