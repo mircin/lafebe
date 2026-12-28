@@ -54,7 +54,8 @@ namespace Lafebe
         /// Gives a person other traits, for example when a stat of your game has changed. Traits are copied. From now on the
         /// person hears, tells, lies and defends according to them, and also answers so when asked about older claims. What
         /// they believe, whom they trust and like and what they have already said stays as it is. Only whether they reject a
-        /// far-fetched claim or are undecided about it follows their skepticism of the moment.
+        /// far-fetched claim or are undecided about it follows their skepticism of the moment. Claims that have grown old for
+        /// them (<see cref="EngineSettings.EagernessDays"/>) stay old, also if they become talkative.
         /// </summary>
         public void SetTraits(string personId, Traits traits)
         {

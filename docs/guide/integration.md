@@ -104,7 +104,7 @@ stats["patience"] = 18;
 world.SetTraits("wren", rules.TraitsOf(stats, groups));
 ```
 
-From then on the character talks, lies and judges what they hear according to the new traits. What they already believe and whom they trust stays as it is. To change only one trait, take the current ones with `GetTraits`, change the number and give them back with `SetTraits`.
+From then on the character talks, lies and judges what they hear according to the new traits. What they already believe and whom they trust stays as it is; only a far-fetched claim they rejected can become one they are not sure about, if they are less skeptical now. Old rumors do not come back to life: somebody who becomes talkative spreads what they hear from now on, and tells older things only when asked. To change only one trait, take the current ones with `GetTraits`, change the number and give them back with `SetTraits`.
 
 If you only have descriptions in words, your AI assistant can score them: see [Let an AI score your characters](#let-an-ai-score-your-characters).
 
