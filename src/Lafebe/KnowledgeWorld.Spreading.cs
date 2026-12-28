@@ -64,7 +64,8 @@ namespace Lafebe
 
         /// <summary>
         /// Whether the person might tell somebody something by themselves on that day, with what everybody knows now.
-        /// Once this is false for everybody, nothing will be said on any later day either, unless the game steps in.
+        /// Ask about a day after the last telling: nobody passes on what they heard that same day. Once this is then false
+        /// for everybody, nothing will be said on any later day either, unless the game steps in.
         /// This is just an answer: nobody speaks and nothing changes.
         /// </summary>
         public bool MightTalk(string personId, int day)
