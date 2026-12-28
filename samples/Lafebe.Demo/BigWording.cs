@@ -79,7 +79,7 @@ public abstract class BigWording
         public override string VillageNumber(int seed) => $"Köy no: {seed}";
         public override string Heard(int heard, int all) => $"{all} kişiden {heard} kişi duydu";
         public override string CannotDefend => "Hakkında konuşulan kişinin bundan henüz haberi yok";
-        public override string DenialReached(int people) => $"Hakkında konuşulan kişi “yalan” diyor, bunu {people} kişi duydu";
+        public override string DenialReached(int people) => "Hakkında konuşulan kişi “yalan” diyor, " + (people == 0 ? "bunu henüz kimse duymadı" : $"bunu {people} kişi duydu");
         public override string RumorTitle => "Yayılan laf";
         public override string Ready(RumorLevel level) => level switch
         {
@@ -152,7 +152,8 @@ public abstract class BigWording
         public override string VillageNumber(int seed) => $"Village no. {seed}";
         public override string Heard(int heard, int all) => $"{heard} of {all} people have heard it";
         public override string CannotDefend => "The one it is about does not know of it yet";
-        public override string DenialReached(int people) => $"The one it is about calls it a lie, and {people} people have heard that";
+        public override string DenialReached(int people) => "The one it is about calls it a lie, and "
+            + people switch { 0 => "nobody has heard that yet", 1 => "one person has heard that", _ => $"{people} people have heard that" };
         public override string RumorTitle => "The rumor";
         public override string Ready(RumorLevel level) => level switch
         {
