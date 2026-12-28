@@ -16,7 +16,7 @@ namespace Lafebe
     /// </summary>
     public sealed class TraitSheet
     {
-        private static readonly (string Name, Func<Traits, int> Get, Action<Traits, int> Set)[] AllTraits =
+        internal static readonly (string Name, Func<Traits, int> Get, Action<Traits, int> Set)[] AllTraits =
         {
             (nameof(Traits.Skepticism), t => t.Skepticism, (t, value) => t.Skepticism = value),
             (nameof(Traits.Stubbornness), t => t.Stubbornness, (t, value) => t.Stubbornness = value),
@@ -48,9 +48,7 @@ namespace Lafebe
             if (text == null)
                 throw new ArgumentNullException(nameof(text));
 
-            var types = new SheetTypes("trait", Array.ConvertAll(AllTraits, trait => trait.Name));
-            foreach (TraitPreset preset in Enum.GetValues(typeof(TraitPreset)))
-                types.Add(preset.ToString(), WhatIsSetBy(preset));
+            SheetTypes types = NewTypes();
 
             var people = new List<(int Line, string Name, string Content)>();
             foreach (var (number, line) in EngineSettings.LinesOf(text))
@@ -75,6 +73,15 @@ namespace Lafebe
                 sheet._names.Add(name);
             }
             return sheet;
+        }
+
+        /// <summary>The presets as types. The numbers are the traits by their place in <see cref="AllTraits"/>.</summary>
+        internal static SheetTypes NewTypes()
+        {
+            var types = new SheetTypes("trait", Array.ConvertAll(AllTraits, trait => trait.Name));
+            foreach (TraitPreset preset in Enum.GetValues(typeof(TraitPreset)))
+                types.Add(preset.ToString(), WhatIsSetBy(preset));
+            return types;
         }
 
         private static Dictionary<int, int> WhatIsSetBy(TraitPreset preset)

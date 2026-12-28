@@ -70,6 +70,34 @@ Strength, level or charisma say what a character *can* do. The traits say how a 
 
 `StatConverter.ToPercent(value, min, max)` brings a whole number from your own range to 0-100. With `inverted: true` the lowest value gives 100. A value outside the range is an error, so a wrong range does not go unnoticed.
 
+With many characters, write the rules once and let the engine apply them (after 0.1.5). They stand in a text file of your game:
+
+```ini
+Stubbornness = willpower 1..20
+Anger = patience 1..20 reversed          # little patience means a lot of anger
+Honesty = karma -100..100
+
+class Thief: Dishonest, Quiet
+class Priest, Monk: Honest, Pride = 30
+faction Free Folk: Skeptical
+```
+
+A line with a range takes a trait from a stat. The other lines are for what is not a number. The first word is your own: class, job, faction, whatever your game has. Read the rules once, then ask for the traits of each character:
+
+```csharp
+// Rules for all characters, usually from a file, and the stats of one of them.
+StatSheet rules = StatSheet.Parse("Anger = patience 1..20 reversed \n class Thief: Dishonest, Quiet");
+var stats = new Dictionary<string, int> { ["patience"] = 3 };
+var groups = new Dictionary<string, string> { ["class"] = "Thief" };
+world.AddPerson("wren", rules.TraitsOf(stats, groups));
+```
+
+With the longer rules above and a willpower of 14, a patience of 3 and a karma of -60, a thief of the Free Folk gets a stubbornness of 68, an anger of 89, an honesty of 20, a talkativeness of 25 and a skepticism of 75. The honesty comes from the karma: a stat counts more than a group, because it belongs to this one character. If two groups set the same trait, the line further down counts. What no rule speaks of is 50.
+
+A character needs every stat and every group the rules name; `Stats` and `Groups` list them. A missing one is an error, and so is a stat outside its range. For somebody without a faction, give any other word, such as "none". **Careful:** a value that no rule knows is no error, because not every class needs a rule. If a rule says "Theif", thieves stay average without a word. To find such mistakes, compare `ValuesOf("class")` with the classes of your game. Capital letters do not matter. If your stats have a fraction, multiply them first: 0.35 on a scale from 0 to 1 becomes 35 on a scale from 0 to 100.
+
+The traits do not follow the stats by themselves. The engine asks for them once, in `AddPerson`.
+
 If you only have descriptions in words, your AI assistant can score them: see [Let an AI score your characters](#let-an-ai-score-your-characters).
 
 ## 3. Connect them
