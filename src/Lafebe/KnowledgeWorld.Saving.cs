@@ -9,10 +9,22 @@ namespace Lafebe
     public sealed partial class KnowledgeWorld
     {
         private const string SaveHeader = "knowledge-world";
-        private const int SaveVersion = 2;
+        private const int SaveVersion = 3;
 
-        // Form 2 added this setting. A text in form 1 is read with its default.
-        private const string SettingOfForm2 = nameof(EngineSettings.RejectAt);
+        /// <summary>The form that added the setting. Texts in an older form do not name it.</summary>
+        private static int FormOf(string setting)
+        {
+            switch (setting)
+            {
+                case nameof(EngineSettings.RejectAt):
+                    return 2;
+                case nameof(EngineSettings.EagernessDays):
+                case nameof(EngineSettings.EagernessDropPerTeller):
+                    return 3;
+                default:
+                    return 1;
+            }
+        }
 
         private static readonly (string Name, Func<EngineSettings, int> Get, Action<EngineSettings, int> Set)[] SavedSettings =
         {
@@ -41,6 +53,8 @@ namespace Lafebe
             (nameof(EngineSettings.DefaultSelfAffection), s => s.DefaultSelfAffection, (s, value) => s.DefaultSelfAffection = value),
             (nameof(EngineSettings.DefaultImportance), s => s.DefaultImportance, (s, value) => s.DefaultImportance = value),
             (nameof(EngineSettings.RejectAt), s => s.RejectAt, (s, value) => s.RejectAt = value),
+            (nameof(EngineSettings.EagernessDays), s => s.EagernessDays, (s, value) => s.EagernessDays = value),
+            (nameof(EngineSettings.EagernessDropPerTeller), s => s.EagernessDropPerTeller, (s, value) => s.EagernessDropPerTeller = value),
         };
 
         /// <summary>
@@ -142,7 +156,8 @@ namespace Lafebe
 
         /// <summary>
         /// A new world from a text that <see cref="Save"/> made. It goes on exactly as the saved one would have,
-        /// with the same settings. Texts from older versions are read too; what those versions did not have gets its default.
+        /// with the same settings. Texts from older versions are read too; what those versions did not have
+        /// gets its default, except that claims do not get old in such a world (<see cref="EngineSettings.EagernessDays"/> is 0).
         /// </summary>
         /// <exception cref="FormatException">
         /// The text is damaged, incomplete or from a newer version. The message names the line.
@@ -164,10 +179,13 @@ namespace Lafebe
             reader.Record("random");
             SeededRandom random = SeededRandom.Resume(reader.LongNumber());
             reader.EndRecord();
-            var settings = new EngineSettings();
+            // Before form 3 claims did not get old. A game that was saved then goes on as it began.
+            var settings = version < 3
+                ? new EngineSettings { EagernessDays = 0, EagernessDropPerTeller = 0 }
+                : new EngineSettings();
             foreach (var setting in SavedSettings)
             {
-                if (version < 2 && setting.Name == SettingOfForm2)
+                if (version < FormOf(setting.Name))
                     continue;
                 reader.Record("setting");
                 reader.Word(setting.Name);

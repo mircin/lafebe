@@ -220,7 +220,7 @@ public class GuideTests
     [InlineData(0, false)]
     public void A_connected_player_speaks_unless_talkativeness_is_0(int talkativeness, bool speaks)
     {
-        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 100 });
+        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 100, EagernessDays = 0 });
         world.AddPerson("player", new Traits { Talkativeness = talkativeness });
         world.AddPerson("tom", new Traits { Talkativeness = 100 });
         world.AddPerson("mara");
@@ -240,7 +240,7 @@ public class GuideTests
     {
         static (List<string> Story, int Heat) Play(int anger)
         {
-            var world = new KnowledgeWorld(seed: 5);
+            var world = new KnowledgeWorld(new EngineSettings { EagernessDays = 0 }, seed: 5);
             foreach (string id in new[] { "ana", "bo", "cem" })
                 world.AddPerson(id, new Traits { Anger = anger, Honesty = 20, Talkativeness = 100 });
             world.AddRelationship("ana", "bo");

@@ -432,7 +432,7 @@ public class SpreadingTests
     // 9. Same seed, same result on every machine
     private static string[] ToldWithSeed(int seed, bool addRelationshipsAgain = false)
     {
-        var world = new KnowledgeWorld(seed: seed);
+        var world = new KnowledgeWorld(new EngineSettings { EagernessDays = 0 }, seed);
         world.AddClaim(Stole, Theft);
         world.AddPerson("source");
         AddTalker(world, "ali");

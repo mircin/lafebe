@@ -216,7 +216,7 @@ namespace Lafebe
                 bool refuses = !belief.SawProof && WouldRefuseProof(person, claim);
                 BreakRivals(person, claim);
                 belief.SawProof = true;
-                belief.ConvincedOnDay = null;
+                belief.ConvincedOnDay = _lastSpreadDay;
                 if (!refuses)
                     belief.Strength = 100;
                 UpdateRelationships(person, belief, believedBefore);

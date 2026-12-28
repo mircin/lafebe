@@ -166,7 +166,7 @@ public class OwnRumorTests
     [Fact]
     public void The_denial_spreads_too()
     {
-        Assert.Contains(Days(Accusation), player => VillageData.People.Any(one =>
+        Assert.Contains(Days(Accusation, runs: 40), player => VillageData.People.Any(one =>
             one.Id != VillageData.Cemal && player.Today.Ask(one.Id, Question.Cemal).ClaimId == Accusation.DenialId));
     }
 

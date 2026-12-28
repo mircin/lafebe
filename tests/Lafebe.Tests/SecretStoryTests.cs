@@ -110,30 +110,30 @@ public class SecretStoryTests : IClassFixture<SecretStoryTests.Runs>
     [Fact]
     public void The_secret_usually_comes_back_to_Asiye_within_three_days()
     {
-        Assert.InRange(Count(run => run.Return != null), 980, 1000);
-        Assert.InRange(Count(run => run.Return?.Day <= 3), 780, 970);
+        Assert.InRange(Count(run => run.Return != null), 700, 850);
+        Assert.InRange(Count(run => run.Return?.Day <= 3), 650, 830);
     }
 
     [Fact]
     public void Mostly_Nazli_brings_it_back_and_sometimes_Rustem()
     {
-        Assert.InRange(Count(run => run.Return?.SpeakerId == Nazli), 700, 930);
-        Assert.InRange(Count(run => run.Return?.SpeakerId == Rustem), 60, 270);
+        Assert.InRange(Count(run => run.Return?.SpeakerId == Nazli), 530, 720);
+        Assert.InRange(Count(run => run.Return?.SpeakerId == Rustem), 60, 200);
     }
 
     [Fact]
-    public void The_secret_reaches_about_five_people_within_three_days_and_most_of_the_eight_it_can_reach_in_the_end()
+    public void The_secret_reaches_about_four_people_within_three_days_and_hardly_anybody_later()
     {
-        Assert.InRange(_runs.Average(run => run.HeardByDay[3]), 4, 6);
-        Assert.InRange(_runs.Average(run => run.HeardByDay[VillageStory.Length]), 6.5, 8);
+        Assert.InRange(_runs.Average(run => run.HeardByDay[3]), 3.8, 4.8);
+        Assert.InRange(_runs.Average(run => run.HeardByDay[VillageStory.Length]), 4, 5);
     }
 
     [Fact]
-    public void Most_people_who_trust_somebody_in_the_chain_come_to_believe_it()
+    public void Rustem_usually_comes_to_believe_it_and_those_further_away_seldom_do()
     {
-        Assert.InRange(Count(run => run.StanceOf(Rustem) == Stance.Believes), 970, 1000);
-        Assert.InRange(Count(run => run.StanceOf(Idris) == Stance.Believes), 880, 990);
-        Assert.InRange(Count(run => run.StanceOf(Halil) == Stance.Believes), 700, 910);
-        Assert.InRange(Count(run => run.StanceOf(Zeynep) == Stance.Believes), 120, 330);
+        Assert.InRange(Count(run => run.StanceOf(Rustem) == Stance.Believes), 600, 790);
+        Assert.InRange(Count(run => run.StanceOf(Idris) == Stance.Believes), 210, 390);
+        Assert.InRange(Count(run => run.StanceOf(Halil) == Stance.Believes), 160, 340);
+        Assert.InRange(Count(run => run.StanceOf(Zeynep) == Stance.Believes), 30, 120);
     }
 }

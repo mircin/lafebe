@@ -18,7 +18,7 @@ public enum StoryKind
 public sealed class StoryPlayer
 {
     /// <summary>A run in which much of what can happen does happen.</summary>
-    public const int FirstRun = 693;
+    public const int FirstRun = 482;
 
     // For every played day, how it looks from the side of each claim.
     private readonly List<IReadOnlyDictionary<string, DaySnapshot>> _days = new();

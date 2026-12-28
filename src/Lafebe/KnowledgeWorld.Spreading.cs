@@ -39,10 +39,13 @@ namespace Lafebe
                 int chance = speaker.Traits.Talkativeness * _settings.TalkChance; // out of 100 * 100
                 foreach (Speech speech in SpeechesOf(speaker, day))
                 {
+                    int eagerness = EagernessOf(speaker, speech, day);
+                    if (eagerness == 0)
+                        continue;
                     foreach (PersonState listener in speaker.TalksTo)
                     {
                         if (IsWorthTelling(speaker, listener, speech.Claim!) && !NeedsExplaining(speaker, listener, speech, day)
-                            && _random.Chance(chance, 100 * 100))
+                            && _random.Chance(chance * eagerness / 100, 100 * 100))
                             plans.Add((speaker, listener, speech));
                     }
                 }
@@ -63,6 +66,34 @@ namespace Lafebe
                 tellings.Add(new Telling(day, speaker.Id, listener.Id, claim.Id, speech.DeniedClaimId, speech.Motive, reaction));
             }
             return tellings.AsReadOnly();
+        }
+
+        /// <summary>
+        /// How much the person still wants to tell this by themselves, 0-100. It sinks with every day since they heard of
+        /// the matter or came to believe what they say about it, whichever was later, and more slowly if the claim
+        /// interests them. It also sinks with every further person they hear it from.
+        /// Whoever defends themselves or lies for a reason of their own does not get tired of it.
+        /// </summary>
+        private int EagernessOf(PersonState person, Speech speech, int day)
+        {
+            ClaimState claim = speech.Claim!;
+            if (claim.About == person || speech.Motive != LieMotive.None)
+                return 100;
+
+            BeliefState? told = person.Find(claim);
+            long lost = 0;
+            if (_settings.EagernessDays > 0)
+            {
+                // Whoever says that an accusation is wrong has had that to say since they heard the accusation.
+                BeliefState matter = person.Find(speech.Denied ?? claim)!;
+                long since = Math.Max(matter.FirstHeardOn, told!.ConvincedOnDay ?? int.MinValue);
+                // On the first day on which they can tell it, nothing is lost.
+                long age = Math.Max(0, day - since - 1);
+                int interest = Math.Max(1, ImportanceOf(person, claim) + claim.Exaggeration);
+                lost = 100 * age * 50 / (_settings.EagernessDays * interest);
+            }
+            lost += (long)_settings.EagernessDropPerTeller * Math.Max(0, told!.CountTellers() - 1);
+            return (int)Math.Max(0, 100 - lost);
         }
 
         /// <summary>

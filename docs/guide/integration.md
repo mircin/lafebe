@@ -153,6 +153,8 @@ The last two values are the reaction: what the listener thinks of the claim now,
 
 Why it went this way: Greta hates Finn and trusts Tom, and therefore believes it at once. Mara does not, and defends Finn from the next day on. Whoever defends somebody also mentions the accusation; `telling.DeniedClaimId` holds it.
 
+In versions after 0.1.3 people tire of a rumor. With the default settings somebody tells an ordinary one for two days, one that matters a lot to them for four, and an exaggerated one for longer still; every further person they hear it from makes them less eager. `WhatWouldSay` does not change with that: whoever is asked still answers. If rumors die out too soon in your game, raise `EagernessDays` in the `EngineSettings`. With `EagernessDays` and `EagernessDropPerTeller` at 0 people never tire.
+
 Now Greta sees the truth.
 
 ```csharp
@@ -234,6 +236,7 @@ The loaded world goes on exactly as the old one would have. You can save at any 
 
 - Save the number of the current day yourself. The engine does not give it back, and `AdvanceDay` refuses a day that has already passed.
 - The `EngineSettings` are part of the save. If you change them in a new version of your game, old saves keep the old numbers. A loaded world has its own copy, so changing the object you passed to the first world does nothing to it.
+- Saves of 0.1.2 and 0.1.3 can be loaded. In such a world people never tire of a rumor, as when the game was begun.
 - **The text contains every secret, in plain words.** Players who open the save file can read who the thief is. If that matters, encrypt the file.
 - If the text is damaged, incomplete or from a newer version of the engine, `Load` throws a `FormatException` that names the line. A number that was changed to another valid number is not noticed.
 

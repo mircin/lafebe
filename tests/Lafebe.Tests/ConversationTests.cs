@@ -284,16 +284,18 @@ public class ConversationTests
         Assert.Equal(3, motives.Count);
         Assert.All(lies, lie =>
         {
-            Assert.Equal(BreadStory.HalilSteals, lie.Answer.ClaimId);
+            string claim = lie.Answer.ClaimId!;
+            Assert.Contains(claim, new[] { BreadStory.HalilSteals, BreadStory.DuranSteals });
             var story = new WhisperStory();
             // The stubborn turn away the first time.
-            story.World.ShowProof(lie.PersonId, BreadStory.HalilSteals);
-            story.World.ShowProof(lie.PersonId, BreadStory.HalilSteals);
-            story.Whisper(lie.PersonId, BreadStory.HalilSteals);
-            Assert.Equal(SpeechKind.Claim, story.World.WhatWouldSay(lie.PersonId, BreadStory.HalilSteals).Kind);
-            Assert.Equal(Stance.Believes, story.World.GetBelief(lie.PersonId, BreadStory.HalilSteals).Stance);
+            story.World.ShowProof(lie.PersonId, claim);
+            story.World.ShowProof(lie.PersonId, claim);
+            story.Whisper(lie.PersonId, claim);
+            Assert.Equal(SpeechKind.Claim, story.World.WhatWouldSay(lie.PersonId, claim).Kind);
+            Assert.Equal(Stance.Believes, story.World.GetBelief(lie.PersonId, claim).Stance);
 
-            Answer meant = Conversation.Ask(story, lie.PersonId, lie.Question);
+            // Only a liar brings Duran up when the question is about Halil, but in the words everybody has for it.
+            Answer meant = Conversation.Ask(story, lie.PersonId, claim == BreadStory.DuranSteals ? Question.Bread : lie.Question);
             Assert.All(FixedWording.AlsoWithTags, words => Assert.Equal(
                 words.Reply(lie.PersonId, lie.Question, meant), words.Reply(lie.PersonId, lie.Question, lie.Answer)));
         });

@@ -133,14 +133,14 @@ public class ExaggerationTests
         Assert.Equal(37, world.Tell("teller", "listener", Flew, 1).Intensity);
     }
 
-    // Exaggeration does not change how fast a claim travels.
+    // Exaggeration does not change how fast a claim travels; how long people go on telling it is in EagernessTests.
     [Fact]
     public void An_exaggerated_claim_travels_exactly_like_an_ordinary_one()
     {
         string[] Travel(int seed, int exaggeration)
         {
             const int people = 15;
-            var world = new KnowledgeWorld(seed: seed);
+            var world = new KnowledgeWorld(new EngineSettings { EagernessDays = 0 }, seed);
             world.AddClaim(Flew, "sky", exaggeration);
             for (int i = 0; i < people; i++)
                 world.AddPerson("p" + i, new Traits { Talkativeness = 60 });

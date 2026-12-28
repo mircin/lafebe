@@ -89,6 +89,8 @@ You know only what is written here. If you are asked about anything else, say th
 
 Chance decides who talks on which day. It comes from the seed: the same seed with the same calls gives the same result.
 
+In versions after 0.1.3 rumors also die out. Characters tire of telling something as it gets old, and when they hear it from several people. What matters to them or is astonishing they tell for longer. Asked about it, they still answer, and whoever defends themselves or lies for a reason does not tire. `EngineSettings.EagernessDays` and `EngineSettings.EagernessDropPerTeller` set how fast this goes; 0 in both switches it off.
+
 ## How does an NPC decide whether to believe something?
 
 By rules, not by a model. It depends on how much they trust the speaker, how skeptical they are, whether they like the person it is about, how far-fetched it sounds and what they believed before. Believing something bad about a person costs that person affection and trust. Finding out that somebody told you something wrong costs the teller trust.
@@ -176,7 +178,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 | Check | Tried | Failed |
 |---|---:|---:|
-| A character text contains something the character never learned | 480,048 texts, 2,756,832 unknown claims | 0 |
+| A character text contains something the character never learned | 480,048 texts, 2,784,485 unknown claims | 0 |
 | A world that was saved and loaded goes on differently | 60,000 reloads | 0 |
 | A damaged save crashes the engine | 100,000 saves | 0 |
 
@@ -198,7 +200,7 @@ This was one run with one model, so another model or another run gives other num
 dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
 ```
 
-**The rules.** `dotnet test` runs 1381 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 1423 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -257,7 +259,7 @@ Open http://localhost:5210. The page starts in Turkish; the button EN switches t
 
 In *Senin fısıltın* (*Your whisper*), *Kendi lafın…* (*Your own words…*) opens a small card: what you tell, whom it is about, whether it is good or bad for them, and how hard it is to believe. Once you confirm it, the engine decides who believes it and who passes it on. The wording stays the same on the way. A villager you accuse says that it is a lie as soon as they hear it. You can tell one thing a day, and the villagers can be asked about it afterwards. It stays in the memory of the page and is gone when you start over.
 
-*Büyük köy* (*The big village*) is a village of a thousand people with names, tempers and families. Let one of three ready rumors loose, or make up your own about anybody, and watch for 40 days how far it gets. Press a dot or search for a name to see what somebody thinks and from whom they heard it. Somebody who is accused says that it is a lie once they hear of it, and that spreads too. The village is made from a number, so the same number always gives the same village and the same story. Nobody can be talked to there, and nothing is sent to a model. The structure of the village is in `samples/Lafebe.Demo/BigVillage.cs`.
+*Büyük köy* (*The big village*) is a village of a thousand people with names, tempers and families. Let one of three ready rumors loose, or make up your own about anybody, and watch for 40 days how far it gets. An ordinary rumor sometimes dies out after a few people, one that catches the interest seldom does, and the page says when it has happened. Press a dot or search for a name to see what somebody thinks and from whom they heard it. Somebody who is accused says that it is a lie once they hear of it, and that spreads too. The village is made from a number, so the same number always gives the same village and the same story. Nobody can be talked to there, and nothing is sent to a model. The structure of the village is in `samples/Lafebe.Demo/BigVillage.cs`.
 
 To add a sentence for the villagers, open `samples/Lafebe.Demo/Lines/turkce.txt` or `english.txt`, write a new line under the heading that fits, and start the demo again. The languages do not need the same number of sentences, and no code has to be changed. A sentence can start with tags, such as `(kadın)` or `(old, hot-tempered)`; then only villagers whom all of them fit say it. Every sentence is used by some villager while there is room; the top of the file explains what happens when there is not. The file `koyluler.txt` in the same folder says who is a woman, old or a shepherd, and the temper comes from the numbers of the villager.
 

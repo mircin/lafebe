@@ -129,7 +129,7 @@ public class PresetTests
     [Fact]
     public void An_attitude_does_not_make_people_talk()
     {
-        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 100 });
+        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 100, EagernessDays = 0 });
         world.AddPerson("ana", new Traits { Talkativeness = 100 });
         world.AddPerson("bo");
         world.AddClaim("news", "news");

@@ -25,6 +25,10 @@ else
                 <span class="day">@Words.Day(player.Day)</span>
             </div>
             <p class="heard">@Heard</p>
+            @if (Faded != null)
+            {
+                <p class="heard faded">@Faded</p>
+            }
             @if (Denial != null)
             {
                 <p class="heard denial">@Denial</p>
@@ -37,7 +41,7 @@ else
                 <li><span class="stroke rumor"></span>@Big.HeardThatDay</li>
             </ul>
             @* Only while the days stand still, or a screen reader would never stop talking. *@
-            <p class="unseen" role="status">@(player.Target == null ? $"{Words.Day(player.Day)}. {Heard}. {Denial}" : "")</p>
+            <p class="unseen" role="status">@(player.Target == null ? $"{Words.Day(player.Day)}. {Heard}. {(Faded == null ? "" : $"{Faded}. ")}{Denial}" : "")</p>
         </section>
 
         <section class="events" aria-label="@Big.RumorTitle">
@@ -176,6 +180,9 @@ else
     private string RumorText => Player!.Rumor.Ready is RumorLevel level ? Big.Ready(level) : Player.Rumor.Text;
 
     private string Heard => Big.Heard(BigVillage.Size - 1 - Player!.Count(Stance.Unaware), BigVillage.Size - 1);
+
+    // It has reached nobody else if there was nothing new since the start.
+    private string? Faded => Player!.FadedFor is int days ? Big.Faded(days, spread: days < Player.Day) : null;
 
     // Nobody has to defend themselves against praise.
     private string? Denial => Player!.Rumor.Tone != Tone.Bad ? null
