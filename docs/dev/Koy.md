@@ -57,7 +57,7 @@ Halil'e sevgi (50 nötr): Zeynep 100, İdris 85, Hatice 65, Veli 50, Nazlı 45, 
 Konunun önemi: Halil 100, Zeynep 95, Duran 90, Rüstem 75, İdris 70, Cemal 70, Asiye 65, Nazlı 60, Hatice 50, Veli 10.
 
 ## Hikâye 2: sır
-Asiye hanı satıp köyden gitmeyi düşünüyor. Bunu yalnız Hatice'ye söylemiştir. Oyuncu sırrı Nazlı'ya "kimseye söyleme" diyerek anlatır. Üç gün içinde sır Asiye'ye geri döner. Motor yabancının bu ricasını hesaba katmaz: Nazlı sırrı Asiye'den duymadığı için onu sıradan dedikodu sayar.
+Asiye hanı satıp köyden gitmeyi düşünüyor. Bunu yalnız Hatice'ye söylemiştir. Oyuncu sırrı Nazlı'ya "kimseye söyleme" diyerek anlatır. Çoğu denemede sır üç gün içinde Asiye'ye geri döner. Motor yabancının bu ricasını hesaba katmaz: Nazlı sırrı Asiye'den duymadığı için onu sıradan dedikodu sayar.
 
 Motora girişi (Claude'un ilk tahmini, sonuca bakılmadan verildi): Asiye sırrı kendi bilir (kanıt), Hatice onu 0. günde Asiye'den duymuştur, oyuncu Nazlı'ya 0. günde söyler. Bilgi iyi ya da kötü sayılmaz, bu yüzden kimse hakkında değildir. Çelişen bilgi yoktur.
 Konunun önemi: Asiye 100, Hatice 70, Nazlı 60, Rüstem 50, Zeynep 50, Cemal 50, Duran 50, Halil 50, İdris 40, Veli 10.
@@ -67,33 +67,34 @@ Sırrın inandırıcılığı: 60. Sonuca bakılmadan verildi (2026-12-26).
 ## Sınama
 Adım 2-5 senaryoya elle yazılmaz, motorun kurallarından çıkmalıdır. Çıkmıyorsa önce kural sorgulanır; sayılar yalnız hikâyeyi tutturmak için eğilip bükülmez.
 
-## Ölçüm (2026-12-26)
-İki hikâye 1000 tohumla (0-999) 10'ar gün oynandı. Sayılar kaç denemede olduğunu gösterir. Kod `samples/Lafebe.Village`, testler `SlanderStoryTests.cs` ve `SecretStoryTests.cs`.
+## Ölçüm (2026-12-28, laflar sönüyor)
+İki hikâye 1000 tohumla (0-999) 10'ar gün oynandı. Sayılar kaç denemede olduğunu gösterir. Kod `samples/Lafebe.Village`, testler `SlanderStoryTests.cs` ve `SecretStoryTests.cs`. Sönmeden önceki sayılar bu dosyanın eski sürümündedir.
 
 **İftira**
 
 | Beklenti | Sonuç |
 |---|---|
-| Rüstem inanır | 896'sında inandı. Suçlamayı ilk kez gerçek diye Nazlı'dan duyduğu 820 denemenin 819'unda hemen inandı, 1'inde kanıttan sonra duyduğu için inanmadı. İlk Asiye'den duyduğu 141 denemenin 137'sinde önce kararsız kaldı. 5 denemede ilk kez Duran'ın yalanından duydu ve inandı. 34'ünde suçlamayı ilk kez yalanlanırken duydu; bunların hiçbirinde inanmadı. |
-| Zeynep inanmaz, savunur | Hepsinde haberdar oldu. Hiç inanmadı, her seferinde savunacak durumdaydı; 960'ında sonradan birine "Halil dürüst" dedi. |
-| İdris inanmaz, savunur | 998'inde haberdar oldu: 560'ında ilk kez gerçek diye anlatıldı, 438'inde ilk kez yalanlanırken duydu. Hiç inanmadı, her seferinde savunacak durumdaydı; 717'sinde sonradan birine "Halil dürüst" dedi. |
-| Veli takmaz | 993'ünde haberdar oldu, hiçbirinde takmadı ve kimseye anlatmadı. |
-| Cemal hemen inanmaz | 998'inde haberdar oldu, 10 gün içinde hiç inanmadı. |
-| Rüstem kanıttan sonra yalanı sürdürür | 5. günün sonunda 992'sinde yalanı söyleyecek durumdaydı (917 rezil olmamak, 75 kızgınlık). Kalan 8'inde iftiradan henüz haberi yoktu ve sustu. Yalanı kanıttan sonra 370 denemede birine gerçekten anlattı. |
+| Rüstem inanır | 712'sinde birinin sözüyle inandı. İlk kez Nazlı'dan duyduğu 663 denemenin 662'sinde hemen inandı. İlk Asiye'den duyduğu 140 denemenin hepsinde önce kararsız kaldı. 91'inde suçlamayı hiç duymadı. |
+| Zeynep inanmaz, savunur | 890'ında haberdar oldu. Hiç inanmadı, her seferinde savunacak durumdaydı; 722'sinde sonradan birine "Halil dürüst" dedi. |
+| İdris inanmaz, savunur | 864'ünde haberdar oldu: 427'sinde ilk kez gerçek diye anlatıldı, 437'sinde ilk kez yalanlanırken duydu. Hiç inanmadı, her seferinde savunacak durumdaydı; 389'unda sonradan birine "Halil dürüst" dedi. |
+| Veli takmaz | 705'inde haberdar oldu, hiçbirinde takmadı ve kimseye anlatmadı. |
+| Cemal hemen inanmaz | 716'sında haberdar oldu, 10 gün içinde hiç inanmadı. |
+| Rüstem kanıttan sonra yalanı sürdürür | 5. günün sonunda 890'ında yalanı söyleyecek durumdaydı (729 rezil olmamak, 161 kızgınlık). Kalan 110'unda iftiradan henüz haberi yoktu ve sustu. Yalanı kanıttan sonra 645 denemede birine gerçekten anlattı. |
 
-İftiraya Asiye 380, Nazlı 3 denemede en az bir kez inandı; Rüstem dışında başka inanan olmadı. Duran'ın hırsız olduğunu hiçbir denemede kimse kimseye söylemedi.
-13 denemede Rüstem kanıttan önce de yalan söyledi: Halil'in dürüst olduğuna birinin sözüyle inanmıştı ama ona kızgındı ya da sözü yaymıştı.
-Halil suçlandığını 970 denemede öğrendi, hep Rüstem'den. "Halil dürüst" sözü kimseye suçlamadan önce ulaşmadı ve Halil'e hiç söylenmedi.
+İftiraya Asiye 315, Nazlı 2 denemede en az bir kez inandı; Rüstem dışında başka inanan olmadı. Duran'ın hırsız olduğunu hiçbir denemede kimse kimseye söylemedi.
+32 denemede Rüstem kanıttan önce de yalan söyledi: Halil'in dürüst olduğuna birinin sözüyle inanmıştı ama ona kızgındı ya da sözü yaymıştı.
+Halil suçlandığını 849 denemede öğrendi, hep Rüstem'den. "Halil dürüst" sözü kimseye suçlamadan önce ulaşmadı ve Halil'e hiç söylenmedi.
+10. günün sonunda köyden ortalama 8,6 kişi iftirayı biliyordu; 374 denemede on kişinin hepsi, 69'unda 5 ya da daha az kişi.
 
 **Sır**
 
-Sır her denemede Asiye'ye döndü; 912'sinde üç gün içinde.
+Sır 777 denemede Asiye'ye döndü; 740'ında üç gün içinde.
 
 | Döndüğü gün | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Deneme | 458 | 295 | 159 | 54 | 24 | 5 | 4 | 0 | 1 | 0 |
+| Deneme | 458 | 203 | 79 | 22 | 10 | 0 | 3 | 1 | 1 | 0 |
 
-Asiye'ye ilk getiren: Nazlı 845, Rüstem 137, Duran 10, İdris 7, Cemal 1.
-En az bir kez yayanlar: Nazlı 1000, Rüstem 996, Zeynep 993, İdris 748, Halil 671, Duran 595, Cemal 180 denemede. Hatice sırrı Asiye'den duyduğu için hiç anlatmadı. Veli yalnız Asiye ve Hatice ile konuştuğu için sırrı hiç duymadı.
-Asiye dışındaki 9 kişiden sırrı duyanlar (Hatice ile Nazlı baştan sayılır): 3. günün sonunda ortalama 4,9, 10. günün sonunda ortalama 7,4; 438 denemede ulaşabileceği 8 kişinin hepsi duydu. Sır Asiye'ye döndüğü gün ortalama 3,9 kişi duymuştu.
-Aynı 9 kişiden inananlar: 3. günün sonunda ortalama 2,4, 10. günün sonunda ortalama 4,0. 10. günün sonunda Hatice 1000, Rüstem 995, İdris 952, Halil 811, Zeynep 219, Nazlı 13 denemede inanıyordu. Duran ile Cemal sırrı duyduklarında hep kararsız kaldı.
+Asiye'ye ilk getiren: Nazlı 626, Rüstem 120, Duran 16, İdris 14, Cemal 1.
+En az bir kez yayanlar: Nazlı 983, Rüstem 585, Zeynep 481, Halil 199, İdris 121, Duran 87, Cemal 7 denemede. Hatice sırrı Asiye'den duyduğu için hiç anlatmadı. Veli yalnız Asiye ve Hatice ile konuştuğu için sırrı hiç duymadı.
+Asiye dışındaki 9 kişiden sırrı duyanlar (Hatice ile Nazlı baştan sayılır): 3. günün sonunda ortalama 4,3, 10. günün sonunda ortalama 4,5; 6 denemede ulaşabileceği 8 kişinin hepsi duydu. Sır Asiye'ye döndüğü gün ortalama 3,6 kişi duymuştu.
+10. günün sonunda Hatice 1000, Rüstem 695, İdris 302, Halil 249, Zeynep 71, Nazlı 26 denemede inanıyordu. Duran ile Cemal sırrı duyduklarında hep kararsız kaldı.

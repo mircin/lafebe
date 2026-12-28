@@ -553,7 +553,7 @@ public class DemoTests
     [Fact]
     public void Nobody_owns_the_slander()
     {
-        var player = Played(StoryKind.Slander, 10);
+        var player = Played(StoryKind.Slander, 10, run: 693);
 
         Assert.DoesNotContain(player.Today.Villagers, villager => villager.OwnsRumor);
         Assert.Equal("Asiye, the innkeeper: is not sure", English.Describe(player.Today.Of(VillageData.Asiye)));
@@ -563,7 +563,7 @@ public class DemoTests
     [Fact]
     public async Task The_proof_is_listed_after_what_was_said_that_day()
     {
-        var player = Played(StoryKind.Slander, SlanderStory.ProofDay, run: 337);
+        var player = Played(StoryKind.Slander, SlanderStory.ProofDay, run: 35);
         string page = await Render(player.Today);
 
         int told = page.LastIndexOf("Rustem told ");
@@ -583,8 +583,8 @@ public class DemoTests
     [Fact]
     public async Task A_defence_is_shown_together_with_the_accusation()
     {
-        // On this day Zeynep defends Halil in front of Nazli.
-        var player = Played(StoryKind.Slander, 3);
+        // On this day of this run Zeynep defends Halil in front of Nazli.
+        var player = Played(StoryKind.Slander, 3, run: 693);
         Talk defence = player.Today.Talks.First(talk => talk.SpeakerId == VillageData.Zeynep);
         const string quote = "People say: Halil is stealing the bread from the village storehouse. That is a lie. Halil is honest.";
 

@@ -25,6 +25,12 @@ public abstract class BigWording
     /// <summary>What is known of the denial below the map.</summary>
     public abstract string CannotDefend { get; }
     public abstract string DenialReached(int people);
+
+    /// <summary>The rumor has died out.</summary>
+    /// <param name="days">For how many days nobody new has heard it.</param>
+    /// <param name="spread">Whether the first to hear it told anybody.</param>
+    public abstract string Faded(int days, bool spread);
+
     public abstract string RumorTitle { get; }
     public abstract string Ready(RumorLevel level);
     public abstract string OwnRumor { get; }
@@ -68,7 +74,7 @@ public abstract class BigWording
     private sealed class InTurkish : BigWording
     {
         public override string Title => "Büyük köy";
-        public override string Introduction => "Burada 1000 kişi yaşıyor. Birine bir laf söylüyorsun, 40 günde köyün ne kadarına ulaştığını ve kimin inandığını izliyorsun.";
+        public override string Introduction => "Burada 1000 kişi yaşıyor. Birine bir laf söylüyorsun, 40 günde nereye kadar yayıldığını ve kimin inandığını izliyorsun. İlgi çeken laf uzun yaşar, sıradan laf bazen yayılmadan söner.";
         public override string Hint => "Haritada her nokta bir kişi, her küme bir hane. Bir noktaya bas ya da adını ara: kim olduğunu ve lafı kimden duyduğunu gör. İstersen onun hakkında kendi lafını çıkar.";
         public override string Building => "Köy kuruluyor…";
         public override string MapLabel => "Köyün haritası. Aynı bilgiye ad arayarak da ulaşabilirsin.";
@@ -80,6 +86,9 @@ public abstract class BigWording
         public override string Heard(int heard, int all) => $"{all} kişiden {heard} kişi duydu";
         public override string CannotDefend => "Hakkında konuşulan kişinin bundan henüz haberi yok";
         public override string DenialReached(int people) => "Hakkında konuşulan kişi “yalan” diyor, " + (people == 0 ? "bunu henüz kimse duymadı" : $"bunu {people} kişi duydu");
+        public override string Faded(int days, bool spread) => spread
+            ? $"Laf söndü, {days} gündür kimse yeni duymadı"
+            : "Laf yayılmadan söndü, ilk duyan kimseye anlatmadı";
         public override string RumorTitle => "Yayılan laf";
         public override string Ready(RumorLevel level) => level switch
         {
@@ -141,7 +150,7 @@ public abstract class BigWording
     private sealed class InEnglish : BigWording
     {
         public override string Title => "The big village";
-        public override string Introduction => "A thousand people live here. You tell one of them a rumor and watch for 40 days how far it gets and who believes it.";
+        public override string Introduction => "A thousand people live here. You tell one of them a rumor and watch for 40 days how far it gets and who believes it. A rumor that catches the interest lives long, an ordinary one sometimes dies before it has spread.";
         public override string Hint => "On the map every dot is a person and every cluster a household. Press a dot or search for a name to see who it is and from whom they heard the rumor. You can also make up a rumor about them.";
         public override string Building => "The village is being built…";
         public override string MapLabel => "Map of the village. Searching for a name leads to the same information.";
@@ -154,6 +163,9 @@ public abstract class BigWording
         public override string CannotDefend => "The one it is about does not know of it yet";
         public override string DenialReached(int people) => "The one it is about calls it a lie, and "
             + people switch { 0 => "nobody has heard that yet", 1 => "one person has heard that", _ => $"{people} people have heard that" };
+        public override string Faded(int days, bool spread) => spread
+            ? $"The rumor has died out, nobody new has heard it for {(days == 1 ? "a day" : $"{days} days")}"
+            : "The rumor died out at once, the first to hear it told nobody";
         public override string RumorTitle => "The rumor";
         public override string Ready(RumorLevel level) => level switch
         {

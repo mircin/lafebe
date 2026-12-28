@@ -45,7 +45,8 @@ public class BigVillageTests
         }
     }
 
-    // These numbers were measured before there was a page: a thousand people, a neighbour tells the first one.
+    // These numbers were measured before there was a page and before rumors got old: a thousand people, a neighbour tells
+    // the first one.
     [Theory]
     [InlineData(0, 906)]
     [InlineData(40, 769)]
@@ -53,7 +54,7 @@ public class BigVillageTests
     public void It_is_the_village_that_was_tried_out_first(int exaggeration, int believers)
     {
         Assert.Equal(3614, Village.Ties.Count);
-        KnowledgeWorld world = Village.NewWorld();
+        KnowledgeWorld world = Village.NewWorld(new EngineSettings { EagernessDays = 0, EagernessDropPerTeller = 0 });
         world.AddClaim("claim", "topic", Village.People[BigVillage.Headman].Id, Tone.Bad, exaggeration);
         foreach (BigVillager person in Village.People)
             world.SetImportance(person.Id, "topic", person.Importance);
@@ -175,14 +176,14 @@ public class BigVillageTests
             Assert.Contains(new BigTie(from, person.Index), player.Today.News);
             player.GoTo(BigPlayer.Length);
         }
-        Assert.True(heard > 900);
+        Assert.True(heard > 800);
     }
 
     // Whoever is accused
     [Theory]
-    [InlineData(RumorLevel.Ordinary, 899, 0, 81, 19)]
-    [InlineData(RumorLevel.Surprising, 755, 107, 118, 19)]
-    [InlineData(RumorLevel.Unbelievable, 5, 926, 49, 19)]
+    [InlineData(RumorLevel.Ordinary, 700, 0, 225, 18)]
+    [InlineData(RumorLevel.Surprising, 610, 171, 189, 18)]
+    [InlineData(RumorLevel.Unbelievable, 173, 773, 21, 18)]
     public void The_headman_defends_themselves_and_these_are_the_numbers(RumorLevel level, int believes, int disbelieves, int undecided, int indifferent)
     {
         var player = new BigPlayer(Village);
@@ -232,7 +233,9 @@ public class BigVillageTests
     [Fact]
     public void Going_back_takes_the_denial_back_too()
     {
-        BigPlayer player = Played(BigPlayer.Length);
+        var player = new BigPlayer(Village);
+        player.Start(BigRumor.OfReady(RumorLevel.Unbelievable));
+        Played(BigPlayer.Length, player);
         int reached = player.DenialReached, day = player.HeardBy(BigVillage.Headman)!.Value.Day;
         Assert.True(reached > 0);
         player.GoTo(day);
@@ -286,6 +289,83 @@ public class BigVillageTests
             Assert.Contains(Village.NameOf(denial.From!.Value), row);
             Assert.Contains(big.On(denial.Day), row);
         }
+    }
+
+    // Dying out
+    [Fact]
+    public async Task A_rumor_that_nobody_brings_up_any_more_has_died_out()
+    {
+        var player = new BigPlayer(Village);
+        player.Start(BigRumor.OfReady(RumorLevel.Surprising));
+        Played(BigPlayer.Length, player);
+        int days = Assert.IsType<int>(player.FadedFor);
+        int last = BigPlayer.Length - days;
+        for (int day = 0; day <= BigPlayer.Length; day++)
+        {
+            await player.GoTo(day);
+            bool hasNews = player.Today.News.Count > 0;
+            Assert.Equal((day == last, true), (hasNews && day >= last, !hasNews || day <= last));
+            if (player.FadedFor is not int since)
+                continue;
+            Assert.Equal(day - last, since);
+            Assert.InRange(since, 1, BigPlayer.Length);
+        }
+
+        foreach (Wording words in FixedWording.All)
+        {
+            string line = $">{BigWording.Of(words).Faded(days, spread: true)}</p>";
+            await player.GoTo(BigPlayer.Length);
+            Assert.Contains(line, await Render(player, words));
+            Assert.Contains(days.ToString(), line);
+            await player.GoTo(last);
+            Assert.DoesNotContain("class=\"heard faded\"", await Render(player, words));
+        }
+    }
+
+    [Fact]
+    public void Once_a_rumor_has_died_out_nobody_new_hears_it()
+    {
+        var player = new BigPlayer(Village);
+        // Quiet people take many days to tell everybody they know that it is a lie, and whoever hears that may pass it on.
+        int[] quiet = Enumerable.Range(0, BigVillage.Size).Where(person => Village.People[person].Traits.Talkativeness > 0)
+            .OrderBy(person => Village.People[person].Traits.Talkativeness).Take(36).ToArray();
+        int died = 0;
+        foreach (int subject in quiet)
+        {
+            player.Start(new BigRumor(null, "Bir laf", subject, Tone.Bad, subject % 3 * 35));
+            bool hasDied = false;
+            while (player.Day < BigPlayer.Length)
+            {
+                int reached = player.DenialReached;
+                player.NextDay();
+                if (hasDied)
+                    Assert.Equal((0, reached, true), (player.Today.News.Count, player.DenialReached, player.FadedFor > 1));
+                hasDied |= player.FadedFor != null;
+            }
+            died += hasDied ? 1 : 0;
+        }
+        Assert.True(died > 2, $"{died}");
+    }
+
+    [Fact]
+    public async Task A_rumor_can_die_before_it_has_spread()
+    {
+        var player = new BigPlayer(Village);
+        bool HasNews(int listener)
+        {
+            player.Start(BigRumor.OfReady(RumorLevel.Ordinary), listener);
+            Played(10, player);
+            return Enumerable.Range(0, 11).Any(day => { player.GoTo(day); return player.Today.News.Count > 0; });
+        }
+        Assert.Contains(Enumerable.Range(0, 30), listener => !HasNews(listener));
+
+        Assert.Equal((10, 10), (player.Day, player.FadedFor));
+        foreach (Wording words in FixedWording.All)
+            Assert.Contains($">{BigWording.Of(words).Faded(10, spread: false)}</p>", await Render(player, words));
+        // Not while the first to hear it might still tell somebody.
+        await player.GoTo(0);
+        Assert.Null(player.FadedFor);
+        Assert.Equal("The rumor has died out, nobody new has heard it for a day", BigWording.English.Faded(1, spread: true));
     }
 
     [Fact]

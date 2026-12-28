@@ -14,7 +14,7 @@ public class DefendingTests
     /// </summary>
     private static KnowledgeWorld Village(int idrisTrust = 100, int zeynepTalkativeness = 100)
     {
-        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 100 });
+        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 100, EagernessDays = 0 });
         world.AddPerson("baker", new Traits { Talkativeness = 0 });
         world.AddPerson("guard", new Traits { Talkativeness = 0 });
         world.AddPerson("source");

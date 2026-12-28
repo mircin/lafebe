@@ -163,9 +163,9 @@ public sealed class BigVillage
     private string[][]? _searched;
 
     /// <summary>The village for the engine, in which nobody has heard anything.</summary>
-    public KnowledgeWorld NewWorld()
+    public KnowledgeWorld NewWorld(EngineSettings? settings = null)
     {
-        var world = new KnowledgeWorld(seed: Seed);
+        var world = new KnowledgeWorld(settings, Seed);
         foreach (BigVillager person in People)
             world.AddPerson(person.Id, person.Traits);
         foreach (BigTie tie in Ties)

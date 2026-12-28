@@ -81,8 +81,16 @@ namespace Lafebe
         /// <summary>Whether the person ever believed the claim a little or saw proof of it. Never becomes false again.</summary>
         public bool WasHeldOrSeen { get; set; }
 
-        /// <summary>The day on which words turned this into a belief; null if it did not come from words.</summary>
+        /// <summary>
+        /// The day on which words turned this into a belief, or the last day that had passed when the person saw proof.
+        /// Null if the game set the belief or no day had passed yet.
+        /// </summary>
         public int? ConvincedOnDay { get; set; }
+
+        /// <summary>
+        /// How many of the hearings came before the person was last convinced, by words or by proof. 0 if they never were.
+        /// </summary>
+        public int HearingsBefore { get; set; }
 
         /// <summary>What believing this cost the person it is about; null if nothing, or if they made up since.</summary>
         public RelationshipLoss? Loss { get; set; }
@@ -107,6 +115,35 @@ namespace Lafebe
                     return true;
             }
             return false;
+        }
+
+        /// <summary>The day on which the person first heard the claim, told or denied. Only for claims they heard.</summary>
+        public int FirstHeardOn
+        {
+            get
+            {
+                int first = int.MaxValue;
+                foreach (Hearing hearing in Hearings)
+                    first = Math.Min(first, hearing.Day);
+                return first;
+            }
+        }
+
+        /// <summary>
+        /// How many different people the person heard the claim from, told or denied, since they were last convinced.
+        /// </summary>
+        public int CountTellers()
+        {
+            int count = 0;
+            for (int i = HearingsBefore; i < Hearings.Count; i++)
+            {
+                bool isNew = true;
+                for (int before = HearingsBefore; before < i && isNew; before++)
+                    isNew = Hearings[before].FromId != Hearings[i].FromId;
+                if (isNew)
+                    count++;
+            }
+            return count;
         }
 
         /// <summary>Whether the source told the person the claim as something that may be true.</summary>

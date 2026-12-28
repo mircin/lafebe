@@ -31,6 +31,8 @@ namespace Lafebe
         private int _defaultSelfAffection = 100;
         private int _defaultImportance = 50;
         private int _rejectAt = 100;
+        private int _eagernessDays = 2;
+        private int _eagernessDropPerTeller = 20;
 
         /// <summary>Impact of a claim told by a fully trusted person to someone with no skepticism.</summary>
         public int FullImpact
@@ -159,6 +161,30 @@ namespace Lafebe
         {
             get => _talkChance;
             set => _talkChance = Guard.Percent(value, nameof(TalkChance));
+        }
+
+        /// <summary>
+        /// Days until a person has no wish left to tell a claim by themselves. Until then their chance to tell it sinks
+        /// evenly. The days count from the first day on which they could tell it, and anew if they come to believe it later.
+        /// This number is for an interest of 50, and twice the interest lasts twice as long. Interest is the importance of
+        /// the topic to the person plus the exaggeration of the claim. 0 means that claims never get old.
+        /// What people answer when asked stays the same, and whoever defends themselves or lies for a reason does not tire.
+        /// </summary>
+        public int EagernessDays
+        {
+            get => _eagernessDays;
+            set => _eagernessDays = Guard.Percent(value, nameof(EagernessDays));
+        }
+
+        /// <summary>
+        /// Percent of the wish to tell a claim that a person loses for every further person they hear it from:
+        /// everybody seems to know it already. People they heard it from before they came to believe it or saw proof do not
+        /// count. 0 means that this makes no difference.
+        /// </summary>
+        public int EagernessDropPerTeller
+        {
+            get => _eagernessDropPerTeller;
+            set => _eagernessDropPerTeller = Guard.Percent(value, nameof(EagernessDropPerTeller));
         }
 
         /// <summary>

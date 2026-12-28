@@ -330,7 +330,7 @@ public class SavingTests
         Assert.Equal(typeof(EngineSettings).GetProperties().Select(p => p.Name).Order(), settings.Select(line => line.Split(' ')[1]).Order());
         Assert.Contains("setting TalkChance 60", settings);
         Assert.Equal("""
-            knowledge-world 2
+            knowledge-world 3
             day -
             random 18446744073709551615
             person "tom" 1 2 3 4 5 6 "T\u00f6m" "Says \"hi\"."
@@ -353,34 +353,40 @@ public class SavingTests
             """.Replace("\r\n", "\n"), string.Join("\n", text.Split('\n').Except(settings)));
     }
 
-    /// <summary>What version 0.1.2 wrote for the same world.</summary>
-    private static string InForm1(string text)
+    /// <summary>What version 0.1.2 (form 1) or 0.1.3 (form 2) wrote for the same world.</summary>
+    private static string InForm(int form, string text)
     {
         List<string> lines = text.Split('\n').ToList();
-        Assert.Equal("knowledge-world 2", lines[0]);
-        lines[0] = "knowledge-world 1";
-        Assert.Equal(1, lines.RemoveAll(line => line.StartsWith("setting RejectAt ")));
+        Assert.Equal("knowledge-world 3", lines[0]);
+        lines[0] = "knowledge-world " + form;
+        Assert.Equal(2, lines.RemoveAll(line => line.StartsWith("setting Eagerness")));
+        if (form == 1)
+            Assert.Equal(1, lines.RemoveAll(line => line.StartsWith("setting RejectAt ")));
         return string.Join("\n", lines);
     }
 
-    [Fact]
-    public void A_text_from_an_older_version_still_loads()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void A_text_from_an_older_version_still_loads(int form)
     {
-        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 60 }, seed: 3);
+        // Claims did not get old then, and in that world they never will.
+        var world = new KnowledgeWorld(new EngineSettings { TalkChance = 60, EagernessDays = 0, EagernessDropPerTeller = 0 }, seed: 3);
         world.AddPerson("tom");
         world.AddPerson("greta", new Traits { Skepticism = 70 });
         world.AddRelationship("tom", "greta");
         world.AddClaim("flew", "sky", exaggeration: 40);
         world.Tell("tom", "greta", "flew", 1);
 
-        KnowledgeWorld loaded = KnowledgeWorld.Load(InForm1(world.Save()));
+        KnowledgeWorld loaded = KnowledgeWorld.Load(InForm(form, world.Save()));
 
         Assert.Equal(world.Save(), loaded.Save());
         Assert.Equal(Stance.Disbelieves, loaded.GetBelief("greta", "flew").Stance);
         // Each form has exactly its own settings.
         string text = world.Save();
-        Assert.Throws<FormatException>(() => KnowledgeWorld.Load(text.Replace("knowledge-world 2", "knowledge-world 1")));
-        Assert.Throws<FormatException>(() => KnowledgeWorld.Load(InForm1(text).Replace("knowledge-world 1", "knowledge-world 2")));
+        foreach (int other in new[] { 1, 2, 3 }.Where(other => other != form))
+            Assert.Throws<FormatException>(() => KnowledgeWorld.Load(InForm(form, text).Replace("knowledge-world " + form, "knowledge-world " + other)));
+        Assert.Throws<FormatException>(() => KnowledgeWorld.Load(text.Replace("knowledge-world 3", "knowledge-world " + form)));
     }
 
     [Theory]
@@ -580,6 +586,7 @@ public class SavingTests
     [InlineData(People + Claims + Belief + Belief, "repeated belief in 'd'")]
     [InlineData(People + Claims + Belief + "blame \"b\" 3 lie\nblame \"b\" 3 lie\n", "repeated blame of 'b'")]
     [InlineData(People + Claims + Belief + "exposed \"b\"\nexposed \"b\"\n", "repeated exposed liar 'b'")]
+    [InlineData(People + Claims + Belief + "heard \"b\" 1 told noticed\nanew 2\n", "from 1 to 1")]
     // Unknown
     [InlineData(People + "claim \"c\" \"t\" \"x\" bad 0 0 - -\n", "unknown person 'x'")]
     [InlineData(People + "claim \"c\" \"t\" - good 0 0 \"x\" -\n", "unknown person 'x'")]
@@ -648,7 +655,7 @@ public class SavingTests
     [InlineData("", "not a saved world")]
     [InlineData("{}", "not a saved world")]
     [InlineData("knowledge-worlds 1\n", "not a saved world")]
-    [InlineData("knowledge-world 3\nanything", "newer version")]
+    [InlineData("knowledge-world 4\nanything", "newer version")]
     [InlineData("knowledge-world 0\n", "from 1")]
     [InlineData("knowledge-world 1\nday -\nrandom 18446744073709551616\n", "18446744073709551616")]
     [InlineData("knowledge-world 1\nday -\nrandom -1\n", "'-1'")]

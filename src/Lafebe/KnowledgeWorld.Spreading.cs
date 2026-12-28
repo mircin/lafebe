@@ -24,6 +24,8 @@ namespace Lafebe
         /// <summary>
         /// Lets one day pass: people tell each other what they heard before that day.
         /// Returns who told what to whom, in order, with the reactions. Call it once per day, with a later day each time.
+        /// The numbers of the days also say how old a claim is: if the game leaves some out, claims get older by as many
+        /// days without being told (see <see cref="EngineSettings.EagernessDays"/>).
         /// </summary>
         public IReadOnlyList<Telling> AdvanceDay(int day)
         {
@@ -36,15 +38,10 @@ namespace Lafebe
             var plans = new List<(PersonState Speaker, PersonState Listener, Speech Speech)>();
             foreach (PersonState speaker in _peopleInOrder)
             {
-                int chance = speaker.Traits.Talkativeness * _settings.TalkChance; // out of 100 * 100
-                foreach (Speech speech in SpeechesOf(speaker, day))
+                foreach (var (listener, speech, chance) in ChancesOf(speaker, day))
                 {
-                    foreach (PersonState listener in speaker.TalksTo)
-                    {
-                        if (IsWorthTelling(speaker, listener, speech.Claim!) && !NeedsExplaining(speaker, listener, speech, day)
-                            && _random.Chance(chance, 100 * 100))
-                            plans.Add((speaker, listener, speech));
-                    }
+                    if (_random.Chance(chance, 100 * 100))
+                        plans.Add((speaker, listener, speech));
                 }
             }
 
@@ -63,6 +60,67 @@ namespace Lafebe
                 tellings.Add(new Telling(day, speaker.Id, listener.Id, claim.Id, speech.DeniedClaimId, speech.Motive, reaction));
             }
             return tellings.AsReadOnly();
+        }
+
+        /// <summary>
+        /// Whether the person might tell somebody something by themselves on that day, with what everybody knows now.
+        /// Once this is false for everybody, nothing will be said on any later day either, unless the game steps in.
+        /// This is just an answer: nobody speaks and nothing changes.
+        /// </summary>
+        public bool MightTalk(string personId, int day)
+        {
+            foreach (var (_, _, chance) in ChancesOf(GetPerson(personId), day))
+            {
+                if (chance > 0)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>What the person could tell whom on that day, and how likely that is, out of 100 * 100.</summary>
+        private IEnumerable<(PersonState Listener, Speech Speech, int Chance)> ChancesOf(PersonState speaker, int day)
+        {
+            int chance = speaker.Traits.Talkativeness * _settings.TalkChance;
+            foreach (Speech speech in SpeechesOf(speaker, day))
+            {
+                int eagerness = EagernessOf(speaker, speech, day);
+                if (eagerness == 0)
+                    continue;
+                foreach (PersonState listener in speaker.TalksTo)
+                {
+                    if (IsWorthTelling(speaker, listener, speech.Claim!) && !NeedsExplaining(speaker, listener, speech, day))
+                        yield return (listener, speech, chance * eagerness / 100);
+                }
+            }
+        }
+
+        /// <summary>
+        /// How much the person still wants to tell this by themselves, 0-100. It sinks with every day since they heard of
+        /// the matter or came to believe what they say about it, whichever was later, and more slowly if the claim
+        /// interests them. It also sinks with every further person they hear it from, but whoever comes to believe it or
+        /// sees proof begins anew.
+        /// Whoever defends themselves or lies for a reason of their own does not get tired of it.
+        /// </summary>
+        private int EagernessOf(PersonState person, Speech speech, int day)
+        {
+            ClaimState claim = speech.Claim!;
+            if (claim.About == person || speech.Motive != LieMotive.None)
+                return 100;
+
+            BeliefState? told = person.Find(claim);
+            long lost = 0;
+            if (_settings.EagernessDays > 0)
+            {
+                // Whoever says that an accusation is wrong has had that to say since they heard the accusation.
+                BeliefState matter = person.Find(speech.Denied ?? claim)!;
+                long since = Math.Max(matter.FirstHeardOn, told!.ConvincedOnDay ?? int.MinValue);
+                // On the first day on which they can tell it, nothing is lost.
+                long age = Math.Max(0, day - since - 1);
+                int interest = Math.Max(1, ImportanceOf(person, claim) + claim.Exaggeration);
+                lost = 100 * age * 50 / (_settings.EagernessDays * interest);
+            }
+            lost += (long)_settings.EagernessDropPerTeller * Math.Max(0, told!.CountTellers() - 1);
+            return (int)Math.Max(0, 100 - lost);
         }
 
         /// <summary>

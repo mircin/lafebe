@@ -13,6 +13,7 @@ public class SecretTests
     {
         settings ??= new EngineSettings();
         settings.TalkChance = 100;
+        settings.EagernessDays = 0; // Whether somebody talks at all is easier to see when they never tire of it.
         var world = new KnowledgeWorld(settings);
         world.AddPerson("asiye", new Traits { Talkativeness = asiye });
         world.AddPerson("hatice", new Traits { Talkativeness = hatice });

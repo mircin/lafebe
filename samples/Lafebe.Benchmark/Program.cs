@@ -4,6 +4,7 @@ using Lafebe;
 // Measures how long a day takes and how much memory it allocates in worlds of different sizes. Start it with -c Release.
 // Every person talks to about 8 others. Half of the claims accuse somebody, the other half deny one accusation each.
 // Every claim starts with one person, who tells it to all their acquaintances on day 0. Then 30 days pass.
+// Nobody tires of telling, so that there is much to do on every day.
 
 const int Days = 30;
 const int AcquaintancesPerPerson = 8;
@@ -48,7 +49,7 @@ static string Run(int people, int claims)
 static KnowledgeWorld Create(int people, int claims)
 {
     var random = new Random(1);
-    var world = new KnowledgeWorld(seed: 1);
+    var world = new KnowledgeWorld(new EngineSettings { EagernessDays = 0, EagernessDropPerTeller = 0 }, seed: 1);
     for (int i = 0; i < people; i++)
     {
         world.AddPerson(Person(i), new Traits

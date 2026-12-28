@@ -16,7 +16,10 @@ public sealed record BigRumor(RumorLevel? Ready, string Text, int Subject, Tone 
 /// <param name="Stances">What everybody thinks of the rumor, one digit for each person: the number of the <see cref="Stance"/>.</param>
 /// <param name="News">Who heard it for the first time that day, and from whom; the visitor is no person of the village and left out.</param>
 /// <param name="Defends">Whether the one it is about would say that it is a lie. Never before they have heard it.</param>
-public sealed record BigDay(string Stances, IReadOnlyList<BigTie> News, bool Defends)
+/// <param name="IsAlive">
+/// Whether somebody new heard it that day or anybody might still bring it up by themselves. If not, nothing changes on any later day.
+/// </param>
+public sealed record BigDay(string Stances, IReadOnlyList<BigTie> News, bool Defends, bool IsAlive)
 {
     public Stance Of(int person) => (Stance)(Stances[person] - '0');
 }
@@ -33,6 +36,7 @@ public readonly record struct FirstHearing(int Day, int? From, bool AsLie = fals
 public sealed class BigPlayer
 {
     public const int Length = 40;
+
     private const string Topic = "topic", Visitor = "visitor";
 
     private readonly List<BigDay> _days = new();
@@ -103,7 +107,7 @@ public sealed class BigPlayer
         Array.Clear(_denied);
         _world.Tell(Visitor, Village.People[Listener].Id, _told.ClaimId, day: 0);
         _heard[Listener] = new FirstHearing(0, null);
-        _days.Add(new BigDay(Stances(), Array.Empty<BigTie>(), Defends: false));
+        _days.Add(new BigDay(Stances(), Array.Empty<BigTie>(), Defends: false, IsAlive()));
     }
 
     private string Stances() => string.Create(BigVillage.Size, this, static (signs, player) =>
@@ -111,6 +115,9 @@ public sealed class BigPlayer
         for (int i = 0; i < signs.Length; i++)
             signs[i] = player._heard[i] == null ? '0' : (char)('0' + (int)player._world.GetBelief(player.Village.People[i].Id, player._told.ClaimId).Stance);
     });
+
+    // About the day that comes next. The one it is about counts too: whoever hears from them that it is a lie may pass that on.
+    private bool IsAlive() => Village.People.Any(person => _world.MightTalk(person.Id, _days.Count + 1));
 
     /// <summary>Goes to the next day, and works it out if nobody has been there yet.</summary>
     public void NextDay()
@@ -133,7 +140,7 @@ public sealed class BigPlayer
                 news.Add(new BigTie(from, to));
             }
             _days.Add(new BigDay(Stances(), news,
-                Defends: _world.WhatWouldSay(Village.People[Rumor.Subject].Id, _told.ClaimId).Kind == SpeechKind.CounterClaim));
+                Defends: _world.WhatWouldSay(Village.People[Rumor.Subject].Id, _told.ClaimId).Kind == SpeechKind.CounterClaim, news.Count > 0 || (_days[^1].IsAlive && IsAlive())));
         }
         Day++;
     }
@@ -233,6 +240,23 @@ public sealed class BigPlayer
 
     /// <summary>How many people have heard by now that it is a lie, without the one it is about.</summary>
     public int DenialReached => Enumerable.Range(0, BigVillage.Size).Count(person => person != Rumor.Subject && DenialHeardBy(person) != null);
+
+    /// <summary>
+    /// For how many days nobody new has heard the rumor, once it has died out.
+    /// Null while it is alive, and on the day on which somebody was the last to hear it.
+    /// </summary>
+    public int? FadedFor
+    {
+        get
+        {
+            if (Today.IsAlive)
+                return null;
+            int last = Day;
+            while (last > 0 && _days[last].News.Count == 0)
+                last--;
+            return Day - last;
+        }
+    }
 
     /// <summary>
     /// How many people think this of the rumor. The one it is about is not counted: they know themselves whether it is true.
