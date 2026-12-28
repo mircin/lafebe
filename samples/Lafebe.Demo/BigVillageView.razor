@@ -126,7 +126,7 @@ else
                 }
                 else if (person.Index != player.Rumor.Subject)
                 {
-                    <button @onclick="() => player.Start(player.Rumor, person.Index)">@Big.TellFirst</button>
+                    <button @onclick="TellFirst">@Big.TellFirst</button>
                 }
             </div>
             @if (player.Card is RumorDraft draft)
@@ -236,6 +236,13 @@ else
     private Task Tell()
     {
         Player!.Tell();
+        return _person.FocusAsync(preventScroll: true).AsTask();
+    }
+
+    // The button is gone afterwards.
+    private Task TellFirst()
+    {
+        Player!.Start(Player.Rumor, Player.Selected);
         return _person.FocusAsync(preventScroll: true).AsTask();
     }
 
