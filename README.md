@@ -89,7 +89,7 @@ You know only what is written here. If you are asked about anything else, say th
 
 Chance decides who talks on which day. It comes from the seed: the same seed with the same calls gives the same result.
 
-In versions after 0.1.3 rumors also die out. Characters tire of telling something as it gets old, and when they hear it from several people. What matters to them or is astonishing they tell for longer. Asked about it, they still answer, and whoever defends themselves or lies for a reason does not tire. `EngineSettings.EagernessDays` and `EngineSettings.EagernessDropPerTeller` set how fast this goes; 0 in both switches it off.
+Since 0.1.4 rumors also die out. Characters tire of telling something as it gets old, and when they hear it from several people. What matters to them or is astonishing they tell for longer. Asked about it, they still answer, and whoever defends themselves or lies for a reason does not tire. `EngineSettings.EagernessDays` and `EngineSettings.EagernessDropPerTeller` set how fast this goes; 0 in both switches it off.
 
 ## How does an NPC decide whether to believe something?
 
