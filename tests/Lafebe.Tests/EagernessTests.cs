@@ -68,9 +68,10 @@ public class EagernessTests
 
     [Theory]
     [InlineData(2, 100)]
-    [InlineData(3, 50)]
-    [InlineData(4, 0)]
-    public void Without_settings_something_ordinary_is_told_for_two_days(int day, int expected)
+    [InlineData(3, 67)]
+    [InlineData(4, 34)]
+    [InlineData(5, 0)]
+    public void Without_settings_something_ordinary_is_told_for_three_days(int day, int expected)
     {
         KnowledgeWorld world = Village(new EngineSettings { TalkChance = 100 });
         world.Tell("source1", "ali", Stole, 1);

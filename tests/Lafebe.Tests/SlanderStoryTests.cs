@@ -218,16 +218,16 @@ public class SlanderStoryTests : IClassFixture<SlanderStoryTests.Runs>
     [Fact]
     public void Rustem_usually_believes_the_slander_at_once()
     {
-        Assert.InRange(Count(run => run.SlanderTo(Rustem).FirstOrDefault()?.Reaction.Stance == Stance.Believes), 580, 780);
-        Assert.InRange(Count(run => run.SlanderTo(Rustem).Any(telling => telling.Reaction.Stance == Stance.Believes)), 610, 810);
+        Assert.InRange(Count(run => run.SlanderTo(Rustem).FirstOrDefault()?.Reaction.Stance == Stance.Believes), 640, 840);
+        Assert.InRange(Count(run => run.SlanderTo(Rustem).Any(telling => telling.Reaction.Stance == Stance.Believes)), 685, 885);
     }
 
     [Theory]
-    [InlineData(Rustem, 850, 980)]
-    [InlineData(Zeynep, 820, 960)]
-    [InlineData(Cemal, 620, 820)]
-    [InlineData(Veli, 600, 800)]
-    [InlineData(Idris, 780, 940)]
+    [InlineData(Rustem, 905, 1000)]
+    [InlineData(Zeynep, 860, 1000)]
+    [InlineData(Cemal, 730, 930)]
+    [InlineData(Veli, 700, 900)]
+    [InlineData(Idris, 840, 1000)]
     public void The_slander_reaches_most_people(string person, int least, int most)
     {
         Assert.InRange(Count(run => run.Heard(person)), least, most);
@@ -236,6 +236,6 @@ public class SlanderStoryTests : IClassFixture<SlanderStoryTests.Runs>
     [Fact]
     public void Rustem_often_tells_the_lie_to_somebody_after_the_proof()
     {
-        Assert.InRange(Count(run => run.Tellings.Any(telling => telling.SpeakerId == Rustem && telling.IsLie)), 550, 780);
+        Assert.InRange(Count(run => run.Tellings.Any(telling => telling.SpeakerId == Rustem && telling.IsLie)), 465, 695);
     }
 }
