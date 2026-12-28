@@ -68,28 +68,28 @@ public static class EditableFile
         FormatException Twice(int line, string name) => Mistake(line, name, "ikinci kez yazılmış", "is there twice");
 
         var talks = new List<(string FirstId, string SecondId)>();
-        foreach (var (line, first, second) in sheet.Talks)
+        foreach (SheetTie tie in sheet.Talks)
         {
-            var talk = (IdOf(line, first), IdOf(line, second));
+            var talk = (IdOf(tie.Line, tie.First), IdOf(tie.Line, tie.Second));
             if (talks.Contains(talk) || talks.Contains((talk.Item2, talk.Item1)) || talk.Item1 == talk.Item2)
-                throw Twice(line, $"{first} <-> {second}");
+                throw Twice(tie.Line, $"{tie.First} <-> {tie.Second}");
             talks.Add(talk);
         }
         var feelings = new List<VillageFeeling>();
-        foreach (var (line, from, to, trust, affection) in sheet.Feelings)
+        foreach (SheetFeeling read in sheet.Feelings)
         {
-            var feeling = new VillageFeeling(IdOf(line, from), IdOf(line, to), trust, affection);
+            var feeling = new VillageFeeling(IdOf(read.Line, read.From), IdOf(read.Line, read.To), read.Trust, read.Affection);
             if (feeling.FromId == feeling.ToId || feelings.Any(one => one.FromId == feeling.FromId && one.ToId == feeling.ToId))
-                throw Twice(line, $"{from} -> {to}");
+                throw Twice(read.Line, $"{read.From} -> {read.To}");
             feelings.Add(feeling);
         }
         var importance = new Dictionary<(string PersonId, string Topic), int>();
-        foreach (var (line, person, topic, value) in sheet.Importance)
+        foreach (SheetImportance read in sheet.Importance)
         {
-            if (topic is not (BreadStory.Topic or SecretStory.Topic))
-                throw Mistake(line, topic, $"diye bir konu yok, {BreadStory.Topic} ya da {SecretStory.Topic} yaz", $"is no topic, write {BreadStory.Topic} or {SecretStory.Topic}");
-            if (!importance.TryAdd((IdOf(line, person), topic), value))
-                throw Twice(line, person);
+            if (read.Topic is not (BreadStory.Topic or SecretStory.Topic))
+                throw Mistake(read.Line, read.Topic, $"diye bir konu yok, {BreadStory.Topic} ya da {SecretStory.Topic} yaz", $"is no topic, write {BreadStory.Topic} or {SecretStory.Topic}");
+            if (!importance.TryAdd((IdOf(read.Line, read.Person), read.Topic), read.Importance))
+                throw Twice(read.Line, read.Person);
         }
         return new VillageRelationships(talks, feelings, importance);
     }

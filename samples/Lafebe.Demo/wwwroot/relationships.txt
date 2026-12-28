@@ -12,8 +12,9 @@
 #   inn         hanın geleceği
 #
 # Laf yalnız <-> ile bağlı kişiler arasında yayılır. O satırı silersen ikisi artık konuşmaz.
-# Yazmadığın güven, sevgi ve önem 50 olur. Kendi lafını yayarsan, burada sevgisi yazmayan kişi lafı edilen kişiyi
-# ona güvendiği kadar sever.
+# Yazmadığın güven, sevgi ve önem 50 olur (settings.txt içindeki DefaultTrust ve DefaultAffection değişmediyse).
+# Kendi lafını yayarsan, lafı edilen kişiyle konuşanlar onu güvendikleri kadar sever. Burada ona sevgisi yazılı olan
+# yazılanda kalır, Halil için bu kural işlemez.
 # Köylünün kendini tanıtan cümlesi bu dosyadan değişmez. Büyük köyün ilişkileri köy numarasından gelir.
 #
 # The relationships of the villagers
@@ -26,17 +27,20 @@
 #
 # Trust is how much somebody believes the words of the other, affection how much they like them. The topics are bread, for
 # the bread stolen from the storehouse, and inn, for the future of the inn. Rumors only spread between people with <->; if
-# you delete such a line, the two no longer talk. Trust, affection and importance you leave out are 50. If you spread a
-# rumor of your own, whoever has no affection here for the one it is about likes them as much as they trust them.
+# you delete such a line, the two no longer talk. Trust, affection and importance you leave out are 50, unless DefaultTrust
+# or DefaultAffection in settings.txt were changed. If you spread a rumor of your own, those who talk to the one it is
+# about like them as much as they trust them, unless their affection stands here. For Halil this does not count.
 # The sentence that introduces a villager does not change with this file. In the big village its number decides.
 
 
 # ===== Hazır tipler / Types =====
 #
 # Sayı yerine bunları da yazabilirsin, ikisi birlikte de olur. Sayı tipten, -> satırı <-> satırından önce gelir.
-# Örneğin Rüstem <-> Halil: Family yazarsan aşağıdaki Rüstem -> Halil satırını da sil, yoksa sevgisi 10 kalır.
+# Yeni satır eklemek yerine aşağıdaki satırı değiştir, aynı iki kişi iki kez yazılamaz. Örneğin Rüstem <-> Halil satırını
+# Family yaparsan Rüstem -> Halil satırını da sil, yoksa sevgisi 10 kalır.
 # Use these instead of numbers or together with them. A number counts more than a type, and a line with -> more than one
-# with <->. If you write Rustem <-> Halil: Family, also delete the line Rustem -> Halil below, or his affection stays 10.
+# with <->. Change the line below instead of adding one, the same two people cannot be there twice. If you make the line
+# Rustem <-> Halil Family, also delete the line Rustem -> Halil, or his affection stays 10.
 #
 #   Nazlı <-> Rüstem: Friend
 #   Rüstem -> Halil: Enemy, Trust = 15

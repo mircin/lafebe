@@ -21,25 +21,22 @@ namespace Lafebe
         private const string Both = "<->", OneWay = "->", Form = "Greta <-> Tom: Friend, Trust = 70 or Greta -> Tom: Trust = 70 or Greta: horse = 70";
         private const string Trust = nameof(Trust), Affection = nameof(Affection);
 
-        private readonly List<(int Line, string First, string Second)> _talks = new List<(int, string, string)>();
-        private readonly List<(int Line, string From, string To, int? Trust, int? Affection)> _feelings = new List<(int, string, string, int?, int?)>();
-        private readonly List<(int Line, string Person, string Topic, int Importance)> _importance = new List<(int, string, string, int)>();
+        private readonly List<SheetTie> _talks = new List<SheetTie>();
+        private readonly List<SheetFeeling> _feelings = new List<SheetFeeling>();
+        private readonly List<SheetImportance> _importance = new List<SheetImportance>();
 
         private RelationshipSheet()
         {
         }
 
         /// <summary>Who talks to whom, every pair once.</summary>
-        public IReadOnlyList<(int Line, string First, string Second)> Talks => _talks;
+        public IReadOnlyList<SheetTie> Talks => _talks;
 
-        /// <summary>
-        /// What one person feels for another, every direction once. A number that the text does not give is null. The line is
-        /// the one that speaks of this direction alone, if there is one.
-        /// </summary>
-        public IReadOnlyList<(int Line, string From, string To, int? Trust, int? Affection)> Feelings => _feelings;
+        /// <summary>What one person feels for another, every direction once.</summary>
+        public IReadOnlyList<SheetFeeling> Feelings => _feelings;
 
         /// <summary>How much topics matter to people.</summary>
-        public IReadOnlyList<(int Line, string Person, string Topic, int Importance)> Importance => _importance;
+        public IReadOnlyList<SheetImportance> Importance => _importance;
 
         /// <summary>Reads the text.</summary>
         /// <exception cref="FormatException">A line is wrong. The message says which one and why.</exception>
@@ -80,7 +77,7 @@ namespace Lafebe
 
                 int at = who.IndexOf(arrow, StringComparison.Ordinal);
                 string first = who.Substring(0, at).Trim(), second = who.Substring(at + arrow.Length).Trim();
-                if (first.Length == 0 || second.Length == 0 || second.Contains(OneWay) || (arrow == OneWay && content.Length == 0))
+                if (!IsName(first) || !IsName(second) || (arrow == OneWay && content.Length == 0))
                     throw EngineSettings.Wrong(number, $"'{line}' is not of the form {Form}.");
                 if (first == second)
                     throw EngineSettings.Wrong(number, $"'{first}' cannot have a relationship with themselves.");
@@ -93,7 +90,7 @@ namespace Lafebe
                 }
                 if (talking.Contains((second, first)) || !talking.Add((first, second)))
                     throw EngineSettings.Wrong(number, $"'{first}' and '{second}' were already connected further up.");
-                sheet._talks.Add((number, first, second));
+                sheet._talks.Add(new SheetTie(number, first, second));
                 both.Add((number, first, second, types.Read(number, SideOf(number, content, 0))));
                 both.Add((number, second, first, types.Read(number, SideOf(number, content, 1))));
             }
@@ -119,47 +116,74 @@ namespace Lafebe
         }
 
         /// <summary>Tells a world all of it. The names in the text have to be the ids of people who were added before.</summary>
+        /// <exception cref="ArgumentException">The world does not know somebody. The message says in which line, and nothing was changed.</exception>
         public void ApplyTo(KnowledgeWorld world)
         {
             if (world == null)
                 throw new ArgumentNullException(nameof(world));
-            foreach (var (_, first, second) in _talks)
-                world.AddRelationship(first, second);
-            foreach (var (_, from, to, trust, affection) in _feelings)
+
+            void Check(int line, string name)
             {
-                if (trust is int trusted)
-                    world.SetTrust(from, to, trusted);
-                if (affection is int liked)
-                    world.SetAffection(from, to, liked);
+                if (!world.Knows(name))
+                    throw new ArgumentException($"Line {line}: nobody in the world has the id '{name}'.", nameof(world));
             }
-            foreach (var (_, person, topic, importance) in _importance)
-                world.SetImportance(person, topic, importance);
+            foreach (SheetTie tie in _talks)
+            {
+                Check(tie.Line, tie.First);
+                Check(tie.Line, tie.Second);
+            }
+            foreach (SheetFeeling feeling in _feelings)
+            {
+                Check(feeling.Line, feeling.From);
+                Check(feeling.Line, feeling.To);
+            }
+            foreach (SheetImportance one in _importance)
+                Check(one.Line, one.Person);
+
+            foreach (SheetTie tie in _talks)
+                world.AddRelationship(tie.First, tie.Second);
+            foreach (SheetFeeling feeling in _feelings)
+            {
+                if (feeling.Trust is int trust)
+                    world.SetTrust(feeling.From, feeling.To, trust);
+                if (feeling.Affection is int affection)
+                    world.SetAffection(feeling.From, feeling.To, affection);
+            }
+            foreach (SheetImportance one in _importance)
+                world.SetImportance(one.Person, one.Topic, one.Importance);
         }
+
+        // A mistyped arrow, such as --> or a missing part of one, must not become part of a name.
+        private static bool IsName(string name) =>
+            name.Length > 0 && name.IndexOfAny(new[] { '<', '>' }) < 0 && name[0] != '-' && name[name.Length - 1] != '-';
 
         private void AddFeeling(int line, string from, string to, Dictionary<int, int> numbers)
         {
             if (numbers.Count == 0)
                 return;
             int? Of(int place) => numbers.TryGetValue(place, out int value) ? value : (int?)null;
-            _feelings.Add((line, from, to, Of(1), Of(0)));
+            _feelings.Add(new SheetFeeling(line, from, to, Of(1), Of(0)));
         }
 
         private void ReadImportance(int number, string person, string content, string line, HashSet<(string, string)> known)
         {
-            if (person.Length == 0 || content.Length == 0)
+            if (!IsName(person) || content.Length == 0)
                 throw EngineSettings.Wrong(number, $"'{line}' is not of the form {Form}.");
             foreach (string part in content.Split(','))
             {
                 int equals = part.IndexOf('=');
                 string topic = (equals < 0 ? part : part.Substring(0, equals)).Trim();
                 // Most likely an arrow is missing.
-                if (topic == Trust || topic == Affection)
-                    throw EngineSettings.Wrong(number, $"{topic} needs two people, such as Greta -> Tom: {topic} = 70.");
+                foreach (string feeling in new[] { Trust, Affection })
+                {
+                    if (topic.Equals(feeling, StringComparison.OrdinalIgnoreCase))
+                        throw EngineSettings.Wrong(number, $"{feeling} needs two people, such as Greta -> Tom: {feeling} = 70.");
+                }
                 if (equals < 0 || topic.Length == 0)
                     throw EngineSettings.Wrong(number, $"'{part.Trim()}' is not of the form topic = 70.");
                 if (!known.Add((person, topic)))
                     throw EngineSettings.Wrong(number, $"how much '{topic}' matters to '{person}' was already described.");
-                _importance.Add((number, person, topic, EngineSettings.ReadPercent(number, topic, part.Substring(equals + 1).Trim())));
+                _importance.Add(new SheetImportance(number, person, topic, EngineSettings.ReadPercent(number, topic, part.Substring(equals + 1).Trim())));
             }
         }
 
@@ -179,5 +203,77 @@ namespace Lafebe
             }
             return string.Join(",", parts);
         }
+    }
+
+    /// <summary>Two people of a <see cref="RelationshipSheet"/> who talk to each other.</summary>
+    public sealed class SheetTie
+    {
+        internal SheetTie(int line, string first, string second)
+        {
+            Line = line;
+            First = first;
+            Second = second;
+        }
+
+        /// <summary>The number of the line in the text.</summary>
+        public int Line { get; }
+
+        /// <summary>One of the two.</summary>
+        public string First { get; }
+
+        /// <summary>The other one.</summary>
+        public string Second { get; }
+    }
+
+    /// <summary>What one person of a <see cref="RelationshipSheet"/> feels for another.</summary>
+    public sealed class SheetFeeling
+    {
+        internal SheetFeeling(int line, string from, string to, int? trust, int? affection)
+        {
+            Line = line;
+            From = from;
+            To = to;
+            Trust = trust;
+            Affection = affection;
+        }
+
+        /// <summary>The number of the line in the text; the one that speaks of this direction alone, if there is one.</summary>
+        public int Line { get; }
+
+        /// <summary>Who feels it.</summary>
+        public string From { get; }
+
+        /// <summary>Whom they feel it for.</summary>
+        public string To { get; }
+
+        /// <summary>How much they trust them; null if the text does not say it.</summary>
+        public int? Trust { get; }
+
+        /// <summary>How much they like them; null if the text does not say it.</summary>
+        public int? Affection { get; }
+    }
+
+    /// <summary>How much a topic matters to somebody in a <see cref="RelationshipSheet"/>.</summary>
+    public sealed class SheetImportance
+    {
+        internal SheetImportance(int line, string person, string topic, int importance)
+        {
+            Line = line;
+            Person = person;
+            Topic = topic;
+            Importance = importance;
+        }
+
+        /// <summary>The number of the line in the text.</summary>
+        public int Line { get; }
+
+        /// <summary>To whom it matters.</summary>
+        public string Person { get; }
+
+        /// <summary>The topic.</summary>
+        public string Topic { get; }
+
+        /// <summary>How much, 0-100.</summary>
+        public int Importance { get; }
     }
 }

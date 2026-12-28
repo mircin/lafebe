@@ -67,8 +67,10 @@ public class RelationshipSheetTests
     {
         RelationshipSheet sheet = RelationshipSheet.Parse("\uFEFFGreta the Old -> Tom: Grudge, Trust = 1 # old story\r\ntype Grudge: Trust = 20, Affection = 5\r\nTom: horse = 80, inn = 0\r\n");
 
-        Assert.Equal(new (int, string, string, int?, int?)[] { (1, "Greta the Old", "Tom", 1, 5) }, sheet.Feelings);
-        Assert.Equal(new[] { (3, "Tom", "horse", 80), (3, "Tom", "inn", 0) }, sheet.Importance);
+        SheetFeeling feeling = Assert.Single(sheet.Feelings);
+        Assert.Equal((1, "Greta the Old", "Tom", 1, 5), (feeling.Line, feeling.From, feeling.To, feeling.Trust, feeling.Affection));
+        Assert.Equal(new[] { (3, "Tom", "horse", 80), (3, "Tom", "inn", 0) },
+            sheet.Importance.Select(one => (one.Line, one.Person, one.Topic, one.Importance)));
         Assert.Empty(sheet.Talks);
     }
 
@@ -77,6 +79,11 @@ public class RelationshipSheetTests
     [InlineData("Greta -> Tom", "Line 1: 'Greta -> Tom' is not of the form ")]
     [InlineData("Greta <-> : Friend", "Line 1: 'Greta <-> : Friend' is not of the form ")]
     [InlineData("Greta -> Tom -> Finn: Friend", "Line 1: 'Greta -> Tom -> Finn: Friend' is not of the form ")]
+    [InlineData("Greta <--> Tom", "Line 1: 'Greta <--> Tom' is not of the form ")]
+    [InlineData("Greta --> Tom: Friend", "Line 1: 'Greta --> Tom: Friend' is not of the form ")]
+    [InlineData("Greta <- Tom: horse = 5", "Line 1: 'Greta <- Tom: horse = 5' is not of the form ")]
+    [InlineData("Greta -> Tom <-> Finn", "Line 1: 'Greta -> Tom <-> Finn' is not of the form ")]
+    [InlineData("Greta: trust = 60", "Line 1: Trust needs two people, such as Greta -> Tom: Trust = 70.")]
     [InlineData("Greta <-> Greta", "Line 1: 'Greta' cannot have a relationship with themselves.")]
     [InlineData("Greta <-> Tom\nTom <-> Greta", "Line 2: 'Tom' and 'Greta' were already connected further up.")]
     [InlineData("Greta -> Tom: Friend\nGreta -> Tom: Enemy", "Line 2: what 'Greta' feels for 'Tom' was already described further up.")]
@@ -92,6 +99,18 @@ public class RelationshipSheetTests
     public void A_wrong_line_is_named(string text, string message)
     {
         Assert.StartsWith(message, Assert.Throws<FormatException>(() => RelationshipSheet.Parse(text)).Message);
+    }
+
+    [Fact]
+    public void A_world_that_does_not_know_somebody_stays_as_it_was()
+    {
+        var world = World("");
+        string before = world.Save();
+
+        var error = Assert.Throws<ArgumentException>(() => RelationshipSheet.Parse("greta <-> tom: Friend\nAnna-Lena -> tom: Friend").ApplyTo(world));
+
+        Assert.StartsWith("Line 2: nobody in the world has the id 'Anna-Lena'.", error.Message);
+        Assert.Equal(before, world.Save());
     }
 
     // Whoever tries the demo may change what is in there, so only whether it can be read is checked.
