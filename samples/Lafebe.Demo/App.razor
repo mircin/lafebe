@@ -21,7 +21,7 @@
 @{ _card.Refresh(); }
 @if (_showsBig)
 {
-    <BigVillageView @bind-Player="_big" Words="_words" />
+    <BigVillageView @bind-Player="_big" Words="_words" Settings="Settings" />
 }
 else
 {
@@ -228,6 +228,9 @@ else
     private Wording _words = null!;
     private Wording? _told;
 
+    /// <summary>The rules of the engine, for everything that begins here; the usual ones when omitted.</summary>
+    [Parameter] public EngineSettings? Settings { get; set; }
+
     /// <summary>What to show first; the opening story when omitted.</summary>
     [Parameter] public StoryPlayer? Player { get; set; }
 
@@ -242,7 +245,7 @@ else
 
     protected override void OnInitialized()
     {
-        _player = Player ?? new StoryPlayer();
+        _player = Player ?? new StoryPlayer(settings: Settings);
         _talk = Talk ?? new FreeTalk(_player);
         _card = Card ?? new OwnCard(_player);
         _words = Words ?? Wording.All[0];

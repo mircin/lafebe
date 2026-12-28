@@ -28,8 +28,12 @@ public sealed class StoryPlayer
     // What the visitor whispered, to play it again without the last one.
     private readonly List<(int Day, string ListenerId, string ClaimId, OwnRumor? Rumor)> _whispers = new();
 
-    public StoryPlayer(StoryKind kind = StoryKind.Slander, int run = FirstRun)
+    private readonly EngineSettings? _settings;
+
+    /// <param name="settings">The rules of the engine; the usual ones when omitted.</param>
+    public StoryPlayer(StoryKind kind = StoryKind.Slander, int run = FirstRun, EngineSettings? settings = null)
     {
+        _settings = settings;
         Run = run;
         Start(kind);
     }
@@ -113,9 +117,9 @@ public sealed class StoryPlayer
     {
         _story = Kind switch
         {
-            StoryKind.Slander => new SlanderStory(Run),
-            StoryKind.Secret => new SecretStory(Run),
-            _ => new WhisperStory(Run)
+            StoryKind.Slander => new SlanderStory(Run, _settings),
+            StoryKind.Secret => new SecretStory(Run, _settings),
+            _ => new WhisperStory(Run, _settings)
         };
         FollowedId = _story.Rumor;
         _whispers.Clear();
