@@ -53,12 +53,11 @@ public class SettingsTextTests
         Assert.Equal(message, Assert.Throws<FormatException>(() => EngineSettings.Parse(text)).Message);
     }
 
-    // The numbers in the file may be changed by anybody who tries the demo, so they are not checked.
+    // Whoever tries the demo may change numbers and delete lines, so neither is checked.
     [Fact]
-    public void The_file_of_the_demo_can_be_read_and_names_every_setting()
+    public void The_file_of_the_demo_can_be_read()
     {
         EngineSettings.Parse(File);
-        Assert.All(Properties, property => Assert.Contains($"\n{property.Name} = ", File));
     }
 
     [Fact]

@@ -632,3 +632,9 @@ Büyük köyün hazır lafları 3/20 ile (sayfadaki köy, 999 kişi, 40. gün):
 
 - Karar (proje sahibi, 2026-12-28): 2/20 denendikten sonra sönme yumuşatılır, varsayılan 3/20 olur. Laflar daha az ölür, on kişilik köyün hikâyeleri eskisine yaklaşır.
 - README'deki haritalar ve grafik (`docs/images`) 7 numaralı köyün 3/20 ayarındaki hâlidir. Yayılma ya da inanma kuralı değişirse görseller ve yanlarındaki sayılar yeniden üretilmelidir; `BigVillageTests` 40. gün sayılarını tutar.
+
+## 26. Ayar dosyası
+
+- Karar (proje sahibi, 2026-12-28): Bütün motor ayarları bir settings dosyasında toplanır ve oradan kolayca değiştirilir.
+- `EngineSettings.Parse` metni okur, `ToText` yazar. Motor yine diske dokunmaz, dosyayı oyun okur. Adı geçmeyen ayar varsayılanında kalır, yanlış satır numarasıyla söylenir.
+- Demonun dosyası `samples/Lafebe.Demo/wwwroot/settings.txt`. Programın içinde değil sayfanın yanında durur, bu yüzden sayfayı yenilemek yeter. Motora yeni bir ayar eklenince bu dosyaya açıklamasıyla elle eklenir.
