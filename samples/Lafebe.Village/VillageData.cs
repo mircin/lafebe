@@ -6,7 +6,7 @@ namespace Lafebe.Village
 {
     /// <summary>
     /// The people of the village and their ties. The numbers are those of docs/dev/Koy.md; a test keeps the two equal.
-    /// Only <see cref="SetTraits"/> changes them.
+    /// Only <see cref="SetTraits"/> and <see cref="SetRelationships"/> change them.
     /// </summary>
     public static class VillageData
     {
@@ -97,7 +97,7 @@ namespace Lafebe.Village
             People = Array.AsReadOnly(People.Select(person => traits.TryGetValue(person.Id, out Traits? own) ? person.With(own) : person).ToArray());
 
         /// <summary>Everyone who talks to each other; the others do not.</summary>
-        public static IReadOnlyList<VillageTie> Ties { get; } = Array.AsReadOnly(new[]
+        public static IReadOnlyList<VillageTie> Ties { get; private set; } = Array.AsReadOnly(new[]
         {
             new VillageTie(Nazli, Rustem, 60, 90),
             new VillageTie(Nazli, Asiye, 65, 50),
@@ -118,5 +118,29 @@ namespace Lafebe.Village
             new VillageTie(Cemal, Idris, 65, 65),
             new VillageTie(Veli, Hatice, 75, 65)
         });
+
+        /// <summary>What people feel for others besides what the <see cref="Ties"/> and their affection for Halil say.</summary>
+        public static IReadOnlyList<VillageFeeling> Feelings { get; private set; } = Array.Empty<VillageFeeling>();
+
+        /// <summary>
+        /// Gives the village other relationships, all of them at once and for the whole program. Whatever is left out is 50.
+        /// Call it before a story begins.
+        /// </summary>
+        /// <param name="talks">Who talks to whom, by id.</param>
+        /// <param name="feelings">What people feel for each other, every direction at most once.</param>
+        /// <param name="importance">How much <see cref="BreadStory.Topic"/> and <see cref="SecretStory.Topic"/> matter to people.</param>
+        public static void SetRelationships(IReadOnlyList<(string FirstId, string SecondId)> talks, IReadOnlyList<VillageFeeling> feelings,
+            IReadOnlyDictionary<(string PersonId, string Topic), int> importance)
+        {
+            VillageFeeling? Feeling(string from, string to) => feelings.FirstOrDefault(one => one.FromId == from && one.ToId == to);
+            int Trust(string from, string to) => Feeling(from, to)?.Trust ?? 50;
+            int Importance(string person, string topic) => importance.TryGetValue((person, topic), out int value) ? value : 50;
+
+            People = Array.AsReadOnly(People.Select(person => person.With(Feeling(person.Id, Halil)?.Affection,
+                Importance(person.Id, BreadStory.Topic), Importance(person.Id, SecretStory.Topic))).ToArray());
+            Ties = Array.AsReadOnly(talks.Select(talk => new VillageTie(talk.FirstId, talk.SecondId,
+                Trust(talk.FirstId, talk.SecondId), Trust(talk.SecondId, talk.FirstId))).ToArray());
+            Feelings = feelings.ToArray();
+        }
     }
 }

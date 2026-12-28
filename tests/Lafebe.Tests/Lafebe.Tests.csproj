@@ -28,6 +28,7 @@
     <None Include="..\..\docs\dev\Koy.md" Link="Koy.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\samples\Lafebe.Demo\wwwroot\settings.txt" Link="guide\samples\Lafebe.Demo\wwwroot\settings.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\samples\Lafebe.Demo\wwwroot\traits.txt" Link="guide\samples\Lafebe.Demo\wwwroot\traits.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\Lafebe.Demo\wwwroot\relationships.txt" Link="guide\samples\Lafebe.Demo\wwwroot\relationships.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\guide\*.md" LinkBase="guide" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\Lafebe\*" LinkBase="package" CopyToOutputDirectory="PreserveNewest" />
     <None Include="GuideExample.cs" Link="guide\GuideExample.cs" CopyToOutputDirectory="PreserveNewest" />

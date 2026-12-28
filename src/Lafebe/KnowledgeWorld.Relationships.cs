@@ -11,7 +11,16 @@ namespace Lafebe
         /// </summary>
         public void SetAttitude(string personId, string otherPersonId, AttitudePreset preset)
         {
-            var (trust, affection) = preset switch
+            var (trust, affection) = NumbersOf(preset);
+            if (GetPerson(personId) == GetPerson(otherPersonId))
+                throw new ArgumentException("An attitude is towards somebody else.", nameof(otherPersonId));
+            SetTrust(personId, otherPersonId, trust);
+            SetAffection(personId, otherPersonId, affection);
+        }
+
+        internal static (int Trust, int Affection) NumbersOf(AttitudePreset preset)
+        {
+            return preset switch
             {
                 AttitudePreset.Family => (75, 90),
                 AttitudePreset.CloseFriend => (85, 80),
@@ -21,10 +30,6 @@ namespace Lafebe
                 AttitudePreset.Enemy => (10, 10),
                 _ => throw new ArgumentOutOfRangeException(nameof(preset), preset, "Unknown preset.")
             };
-            if (GetPerson(personId) == GetPerson(otherPersonId))
-                throw new ArgumentException("An attitude is towards somebody else.", nameof(otherPersonId));
-            SetTrust(personId, otherPersonId, trust);
-            SetAffection(personId, otherPersonId, affection);
         }
 
         /// <summary>How much one person trusts another right now, 0-100.</summary>

@@ -30,6 +30,11 @@ namespace Lafebe.Village
             traits.Skepticism, traits.Stubbornness, traits.Anger, traits.Talkativeness, traits.Pride, traits.Honesty,
             BeliefInHalil, AffectionForHalil, TheftImportance, InnImportance, PublicDescription);
 
+        /// <summary>The same person with these feelings.</summary>
+        internal Villager With(int? affectionForHalil, int theftImportance, int innImportance) => new Villager(Id, Name, Description,
+            Skepticism, Stubbornness, Anger, Talkativeness, Pride, Honesty,
+            BeliefInHalil, affectionForHalil, theftImportance, innImportance, PublicDescription);
+
         /// <summary>The id in the engine.</summary>
         public string Id { get; }
 
@@ -63,7 +68,7 @@ namespace Lafebe.Village
         /// <summary>How strongly they believe at the start that Halil is honest; null if they know the truth themselves.</summary>
         public int? BeliefInHalil { get; }
 
-        /// <summary>How much they like Halil at the start; null for Halil.</summary>
+        /// <summary>How much they like Halil at the start; null for Halil, and if nothing is known about it.</summary>
         public int? AffectionForHalil { get; }
 
         /// <summary>How much the missing bread matters to them.</summary>
@@ -71,6 +76,31 @@ namespace Lafebe.Village
 
         /// <summary>How much the future of the inn matters to them.</summary>
         public int InnImportance { get; }
+    }
+
+    /// <summary>What a villager feels for another at the start. A number is null if nothing is known about it.</summary>
+    public sealed class VillageFeeling
+    {
+        /// <summary>Both people by their id.</summary>
+        public VillageFeeling(string fromId, string toId, int? trust, int? affection)
+        {
+            FromId = fromId;
+            ToId = toId;
+            Trust = trust;
+            Affection = affection;
+        }
+
+        /// <summary>Who feels it.</summary>
+        public string FromId { get; }
+
+        /// <summary>Whom it is about.</summary>
+        public string ToId { get; }
+
+        /// <summary>How much they trust them.</summary>
+        public int? Trust { get; }
+
+        /// <summary>How much they like them.</summary>
+        public int? Affection { get; }
     }
 
     /// <summary>Two people who regularly talk to each other, with the trust in both directions.</summary>
