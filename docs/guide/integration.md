@@ -49,7 +49,7 @@ world.AddPerson("finn", finn);
 world.AddPerson("player");
 ```
 
-You can also keep everybody in one text file (after 0.1.4). `TraitSheet.Parse(text)` reads lines such as "Greta: Dishonest, Pride = 80". A line such as "type Grump: Anger = 80, Pride = 70" adds a characteristic of your own. For every name in `sheet.Names`, `sheet[name]` gives you the traits for `AddPerson`. A wrong line gives a `FormatException` that says which one it is and why. [The file of the demo](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Demo/wwwroot/traits.txt) shows how it looks.
+You can also keep everybody in one text file (since 0.1.5). `TraitSheet.Parse(text)` reads lines such as "Greta: Dishonest, Pride = 80". A line such as "type Grump: Anger = 80, Pride = 70" adds a characteristic of your own. For every name in `sheet.Names`, `sheet[name]` gives you the traits for `AddPerson`. A wrong line gives a `FormatException` that says which one it is and why. [The file of the demo](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Demo/wwwroot/traits.txt) shows how it looks.
 
 The player is a person too, so that people can hear something from them.
 
@@ -91,7 +91,7 @@ world.SetTrust("mara", "greta", 35);
 
 Trust is how much a person believes the words of the other. Affection is how much they like them. They are separate: you can love somebody and not believe a word they say. If you set nothing, both are 50.
 
-This can also stand in a text file (after 0.1.4):
+This can also stand in a text file (since 0.1.5):
 
 ```ini
 greta <-> tom: Trust = 60/90      # they talk; greta trusts tom 60, tom trusts greta 90
@@ -167,7 +167,7 @@ Why it went this way: Greta hates Finn and trusts Tom, and therefore believes it
 
 Since 0.1.4 people tire of a rumor. With the default settings somebody tells an ordinary one for three days, one that matters a lot to them for six, and an exaggerated one for longer still; every further person they hear it from makes them less eager. `WhatWouldSay` does not change with that: whoever is asked still answers. If rumors die out too soon in your game, raise `EagernessDays` in the `EngineSettings`. With `EagernessDays` and `EagernessDropPerTeller` at 0 people never tire. The age comes from the numbers you give to `AdvanceDay` and `Tell`: if your game jumps from day 3 to day 10, rumors are seven days older and may be dead without a word. To let the time in between count, call `AdvanceDay` for each day. `MightTalk` tells you whether somebody still has something to say by themselves.
 
-To keep all numbers in one file, let the engine read them from a text (after 0.1.4): `new KnowledgeWorld(EngineSettings.Parse(text))`. A line looks like `EagernessDays = 5`, what follows a `#` is a comment, and a setting that is not named keeps its default. A wrong line gives a `FormatException` that says which one it is and why. `new EngineSettings().ToText()` gives you a text with every setting to start from, and [the file of the demo](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Demo/wwwroot/settings.txt) explains each of them. Your game reads the file; the engine does not touch the disk.
+To keep all numbers in one file, let the engine read them from a text (since 0.1.5): `new KnowledgeWorld(EngineSettings.Parse(text))`. A line looks like `EagernessDays = 5`, what follows a `#` is a comment, and a setting that is not named keeps its default. A wrong line gives a `FormatException` that says which one it is and why. `new EngineSettings().ToText()` gives you a text with every setting to start from, and [the file of the demo](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Demo/wwwroot/settings.txt) explains each of them. Your game reads the file; the engine does not touch the disk.
 
 Now Greta sees the truth.
 
