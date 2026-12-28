@@ -189,7 +189,10 @@ namespace Lafebe
                     bool believedBefore = IsBelieved(belief);
                     ApplyWords(listener, belief, speaker);
                     if (!believedBefore && IsBelieved(belief))
+                    {
                         belief.ConvincedOnDay = day;
+                        belief.HearingsBefore = belief.Hearings.Count - 1;
+                    }
                     UpdateRelationships(listener, belief, believedBefore);
                     JudgeEarlierTellers(listener, belief, believedBefore);
                     JudgeSpeaker(listener, belief, speaker);
@@ -217,6 +220,7 @@ namespace Lafebe
                 BreakRivals(person, claim);
                 belief.SawProof = true;
                 belief.ConvincedOnDay = _lastSpreadDay;
+                belief.HearingsBefore = belief.Hearings.Count;
                 if (!refuses)
                     belief.Strength = 100;
                 UpdateRelationships(person, belief, believedBefore);

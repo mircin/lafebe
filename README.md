@@ -178,7 +178,7 @@ dotnet run -c Release --project samples/Lafebe.Checks
 
 | Check | Tried | Failed |
 |---|---:|---:|
-| A character text contains something the character never learned | 480,048 texts, 2,784,485 unknown claims | 0 |
+| A character text contains something the character never learned | 480,048 texts, 2,784,344 unknown claims | 0 |
 | A world that was saved and loaded goes on differently | 60,000 reloads | 0 |
 | A damaged save crashes the engine | 100,000 saves | 0 |
 
@@ -200,7 +200,7 @@ This was one run with one model, so another model or another run gives other num
 dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
 ```
 
-**The rules.** `dotnet test` runs 1423 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 1428 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 

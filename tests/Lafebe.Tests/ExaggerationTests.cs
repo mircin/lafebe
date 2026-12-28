@@ -140,7 +140,7 @@ public class ExaggerationTests
         string[] Travel(int seed, int exaggeration)
         {
             const int people = 15;
-            var world = new KnowledgeWorld(new EngineSettings { EagernessDays = 0 }, seed);
+            var world = new KnowledgeWorld(new EngineSettings { EagernessDays = 0, EagernessDropPerTeller = 0 }, seed);
             world.AddClaim(Flew, "sky", exaggeration);
             for (int i = 0; i < people; i++)
                 world.AddPerson("p" + i, new Traits { Talkativeness = 60 });

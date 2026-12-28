@@ -138,6 +138,8 @@ namespace Lafebe
                 writer.Record("heard").Text(hearing.FromId).Number(hearing.Day)
                     .Word(hearing.Denied ? "denied" : "told").Word(hearing.Ignored ? "ignored" : "noticed").EndRecord();
             }
+            if (belief.HearingsBefore > 0)
+                writer.Record("anew").Number(belief.HearingsBefore).EndRecord();
             if (belief.Loss != null)
                 writer.Record("loss").Number(belief.Loss.Affection).Number(belief.Loss.Trust).EndRecord();
             foreach (var blame in InOrder(belief.BlameByTeller))
@@ -351,6 +353,11 @@ namespace Lafebe
                 belief.Hearings.Add(new Hearing(teller.Id, day, ignored, denied));
                 if (!denied)
                     teller.Told.Add(belief.Claim);
+            }
+            if (reader.TryRecord("anew"))
+            {
+                belief.HearingsBefore = reader.Number(1, belief.Hearings.Count);
+                reader.EndRecord();
             }
             if (reader.TryRecord("loss"))
             {

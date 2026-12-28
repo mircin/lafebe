@@ -181,9 +181,9 @@ public class BigVillageTests
 
     // Whoever is accused
     [Theory]
-    [InlineData(RumorLevel.Ordinary, 630, 1, 241, 18)]
-    [InlineData(RumorLevel.Surprising, 542, 177, 233, 19)]
-    [InlineData(RumorLevel.Unbelievable, 155, 786, 27, 18)]
+    [InlineData(RumorLevel.Ordinary, 700, 0, 225, 18)]
+    [InlineData(RumorLevel.Surprising, 610, 171, 189, 18)]
+    [InlineData(RumorLevel.Unbelievable, 173, 773, 21, 18)]
     public void The_headman_defends_themselves_and_these_are_the_numbers(RumorLevel level, int believes, int disbelieves, int undecided, int indifferent)
     {
         var player = new BigPlayer(Village);
@@ -233,7 +233,9 @@ public class BigVillageTests
     [Fact]
     public void Going_back_takes_the_denial_back_too()
     {
-        BigPlayer player = Played(BigPlayer.Length);
+        var player = new BigPlayer(Village);
+        player.Start(BigRumor.OfReady(RumorLevel.Unbelievable));
+        Played(BigPlayer.Length, player);
         int reached = player.DenialReached, day = player.HeardBy(BigVillage.Headman)!.Value.Day;
         Assert.True(reached > 0);
         player.GoTo(day);
@@ -306,7 +308,7 @@ public class BigVillageTests
             if (player.FadedFor is not int since)
                 continue;
             Assert.Equal(day - last, since);
-            Assert.InRange(since, 3, BigPlayer.Length);
+            Assert.InRange(since, 1, BigPlayer.Length);
         }
 
         foreach (Wording words in FixedWording.All)
@@ -321,25 +323,28 @@ public class BigVillageTests
     }
 
     [Fact]
-    public void Whoever_goes_on_calling_it_a_lie_does_not_keep_it_alive()
+    public void Once_a_rumor_has_died_out_nobody_new_hears_it()
     {
         var player = new BigPlayer(Village);
-        bool deniesAfterwards = false;
-        // Quiet people take many days to tell everybody they know that it is a lie.
-        foreach (int subject in Enumerable.Range(0, BigVillage.Size).OrderBy(person => Village.People[person].Traits.Talkativeness).Where(person => Village.People[person].Traits.Talkativeness > 0).Take(40))
+        // Quiet people take many days to tell everybody they know that it is a lie, and whoever hears that may pass it on.
+        int[] quiet = Enumerable.Range(0, BigVillage.Size).Where(person => Village.People[person].Traits.Talkativeness > 0)
+            .OrderBy(person => Village.People[person].Traits.Talkativeness).Take(36).ToArray();
+        int died = 0;
+        foreach (int subject in quiet)
         {
-            player.Start(new BigRumor(null, "Bir laf", subject, Tone.Bad, 0));
-            for (int day = 1; day <= BigPlayer.Length; day++)
+            player.Start(new BigRumor(null, "Bir laf", subject, Tone.Bad, subject % 3 * 35));
+            bool hasDied = false;
+            while (player.Day < BigPlayer.Length)
             {
                 int reached = player.DenialReached;
                 player.NextDay();
-                if (player.FadedFor is not int days)
-                    continue;
-                Assert.True(days >= 3, $"{subject} {day} {days}");
-                deniesAfterwards |= player.DenialReached > reached;
+                if (hasDied)
+                    Assert.Equal((0, reached, true), (player.Today.News.Count, player.DenialReached, player.FadedFor > 1));
+                hasDied |= player.FadedFor != null;
             }
+            died += hasDied ? 1 : 0;
         }
-        Assert.True(deniesAfterwards);
+        Assert.True(died > 2, $"{died}");
     }
 
     [Fact]
@@ -357,10 +362,10 @@ public class BigVillageTests
         Assert.Equal((10, 10), (player.Day, player.FadedFor));
         foreach (Wording words in FixedWording.All)
             Assert.Contains($">{BigWording.Of(words).Faded(10, spread: false)}</p>", await Render(player, words));
-        await player.GoTo(2);
+        // Not while the first to hear it might still tell somebody.
+        await player.GoTo(0);
         Assert.Null(player.FadedFor);
-        await player.GoTo(3);
-        Assert.Equal(3, player.FadedFor);
+        Assert.Equal("The rumor has died out, nobody new has heard it for a day", BigWording.English.Faded(1, spread: true));
     }
 
     [Fact]

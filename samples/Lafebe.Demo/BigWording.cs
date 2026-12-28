@@ -164,7 +164,7 @@ public abstract class BigWording
         public override string DenialReached(int people) => "The one it is about calls it a lie, and "
             + people switch { 0 => "nobody has heard that yet", 1 => "one person has heard that", _ => $"{people} people have heard that" };
         public override string Faded(int days, bool spread) => spread
-            ? $"The rumor has died out, nobody new has heard it for {days} days"
+            ? $"The rumor has died out, nobody new has heard it for {(days == 1 ? "a day" : $"{days} days")}"
             : "The rumor died out at once, the first to hear it told nobody";
         public override string RumorTitle => "The rumor";
         public override string Ready(RumorLevel level) => level switch

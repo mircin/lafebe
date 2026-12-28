@@ -178,7 +178,8 @@ namespace Lafebe
 
         /// <summary>
         /// Percent of the wish to tell a claim that a person loses for every further person they hear it from:
-        /// everybody seems to know it already. 0 means that this makes no difference.
+        /// everybody seems to know it already. People they heard it from before they came to believe it or saw proof do not
+        /// count. 0 means that this makes no difference.
         /// </summary>
         public int EagernessDropPerTeller
         {

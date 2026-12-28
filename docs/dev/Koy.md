@@ -75,16 +75,16 @@ Adım 2-5 senaryoya elle yazılmaz, motorun kurallarından çıkmalıdır. Çık
 | Beklenti | Sonuç |
 |---|---|
 | Rüstem inanır | 712'sinde birinin sözüyle inandı. İlk kez Nazlı'dan duyduğu 663 denemenin 662'sinde hemen inandı. İlk Asiye'den duyduğu 140 denemenin hepsinde önce kararsız kaldı. 91'inde suçlamayı hiç duymadı. |
-| Zeynep inanmaz, savunur | 890'ında haberdar oldu. Hiç inanmadı, her seferinde savunacak durumdaydı; 721'inde sonradan birine "Halil dürüst" dedi. |
-| İdris inanmaz, savunur | 855'inde haberdar oldu: 407'sinde ilk kez gerçek diye anlatıldı, 448'inde ilk kez yalanlanırken duydu. Hiç inanmadı, her seferinde savunacak durumdaydı; 385'inde sonradan birine "Halil dürüst" dedi. |
-| Veli takmaz | 680'inde haberdar oldu, hiçbirinde takmadı ve kimseye anlatmadı. |
-| Cemal hemen inanmaz | 702'sinde haberdar oldu, 10 gün içinde hiç inanmadı. |
-| Rüstem kanıttan sonra yalanı sürdürür | 5. günün sonunda 890'ında yalanı söyleyecek durumdaydı (728 rezil olmamak, 162 kızgınlık). Kalan 110'unda iftiradan henüz haberi yoktu ve sustu. Yalanı kanıttan sonra 654 denemede birine gerçekten anlattı. |
+| Zeynep inanmaz, savunur | 890'ında haberdar oldu. Hiç inanmadı, her seferinde savunacak durumdaydı; 722'sinde sonradan birine "Halil dürüst" dedi. |
+| İdris inanmaz, savunur | 864'ünde haberdar oldu: 427'sinde ilk kez gerçek diye anlatıldı, 437'sinde ilk kez yalanlanırken duydu. Hiç inanmadı, her seferinde savunacak durumdaydı; 389'unda sonradan birine "Halil dürüst" dedi. |
+| Veli takmaz | 705'inde haberdar oldu, hiçbirinde takmadı ve kimseye anlatmadı. |
+| Cemal hemen inanmaz | 716'sında haberdar oldu, 10 gün içinde hiç inanmadı. |
+| Rüstem kanıttan sonra yalanı sürdürür | 5. günün sonunda 890'ında yalanı söyleyecek durumdaydı (729 rezil olmamak, 161 kızgınlık). Kalan 110'unda iftiradan henüz haberi yoktu ve sustu. Yalanı kanıttan sonra 645 denemede birine gerçekten anlattı. |
 
-İftiraya Asiye 314, Nazlı 2 denemede en az bir kez inandı; Rüstem dışında başka inanan olmadı. Duran'ın hırsız olduğunu hiçbir denemede kimse kimseye söylemedi.
+İftiraya Asiye 315, Nazlı 2 denemede en az bir kez inandı; Rüstem dışında başka inanan olmadı. Duran'ın hırsız olduğunu hiçbir denemede kimse kimseye söylemedi.
 32 denemede Rüstem kanıttan önce de yalan söyledi: Halil'in dürüst olduğuna birinin sözüyle inanmıştı ama ona kızgındı ya da sözü yaymıştı.
-Halil suçlandığını 850 denemede öğrendi, hep Rüstem'den. "Halil dürüst" sözü kimseye suçlamadan önce ulaşmadı ve Halil'e hiç söylenmedi.
-10. günün sonunda köyden ortalama 8,6 kişi iftirayı biliyordu; 352 denemede on kişinin hepsi, 70'inde 5 ya da daha az kişi.
+Halil suçlandığını 849 denemede öğrendi, hep Rüstem'den. "Halil dürüst" sözü kimseye suçlamadan önce ulaşmadı ve Halil'e hiç söylenmedi.
+10. günün sonunda köyden ortalama 8,6 kişi iftirayı biliyordu; 374 denemede on kişinin hepsi, 69'unda 5 ya da daha az kişi.
 
 **Sır**
 
@@ -95,6 +95,6 @@ Sır 777 denemede Asiye'ye döndü; 740'ında üç gün içinde.
 | Deneme | 458 | 203 | 79 | 22 | 10 | 0 | 3 | 1 | 1 | 0 |
 
 Asiye'ye ilk getiren: Nazlı 626, Rüstem 120, Duran 16, İdris 14, Cemal 1.
-En az bir kez yayanlar: Nazlı 983, Rüstem 585, Zeynep 476, Halil 195, İdris 121, Duran 88, Cemal 7 denemede. Hatice sırrı Asiye'den duyduğu için hiç anlatmadı. Veli yalnız Asiye ve Hatice ile konuştuğu için sırrı hiç duymadı.
+En az bir kez yayanlar: Nazlı 983, Rüstem 585, Zeynep 481, Halil 199, İdris 121, Duran 87, Cemal 7 denemede. Hatice sırrı Asiye'den duyduğu için hiç anlatmadı. Veli yalnız Asiye ve Hatice ile konuştuğu için sırrı hiç duymadı.
 Asiye dışındaki 9 kişiden sırrı duyanlar (Hatice ile Nazlı baştan sayılır): 3. günün sonunda ortalama 4,3, 10. günün sonunda ortalama 4,5; 6 denemede ulaşabileceği 8 kişinin hepsi duydu. Sır Asiye'ye döndüğü gün ortalama 3,6 kişi duymuştu.
-10. günün sonunda Hatice 1000, Rüstem 695, İdris 298, Halil 248, Zeynep 71, Nazlı 26 denemede inanıyordu. Duran ile Cemal sırrı duyduklarında hep kararsız kaldı.
+10. günün sonunda Hatice 1000, Rüstem 695, İdris 302, Halil 249, Zeynep 71, Nazlı 26 denemede inanıyordu. Duran ile Cemal sırrı duyduklarında hep kararsız kaldı.

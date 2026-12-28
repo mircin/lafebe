@@ -87,6 +87,11 @@ namespace Lafebe
         /// </summary>
         public int? ConvincedOnDay { get; set; }
 
+        /// <summary>
+        /// How many of the hearings came before the person was last convinced, by words or by proof. 0 if they never were.
+        /// </summary>
+        public int HearingsBefore { get; set; }
+
         /// <summary>What believing this cost the person it is about; null if nothing, or if they made up since.</summary>
         public RelationshipLoss? Loss { get; set; }
 
@@ -124,14 +129,16 @@ namespace Lafebe
             }
         }
 
-        /// <summary>How many different people the person heard the claim from, told or denied.</summary>
+        /// <summary>
+        /// How many different people the person heard the claim from, told or denied, since they were last convinced.
+        /// </summary>
         public int CountTellers()
         {
             int count = 0;
-            for (int i = 0; i < Hearings.Count; i++)
+            for (int i = HearingsBefore; i < Hearings.Count; i++)
             {
                 bool isNew = true;
-                for (int before = 0; before < i && isNew; before++)
+                for (int before = HearingsBefore; before < i && isNew; before++)
                     isNew = Hearings[before].FromId != Hearings[i].FromId;
                 if (isNew)
                     count++;

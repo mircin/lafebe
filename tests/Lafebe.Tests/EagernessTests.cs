@@ -141,6 +141,7 @@ public class EagernessTests
         world.SetTrust("ali", "source2", 100);
         world.Tell("source1", "ali", Stole, 1);
         world.Tell("source2", "ali", Stole, int.MaxValue);
+        world.Tell("source3", "ali", Stole, int.MaxValue);
         AssertAbout(80, Share(world, 5));
     }
 
@@ -156,6 +157,77 @@ public class EagernessTests
         world = KnowledgeWorld.Load(world.Save());
         AssertAbout(75, Share(world, 22, claim));
         Assert.Empty(world.AdvanceDay(26));
+    }
+
+    [Fact]
+    public void Whoever_heard_it_from_many_and_then_sees_proof_begins_anew()
+    {
+        foreach (string claim in new[] { Stole, Innocent })
+        {
+            foreach (bool dayPassed in new[] { false, true })
+            {
+                KnowledgeWorld world = Village(Fading(perTeller: 20));
+                for (int i = 1; i <= 6; i++)
+                {
+                    world.SetTrust("ali", "source" + i, 0);
+                    world.Tell("source" + i, "ali", Stole, 1);
+                    world.Tell("source" + i, "ali", Innocent, 1);
+                }
+                Assert.False(world.MightTalk("ali", 2));
+                if (dayPassed)
+                    Assert.Empty(world.AdvanceDay(2));
+                world.ShowProof("ali", claim);
+                world = KnowledgeWorld.Load(world.Save());
+                Assert.True(world.MightTalk("ali", 3));
+                Assert.Equal(100, Share(world, 3, claim));
+            }
+        }
+    }
+
+    [Fact]
+    public void After_the_proof_further_people_count_again()
+    {
+        KnowledgeWorld world = Village(Fading(perTeller: 20));
+        for (int i = 1; i <= 3; i++)
+            world.Tell("source" + i, "ali", Stole, 1);
+        world.ShowProof("ali", Stole);
+        for (int i = 4; i <= 6; i++)
+            world.Tell("source" + i, "ali", Stole, 1);
+        AssertAbout(60, Share(world, 2));
+    }
+
+    [Fact]
+    public void Those_who_did_not_convince_them_do_not_count()
+    {
+        KnowledgeWorld world = Village(Fading(perTeller: 100));
+        for (int i = 1; i <= 3; i++)
+        {
+            world.SetTrust("ali", "source" + i, 1);
+            world.Tell("source" + i, "ali", Stole, 1);
+        }
+        Assert.False(world.MightTalk("ali", 2));
+        world.SetTrust("ali", "source4", 100);
+        world.Tell("source4", "ali", Stole, 1);
+        Assert.Equal(Stance.Believes, world.GetBelief("ali", Stole).Stance);
+        Assert.Equal(100, Share(world, 2));
+    }
+
+    [Fact]
+    public void Asking_whether_somebody_might_talk_changes_nothing()
+    {
+        KnowledgeWorld world = Village(Fading(days: 4));
+        world.AddPerson("silent", new Traits { Talkativeness = 0 });
+        world.AddRelationship("silent", "listener0");
+        world.Tell("source1", "ali", Stole, 1);
+        world.Tell("source1", "silent", Stole, 1);
+        string before = world.Save();
+        Assert.Equal((false, true, true, false), (world.MightTalk("ali", 1), world.MightTalk("ali", 2), world.MightTalk("ali", 5), world.MightTalk("ali", 6)));
+        Assert.False(world.MightTalk("silent", 2));
+        Assert.False(world.MightTalk("source1", 2));
+        Assert.Equal(before, world.Save());
+        // Everybody they know has been told.
+        Assert.Equal(100, Share(world, 2));
+        Assert.False(world.MightTalk("ali", 3));
     }
 
     // Everybody knows
@@ -186,6 +258,7 @@ public class EagernessTests
         world.ShowProof("baker", Innocent);
         world.Tell("source1", "baker", Stole, 1);
         Assert.Contains(world.AdvanceDay(2), telling => telling.ListenerId == "ali" && telling.DeniedClaimId == Stole);
+        world.SetTrust("ali", "source2", 1);
         world.Tell("source2", "ali", Stole, 2);
         Assert.Equal(SpeechKind.Claim, world.WhatWouldSay("ali", Stole).Kind);
         Assert.DoesNotContain(world.AdvanceDay(3), telling => telling.SpeakerId == "ali" && telling.ClaimId == Stole);

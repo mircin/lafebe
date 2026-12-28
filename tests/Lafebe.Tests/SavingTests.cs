@@ -586,6 +586,7 @@ public class SavingTests
     [InlineData(People + Claims + Belief + Belief, "repeated belief in 'd'")]
     [InlineData(People + Claims + Belief + "blame \"b\" 3 lie\nblame \"b\" 3 lie\n", "repeated blame of 'b'")]
     [InlineData(People + Claims + Belief + "exposed \"b\"\nexposed \"b\"\n", "repeated exposed liar 'b'")]
+    [InlineData(People + Claims + Belief + "heard \"b\" 1 told noticed\nanew 2\n", "from 1 to 1")]
     // Unknown
     [InlineData(People + "claim \"c\" \"t\" \"x\" bad 0 0 - -\n", "unknown person 'x'")]
     [InlineData(People + "claim \"c\" \"t\" - good 0 0 \"x\" -\n", "unknown person 'x'")]

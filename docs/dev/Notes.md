@@ -570,13 +570,13 @@ Deneme (geçici kopya, yalnız eskime, büyük köy, 10 tohum, 40 gün, laf hakk
 
 Aşağıdakiler Claude'un önerisidir:
 - Anlatma şansı, bugünkü şansın heves yüzdesiyle çarpımıdır. Heves pencere içinde doğrusal azalır; lafı ilkinden sonra söyleyen her ayrı kişi hevesten sabit bir pay düşürür.
-- Yaş, kişinin konuyu ilk duyduğu günden sayılır. Söylediğine sonradan inandıysa ya da kanıtı sonradan gördüyse o günden sayılır (`BeliefState.ConvincedOnDay`). Yoksa lafı eskiden duymuş dürüst bir tanık gerçeği gördüğü gün susardı. Suçlamaya karşı çıkanın yaşı suçlamayı duyduğu günden başlar.
+- Yaş, kişinin konuyu ilk duyduğu günden sayılır. Söylediğine sonradan inandıysa ya da kanıtı sonradan gördüyse o günden sayılır (`BeliefState.ConvincedOnDay`); o ana kadarki duyumlar tekrar payı da düşürmez (`HearingsBefore`). Yoksa lafı eskiden duymuş dürüst bir tanık gerçeği gördüğü gün susardı. Suçlamaya karşı çıkanın yaşı suçlamayı duyduğu günden başlar.
 - Pencerenin temel günü ve tekrar payı `EngineSettings` içinde ayardır; kapatılabilir.
 - Heves yalnız kendiliğinden anlatmayı etkiler. Soran olursa kişi lafı yine söyler; inanç, güven ve bildikleri değişmez.
 - Kendini savunan (laf onun hakkında) ve çıkarı için yalan söyleyen hevesini kaybetmez; bunlar dedikodu değil, kendi işidir.
 - Eski kayıt yüklenince kural kapalı gelir; yarım kalmış oyun eskisi gibi sürer.
 - Temel gün ve pay, bir hikâye güzel çıksın diye değil, "bazı laflar söner, ilgi çekeni yayılır" isteğine göre seçilir; seçenekler ölçülüp yazılır.
-- Büyük köyde üç gün boyunca, hakkında konuşulan kişi dışında kimse lafı açmazsa sayfa "Laf söndü" der. Seçilen ayarla böyle susan 160 lafın hiçbiri sonradan yeni birine ulaşmadı.
+- Büyük köyde sayfa, lafı ya da yalanlamasını kendiliğinden anlatabilecek kimse kalmayınca "Laf söndü" der (`KnowledgeWorld.MightTalk`). Hakkında konuşulan kişi de sayılır: o sayılmayınca 300 koşunun 6'sında yazı geri kayboldu, 1'inde lafı yeni biri duydu, çünkü yalanlamayı duyan onu başkasına anlatabiliyor. Sayılınca iki ölçümde 500 koşunun 245'inde yazı çıktı, sonradan yeni duyan 0.
 
 **Seçilen değerler: temel gün 2, tekrar payı 20 (Claude'un önerisi).** Büyük köy, 40 gün, laf hakkında olduğu kişi kendini savunuyor. Hücrelerde lafı duyan kişi sayısı var: 10 denemenin kaçında 10'dan az kişide öldüğü, ötekilerde en az ve en çok.
 
@@ -584,10 +584,10 @@ Aşağıdakiler Claude'un önerisidir:
 |---|---|---|---|
 | kapalı | 0; 999 | 0; 999 | 0; 999 |
 | 2 / 0 | 1; 941-970 | 1; 982-996 | 0; 993-998 |
-| **2 / 20** | 1; 867-934 | 1; 970-984 | 0; 963-989 |
+| **2 / 20** | 1; 905-963 | 1; 984-995 | 0; 981-995 |
 | 2 / 35 | 1; 781-908 | 1; 943-965 | 0; 963-978 |
 | 3 / 0 | 1; 961-993 | 0; 996-999 | 0; 998-999 |
-| 3 / 20 | 1; 948-980 | 0; 984-996 | 0; 990-997 |
+| 3 / 20 | 1; 969-988 | 0; 994-997 | 0; 994-999 |
 | 3 / 35 | 1; 874-968 | 0; 977-988 | 0; 986-997 |
 | 4 / 0 | 1; 988-996 | 0; 998-999 | 0; 998-999 |
 | 4 / 20 | 1; 968-989 | 0; 986-996 | 0; 996-998 |
@@ -596,9 +596,11 @@ Aşağıdakiler Claude'un önerisidir:
 | 6 / 20 | 0; 989-997 | 0; 996-999 | 0; 997-999 |
 | 6 / 35 | 0; 978-993 | 0; 989-998 | 0; 981-999 |
 
-On deneme seçmeye yetmediği için pay 20 iken 100 denemeyle yeniden ölçüldü. Temel 2'de sıradan laf 16, şaşırtıcı 5, inanılmaz 3 denemede 10'dan az kişide öldü; ötekilerde ortanca 917, 977 ve 984 kişiye ulaştı. Temel 3'te ölenler 6, 3 ve 2, bu yüzden sıradan lafla ilgi çeken laf arasındaki fark neredeyse kayboluyor. "Sıradan laf çabuk ölür, ilgi çeken yayılır" isteğini en açık temel 2 gösteriyor. Pay 0 ile 35 arasında laf ölümü değişmiyor, yalnız ulaşılan kişi azalıyor; 20'de kişi lafı altıncı ayrı kişiden duyunca bırakır.
+İki tabloda 2/20 ve 3/20 satırları son kuralla ölçüldü. Payı 20 ya da 35 olan öteki satırlar, inanmadan önceki duyumların da pay düşürdüğü önceki hâlden kaldı; yeni kural onları biraz yükseltir.
 
-Laf ya baştan ölüyor ya da köyün çoğuna ulaşıyor; ortada kalan neredeyse yok (temel 2, pay 20'de 300 lafta 1). Bunu değiştirmek için heves değil, kişinin günde kaç kişiyle konuştuğu gibi başka bir kural gerekir.
+On deneme seçmeye yetmediği için pay 20 iken 100 denemeyle yeniden ölçüldü. Temel 2'de sıradan laf 16, şaşırtıcı 5, inanılmaz 3 denemede 10'dan az kişide öldü; ötekilerde ortanca 938, 988 ve 989 kişiye ulaştı. Temel 3'te ölenler 6, 3 ve 2, bu yüzden sıradan lafla ilgi çeken laf arasındaki fark neredeyse kayboluyor. "Sıradan laf çabuk ölür, ilgi çeken yayılır" isteğini en açık temel 2 gösteriyor. Pay 0 ile 35 arasında laf ölümü değişmiyor, yalnız ulaşılan kişi azalıyor; 20'de kişi lafı, inandığından bu yana altıncı ayrı kişiden duyunca bırakır.
+
+Laf ya baştan ölüyor ya da köyün çoğuna ulaşıyor; ortada kalan neredeyse yok (temel 2, pay 20'de 300 lafta 2). Bunu değiştirmek için heves değil, kişinin günde kaç kişiyle konuştuğu gibi başka bir kural gerekir.
 
 On kişilik köy, 150 deneme, son günün ortalaması (inanan / reddeden / haberi olmayan):
 
@@ -606,10 +608,10 @@ On kişilik köy, 150 deneme, son günün ortalaması (inanan / reddeden / haber
 |---|---|---|---|
 | kapalı (eski) | 0,1 / 7,8 / 0,0 | 5,0 / 0,0 / 1,7 | 1,0 / 6,8 / 0,0 |
 | 2 / 0 | 0,3 / 6,2 / 1,3 | 3,3 / 0,0 / 4,5 | 0,9 / 4,9 / 2,0 |
-| **2 / 20** | 0,3 / 6,2 / 1,4 | 3,3 / 0,0 / 4,5 | 0,9 / 4,8 / 2,1 |
+| **2 / 20** | 0,3 / 6,2 / 1,3 | 3,3 / 0,0 / 4,5 | 0,9 / 4,8 / 2,0 |
 | 2 / 35 | 0,3 / 6,2 / 1,4 | 3,3 / 0,0 / 4,5 | 0,9 / 4,7 / 2,2 |
 | 3 / 0 | 0,2 / 6,9 / 0,8 | 3,7 / 0,0 / 3,8 | 0,9 / 5,7 / 1,1 |
-| 3 / 20 | 0,2 / 6,8 / 0,9 | 3,7 / 0,0 / 3,8 | 0,9 / 5,7 / 1,1 |
+| 3 / 20 | 0,2 / 6,8 / 0,8 | 3,7 / 0,0 / 3,8 | 0,9 / 5,7 / 1,1 |
 | 3 / 35 | 0,2 / 6,8 / 0,9 | 3,7 / 0,0 / 3,8 | 1,0 / 5,6 / 1,2 |
 | 4 / 0 | 0,1 / 7,5 / 0,3 | 4,1 / 0,0 / 3,2 | 0,9 / 6,3 / 0,5 |
 | 4 / 20 | 0,1 / 7,3 / 0,5 | 4,1 / 0,0 / 3,2 | 0,9 / 6,1 / 0,7 |
