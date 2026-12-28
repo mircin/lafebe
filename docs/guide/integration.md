@@ -96,7 +96,15 @@ With the longer rules above and a willpower of 14, a patience of 3 and a karma o
 
 A character needs every stat and every group the rules name; `Stats` and `Groups` list them. A missing one is an error, and so is a stat outside its range. For somebody without a faction, give any other word, such as "none". **Careful:** a value that no rule knows is no error, because not every class needs a rule. If a rule says "Theif", thieves stay average without a word. To find such mistakes, compare `ValuesOf("class")` with the classes of your game. Capital letters do not matter. If your stats have a fraction, multiply them first: 0.35 on a scale from 0 to 1 becomes 35 on a scale from 0 to 100.
 
-The traits do not follow the stats by themselves. The engine asks for them once, in `AddPerson`.
+The traits do not follow the stats by themselves. When a stat changes, tell the engine (after 0.1.5):
+
+```csharp
+// Later in the game Wren has become patient.
+stats["patience"] = 18;
+world.SetTraits("wren", rules.TraitsOf(stats, groups));
+```
+
+From then on the character talks, lies and judges what they hear according to the new traits. What they already believe and whom they trust stays as it is; only a far-fetched claim they rejected can become one they are not sure about, if they are less skeptical now. Old rumors do not come back to life: somebody who becomes talkative spreads what they hear from now on, and tells older things only when asked. To change only one trait, take the current ones with `GetTraits`, change the number and give them back with `SetTraits`.
 
 If you only have descriptions in words, your AI assistant can score them: see [Let an AI score your characters](#let-an-ai-score-your-characters).
 
