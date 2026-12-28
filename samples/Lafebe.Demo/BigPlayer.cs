@@ -15,14 +15,16 @@ public sealed record BigRumor(RumorLevel? Ready, string Text, int Subject, Tone 
 /// <summary>The big village at the end of one day.</summary>
 /// <param name="Stances">What everybody thinks of the rumor, one digit for each person: the number of the <see cref="Stance"/>.</param>
 /// <param name="News">Who heard it for the first time that day, and from whom; the visitor is no person of the village and left out.</param>
-public sealed record BigDay(string Stances, IReadOnlyList<BigTie> News)
+/// <param name="Defends">Whether the one it is about would say that it is a lie. Never before they have heard it.</param>
+public sealed record BigDay(string Stances, IReadOnlyList<BigTie> News, bool Defends)
 {
     public Stance Of(int person) => (Stance)(Stances[person] - '0');
 }
 
-/// <summary>When and from whom somebody heard the rumor first.</summary>
+/// <summary>When and from whom somebody heard the rumor, or that it is a lie, for the first time.</summary>
 /// <param name="From">Null for the visitor.</param>
-public readonly record struct FirstHearing(int Day, int? From);
+/// <param name="AsLie">Whether they were told right away that it is a lie.</param>
+public readonly record struct FirstHearing(int Day, int? From, bool AsLie = false);
 
 /// <summary>
 /// Plays forty days in the big village. Days are worked out one by one when they are needed and then kept, so going back
@@ -31,12 +33,13 @@ public readonly record struct FirstHearing(int Day, int? From);
 public sealed class BigPlayer
 {
     public const int Length = 40;
-    private const string Claim = "rumor", Topic = "topic", Visitor = "visitor";
+    private const string Topic = "topic", Visitor = "visitor";
 
     private readonly List<BigDay> _days = new();
-    private readonly FirstHearing?[] _heard = new FirstHearing?[BigVillage.Size];
+    private readonly FirstHearing?[] _heard = new FirstHearing?[BigVillage.Size], _denied = new FirstHearing?[BigVillage.Size];
     private readonly Dictionary<string, int> _numbers;
     private KnowledgeWorld _world = null!;
+    private OwnRumor _told = null!;
     private CancellationTokenSource? _running;
 
     public BigPlayer(BigVillage? village = null)
@@ -87,22 +90,26 @@ public sealed class BigPlayer
 
         _world = Village.NewWorld();
         _world.AddPerson(Visitor);
-        _world.AddClaim(Claim, Topic, Village.People[rumor.Subject].Id, rumor.Tone, rumor.Exaggeration);
         foreach (BigVillager person in Village.People)
             _world.SetImportance(person.Id, Topic, person.Importance);
+        // A ready rumor has other words in every language, but is the same rumor.
+        string subject = Village.People[rumor.Subject].Id;
+        _told = new OwnRumor(rumor.Ready?.ToString() ?? rumor.Text, subject, rumor.Tone, rumor.Exaggeration, new[] { subject });
+        _told.AddTo(_world, Topic);
 
         Day = 0;
         _days.Clear();
         Array.Clear(_heard);
-        _world.Tell(Visitor, Village.People[Listener].Id, Claim, day: 0);
+        Array.Clear(_denied);
+        _world.Tell(Visitor, Village.People[Listener].Id, _told.ClaimId, day: 0);
         _heard[Listener] = new FirstHearing(0, null);
-        _days.Add(new BigDay(Stances(), Array.Empty<BigTie>()));
+        _days.Add(new BigDay(Stances(), Array.Empty<BigTie>(), Defends: false));
     }
 
     private string Stances() => string.Create(BigVillage.Size, this, static (signs, player) =>
     {
         for (int i = 0; i < signs.Length; i++)
-            signs[i] = player._heard[i] == null ? '0' : (char)('0' + (int)player._world.GetBelief(player.Village.People[i].Id, Claim).Stance);
+            signs[i] = player._heard[i] == null ? '0' : (char)('0' + (int)player._world.GetBelief(player.Village.People[i].Id, player._told.ClaimId).Stance);
     });
 
     /// <summary>Goes to the next day, and works it out if nobody has been there yet.</summary>
@@ -117,12 +124,16 @@ public sealed class BigPlayer
             foreach (Telling telling in _world.AdvanceDay(day))
             {
                 int from = _numbers[telling.SpeakerId], to = _numbers[telling.ListenerId];
+                bool isDenial = telling.ClaimId == _told.DenialId;
+                if (isDenial)
+                    _denied[to] ??= new FirstHearing(day, from, AsLie: true);
                 if (_heard[to] != null)
                     continue;
-                _heard[to] = new FirstHearing(day, from);
+                _heard[to] = new FirstHearing(day, from, isDenial);
                 news.Add(new BigTie(from, to));
             }
-            _days.Add(new BigDay(Stances(), news));
+            _days.Add(new BigDay(Stances(), news,
+                Defends: _world.WhatWouldSay(Village.People[Rumor.Subject].Id, _told.ClaimId).Kind == SpeechKind.CounterClaim));
         }
         Day++;
     }
@@ -213,7 +224,15 @@ public sealed class BigPlayer
     }
 
     /// <summary>When and from whom somebody heard it first, as far as that has happened by the day that is shown.</summary>
-    public FirstHearing? HeardBy(int person) => _heard[person] is { } first && first.Day <= Day ? first : null;
+    public FirstHearing? HeardBy(int person) => ByToday(_heard[person]);
+
+    /// <summary>The same for hearing that it is a lie.</summary>
+    public FirstHearing? DenialHeardBy(int person) => ByToday(_denied[person]);
+
+    private FirstHearing? ByToday(FirstHearing? first) => first?.Day <= Day ? first : null;
+
+    /// <summary>How many people have heard by now that it is a lie, without the one it is about.</summary>
+    public int DenialReached => Enumerable.Range(0, BigVillage.Size).Count(person => person != Rumor.Subject && DenialHeardBy(person) != null);
 
     /// <summary>
     /// How many people think this of the rumor. The one it is about is not counted: they know themselves whether it is true.

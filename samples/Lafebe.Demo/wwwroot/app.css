@@ -196,7 +196,7 @@ pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color:
 
 /* The big village */
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.big .stage { --around: 270px; }
+.big .stage { --around: 300px; }
 .big canvas { display: block; width: 100%; max-width: min(860px, max(300px, calc(100vh - var(--around)))); aspect-ratio: 1; margin: 0 auto; touch-action: manipulation; }
 .spreading { text-align: center; overflow-wrap: anywhere; }
 .spreading q { font-size: 18px; }
@@ -204,6 +204,8 @@ pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color:
 .big-controls input { flex: 1; min-width: 0; padding: 0; border: 0; accent-color: var(--talk); }
 .big-controls .day { min-width: 112px; font-variant-numeric: tabular-nums; }
 .heard { margin-top: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.denial { margin-top: 0; color: var(--disbelieves); }
+.says { display: block; overflow-wrap: anywhere; }
 .counts strong { color: var(--text); font-variant-numeric: tabular-nums; }
 .rumors { display: grid; gap: 8px; }
 .rumors button { padding: 8px 12px; text-align: start; line-height: 1.35; }

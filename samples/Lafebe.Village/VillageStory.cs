@@ -80,9 +80,12 @@ namespace Lafebe.Village
 
         private protected void SetContradiction(string claimId, string otherClaimId)
         {
-            _contradictions.Add((claimId, otherClaimId));
+            NoteContradiction(claimId, otherClaimId);
             World.AddContradiction(claimId, otherClaimId);
         }
+
+        // For claims whose contradiction the engine knows already.
+        private protected void NoteContradiction(string claimId, string otherClaimId) => _contradictions.Add((claimId, otherClaimId));
 
         private protected void SetSentence(string claimId, string sentence)
         {
@@ -224,29 +227,17 @@ namespace Lafebe.Village
 
         private void Add(OwnRumor rumor)
         {
-            // Every rumor is a topic of its own, because it matters more to the one it is about than to the others.
             string topic = rumor.ClaimId;
             foreach (Villager person in VillageData.People)
-            {
-                int importance = person.Id == rumor.AboutId ? 100 : Math.Min(person.TheftImportance, person.InnImportance);
-                World.SetImportance(person.Id, topic, importance);
-            }
-            if (rumor.AboutId == null)
-                World.AddClaim(rumor.ClaimId, topic, rumor.Exaggeration);
-            else
-            {
-                World.AddClaim(rumor.ClaimId, topic, rumor.AboutId, rumor.Tone, rumor.Exaggeration);
+                World.SetImportance(person.Id, topic, Math.Min(person.TheftImportance, person.InnImportance));
+            if (rumor.AboutId != null)
                 SetFeelingsFor(rumor.AboutId);
-            }
+            rumor.AddTo(World, topic);
             SetSentence(rumor.ClaimId, rumor.Text);
-
             if (rumor.IsAccusation)
             {
-                // Like Halil in the story of the bread: whoever is accused knows better and says so when they hear it.
-                World.AddClaim(rumor.DenialId, topic, rumor.AboutId!, Tone.Good);
                 SetText(rumor.DenialId, "It is a lie when people say: " + rumor.Text);
-                SetContradiction(rumor.ClaimId, rumor.DenialId);
-                World.ShowProof(rumor.AboutId!, rumor.DenialId);
+                NoteContradiction(rumor.ClaimId, rumor.DenialId);
             }
         }
 

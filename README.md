@@ -198,7 +198,7 @@ This was one run with one model, so another model or another run gives other num
 dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
 ```
 
-**The rules.** `dotnet test` runs 1375 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
+**The rules.** `dotnet test` runs 1381 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
 **The engines.** A small scene was run in each of these, on Windows 11:
 
@@ -257,7 +257,7 @@ Open http://localhost:5210. The page starts in Turkish; the button EN switches t
 
 In *Senin fısıltın* (*Your whisper*), *Kendi lafın…* (*Your own words…*) opens a small card: what you tell, whom it is about, whether it is good or bad for them, and how hard it is to believe. Once you confirm it, the engine decides who believes it and who passes it on. The wording stays the same on the way. A villager you accuse says that it is a lie as soon as they hear it. You can tell one thing a day, and the villagers can be asked about it afterwards. It stays in the memory of the page and is gone when you start over.
 
-*Büyük köy* (*The big village*) is a village of a thousand people with names, tempers and families. Let one of three ready rumors loose, or make up your own about anybody, and watch for 40 days how far it gets. Press a dot or search for a name to see what somebody thinks and from whom they heard it. The village is made from a number, so the same number always gives the same village and the same story. Nobody can be talked to there, and nothing is sent to a model. The structure of the village is in `samples/Lafebe.Demo/BigVillage.cs`.
+*Büyük köy* (*The big village*) is a village of a thousand people with names, tempers and families. Let one of three ready rumors loose, or make up your own about anybody, and watch for 40 days how far it gets. Press a dot or search for a name to see what somebody thinks and from whom they heard it. Somebody who is accused says that it is a lie once they hear of it, and that spreads too. The village is made from a number, so the same number always gives the same village and the same story. Nobody can be talked to there, and nothing is sent to a model. The structure of the village is in `samples/Lafebe.Demo/BigVillage.cs`.
 
 To add a sentence for the villagers, open `samples/Lafebe.Demo/Lines/turkce.txt` or `english.txt`, write a new line under the heading that fits, and start the demo again. The languages do not need the same number of sentences, and no code has to be changed. A sentence can start with tags, such as `(kadın)` or `(old, hot-tempered)`; then only villagers whom all of them fit say it. Every sentence is used by some villager while there is room; the top of the file explains what happens when there is not. The file `koyluler.txt` in the same folder says who is a woman, old or a shepherd, and the temper comes from the numbers of the villager.
 

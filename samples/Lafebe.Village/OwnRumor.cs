@@ -62,6 +62,28 @@ namespace Lafebe.Village
         /// <summary>The id of the claim that this one is a lie.</summary>
         public string DenialId => DenialOf(ClaimId);
 
+        /// <summary>
+        /// Adds it to the engine, where nobody knows it yet. It matters a lot to the one it is about. Whoever is accused
+        /// knows better and says so when they hear it, like Halil in the story of the bread.
+        /// </summary>
+        /// <param name="world">The engine, with everybody in it.</param>
+        /// <param name="topic">A topic of its own, because it matters more to one person than to the others.</param>
+        public void AddTo(KnowledgeWorld world, string topic)
+        {
+            if (AboutId == null)
+            {
+                world.AddClaim(ClaimId, topic, Exaggeration);
+                return;
+            }
+            world.SetImportance(AboutId, topic, 100);
+            world.AddClaim(ClaimId, topic, AboutId, Tone, Exaggeration);
+            if (!IsAccusation)
+                return;
+            world.AddClaim(DenialId, topic, AboutId, Tone.Good);
+            world.AddContradiction(ClaimId, DenialId);
+            world.ShowProof(AboutId, DenialId);
+        }
+
         /// <summary>The id of the claim that a rumor of the visitor is a lie.</summary>
         public static string DenialOf(string claimId) => Denied + claimId.Substring(Said.Length);
 

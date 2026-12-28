@@ -21,6 +21,10 @@ public abstract class BigWording
 
     /// <summary>How far the rumor has come, for the eyes and for a screen reader.</summary>
     public abstract string Heard(int heard, int all);
+
+    /// <summary>What is known of the denial below the map.</summary>
+    public abstract string CannotDefend { get; }
+    public abstract string DenialReached(int people);
     public abstract string RumorTitle { get; }
     public abstract string Ready(RumorLevel level);
     public abstract string OwnRumor { get; }
@@ -40,7 +44,11 @@ public abstract class BigWording
     public abstract string NoTemper { get; }
     public abstract string TemperOf(Tag tag);
     public abstract string IsSubject { get; }
+    public abstract string HasNotHeardOfIt { get; }
+    public abstract string SaysAboutIt { get; }
     public abstract string HeardFrom { get; }
+    public abstract string DeniedBy { get; }
+    public abstract string AsLie { get; }
     public abstract string You { get; }
     public abstract string On(int day);
     public abstract string NotHeard { get; }
@@ -70,6 +78,8 @@ public abstract class BigWording
         public override string NewVillage => "Yeni köy";
         public override string VillageNumber(int seed) => $"Köy no: {seed}";
         public override string Heard(int heard, int all) => $"{all} kişiden {heard} kişi duydu";
+        public override string CannotDefend => "Hakkında konuşulan kişinin bundan henüz haberi yok";
+        public override string DenialReached(int people) => $"Hakkında konuşulan kişi “yalan” diyor, bunu {people} kişi duydu";
         public override string RumorTitle => "Yayılan laf";
         public override string Ready(RumorLevel level) => level switch
         {
@@ -92,7 +102,11 @@ public abstract class BigWording
         public override string NoTemper => "belirgin bir huyu yok";
         public override string TemperOf(Tag tag) => VillagerTags.Turkish[tag];
         public override string IsSubject => "Laf onun hakkında. Doğru mu, kendisi bilir.";
+        public override string HasNotHeardOfIt => "Laf onun hakkında ama henüz haberi yok.";
+        public override string SaysAboutIt => "Laf onun hakkında. Şöyle diyor:";
         public override string HeardFrom => "Kimden duydu";
+        public override string DeniedBy => "Yalan diyen";
+        public override string AsLie => "yalan diye duydu";
         public override string You => "senden";
         public override string On(int day) => day == 0 ? "ilk günden önce" : $"{day}. gün";
         public override string NotHeard => "Henüz duymadı";
@@ -137,6 +151,8 @@ public abstract class BigWording
         public override string NewVillage => "New village";
         public override string VillageNumber(int seed) => $"Village no. {seed}";
         public override string Heard(int heard, int all) => $"{heard} of {all} people have heard it";
+        public override string CannotDefend => "The one it is about does not know of it yet";
+        public override string DenialReached(int people) => $"The one it is about calls it a lie, and {people} people have heard that";
         public override string RumorTitle => "The rumor";
         public override string Ready(RumorLevel level) => level switch
         {
@@ -159,7 +175,11 @@ public abstract class BigWording
         public override string NoTemper => "nothing stands out";
         public override string TemperOf(Tag tag) => VillagerTags.English[tag];
         public override string IsSubject => "The rumor is about them. They know themselves whether it is true.";
+        public override string HasNotHeardOfIt => "The rumor is about them, but they do not know of it yet.";
+        public override string SaysAboutIt => "The rumor is about them. They say:";
         public override string HeardFrom => "Heard it from";
+        public override string DeniedBy => "Called a lie by";
+        public override string AsLie => "heard it as a lie";
         public override string You => "you";
         public override string On(int day) => day == 0 ? "before the first day" : $"day {day}";
         public override string NotHeard => "Has not heard it yet";
