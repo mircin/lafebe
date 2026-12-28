@@ -621,3 +621,4 @@ On kişilik köy, 150 deneme, son günün ortalaması (inanan / reddeden / haber
 | 6 / 35 | 0,1 / 7,6 / 0,3 | 4,5 / 0,0 / 2,6 | 1,0 / 6,5 / 0,5 |
 
 Üç hikâye de çalışıyor. Sır, 150 denemenin 120'sinde Asiye'ye dönüyor (eskiden hepsinde).
+- Karar (proje sahibi, 2026-12-28): 2/20 denendikten sonra sönme yumuşatılır, varsayılan 3/20 olur. Laflar daha az ölür, on kişilik köyün hikâyeleri eskisine yaklaşır.
