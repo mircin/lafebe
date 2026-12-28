@@ -557,3 +557,21 @@ Uygulanan savunma (iş 25):
 - Kişi lafı duymadan savunamaz. Muhtar 7 numaralı köyde 16. günde duyuyor, yalanlaması ertesi günden sonra yayılıyor.
 - 40. günde sayılar (inanıyor / inanmıyor / emin değil / umursamıyor): sıradan 899 / 0 / 81 / 19, şaşırtıcı 755 / 107 / 118 / 19, inanılmaz 5 / 926 / 49 / 19. Yalanlama sırasıyla 18, 69 ve 997 kişiye ulaşıyor: insanlar inandıkları lafın yalanlamasını pek yaymıyor.
 - Sayfa haritanın altında yalanlamanın kaç kişiye ulaştığını, kişi panelinde de kimin yalan dediğini ve günü yazar. Haritaya yeni çizgi eklenmedi.
+
+### 25. Laf söner
+Proje sahibinin kararları (2026-12-28):
+- Laf iki sebeple söner: eskiyince ve herkes bilince. Kişinin anlatma hevesi günler geçtikçe azalır; aynı lafı birkaç kişiden duyan "herkes biliyor zaten" deyip bırakır.
+- İlgi çeken laf uzun yaşar: konu kişi için önemliyse ve laf şaşırtıcıysa daha uzun anlatılır. Sıradan, umursanmayan laf çabuk ölür.
+- Kural her yerde çalışır; motorda kendiliğinden açıktır. On kişilik köyün hikâyeleri de değişir ve yeniden ölçülür.
+
+Bugün bir lafı bilen, bütün tanıdıklarına söyleyene kadar aynı istekle anlatır; bu yüzden 1000 kişilik köyde her laf herkese ulaşır.
+
+Deneme (geçici kopya, yalnız eskime, büyük köy, 10 tohum, 40 gün, laf hakkında olduğu kişi savunmasız): heves pencere günü içinde doğrusal azalıp bitince laf ya 1-9 kişide ölüyor ya da köyün çoğuna ulaşıyor. Pencere = temel gün x (önem + abartı) / 50 alınınca temel 2'de sıradan laf 10 denemede 3 kez erken öldü, ötekilerde 591-804 kişiye ulaştı; inanılmaz laf bir kez öldü, ötekilerde 973 ve üstüne ulaştı. Temel 6 ve üstünde sönme neredeyse görünmüyor.
+
+Aşağıdakiler Claude'un önerisidir:
+- Anlatma şansı, bugünkü şansın heves yüzdesiyle çarpımıdır. Heves lafın ilk duyulduğu günden başlayarak pencere içinde doğrusal azalır; lafı ilkinden sonra söyleyen her ayrı kişi hevesten sabit bir pay düşürür.
+- Pencerenin temel günü ve tekrar payı `EngineSettings` içinde ayardır; kapatılabilir.
+- Heves yalnız kendiliğinden anlatmayı etkiler. Soran olursa kişi lafı yine söyler; inanç, güven ve bildikleri değişmez.
+- Kendini savunan (laf onun hakkında) ve çıkarı için yalan söyleyen hevesini kaybetmez; bunlar dedikodu değil, kendi işidir.
+- Eski kayıt yüklenince kural kapalı gelir; yarım kalmış oyun eskisi gibi sürer.
+- Temel gün ve pay, bir hikâye güzel çıksın diye değil, "bazı laflar söner, ilgi çekeni yayılır" isteğine göre seçilir; seçenekler ölçülüp yazılır.
