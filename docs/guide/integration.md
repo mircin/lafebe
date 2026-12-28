@@ -70,6 +70,29 @@ Strength, level or charisma say what a character *can* do. The traits say how a 
 
 `StatConverter.ToPercent(value, min, max)` brings a whole number from your own range to 0-100. With `inverted: true` the lowest value gives 100. A value outside the range is an error, so a wrong range does not go unnoticed.
 
+With many characters, write the rules once and let the engine apply them (after 0.1.5). They stand in a text file of your game:
+
+```ini
+Stubbornness = willpower 1..20
+Anger = patience 1..20 reversed          # little patience means a lot of anger
+Honesty = karma -100..100
+
+class Thief: Dishonest, Quiet
+class Priest, Monk: Honest, Pride = 30
+faction Free Folk: Skeptical
+```
+
+A line with a range takes a trait from a stat. The other lines are for what is not a number. The first word is your own: class, job, faction, whatever your game has. Then ask for the traits of each character:
+
+- `StatSheet.Parse(text)` reads the rules. Do it once.
+- `sheet.TraitsOf(stats, groups)` gives the `Traits` for `AddPerson`. `stats` is a dictionary from the name of a stat to its number, `groups` one from a word such as "class" to a value such as "Thief".
+
+With a willpower of 14, a patience of 3 and a karma of -60, a thief of the Free Folk gets a stubbornness of 68, an anger of 89, an honesty of 20, a talkativeness of 25 and a skepticism of 75. The honesty comes from the karma: a stat counts more than a group, because it belongs to this one character. If two groups set the same trait, the line further down counts. What no rule speaks of is 50.
+
+A character needs every stat and every group the rules name; `Stats` and `Groups` list them. Something missing or outside its range is an error, so that a typing mistake does not make everybody average. For somebody without a faction, give any other word, such as "none". If your stats have a fraction, multiply them first: 0.35 on a scale from 0 to 1 becomes 35 on a scale from 0 to 100.
+
+The traits do not follow the stats by themselves. The engine asks for them once, in `AddPerson`.
+
 If you only have descriptions in words, your AI assistant can score them: see [Let an AI score your characters](#let-an-ai-score-your-characters).
 
 ## 3. Connect them

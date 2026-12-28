@@ -642,3 +642,11 @@ Büyük köyün hazır lafları 3/20 ile (sayfadaki köy, 999 kişi, 40. gün):
 - Dosya program açılırken bir kez `VillageData.SetTraits` ile verilir, çünkü hangi köylünün hangi cümleyi söylediği huya bağlıdır. Testler dosyadaki sayılara değil koddaki sayılara (`Koy.md`) bakar.
 - Karar (proje sahibi, 2026-12-28): İlişkiler de dosyadan okunur, sonra üçü birlikte 0.1.5 olur. `RelationshipSheet.Parse` kimin kiminle konuştuğunu, güveni, sevgiyi ve konunun önemini okur; demonun dosyası `wwwroot/relationships.txt`. Dosya bütün ilişkilerin yerine geçer, yazılmayan 50 olur.
 - Halil'in dürüst olduğuna baştaki inanç dosyada yoktur, hikâyenin kendisidir. Büyük köyün huyları ve ilişkileri köy numarasından gelir.
+
+## 27. Çeviri dosyası
+
+- Karar (proje sahibi, 2026-12-28): Oyununa bağlayan kişi kendi statlarını koda değil dosyaya yazılan kurallarla huya çevirir. Önce bu dosya, sonra onu hazırlatan site sayfası yapılır. 0.1.5'ten ayrı bir sürümle çıkar.
+- Karar (proje sahibi, 2026-12-28): Yeni ayar eklemek serbesttir, kullanıcıya ne işe yaradığı not düşülür.
+- `StatSheet.Parse` kuralları okur, `TraitsOf` bir karakterin huylarını verir. Stat gruptan (sınıf, meslek, lonca) önce gelir. İki grup aynı huyu verirse alttaki satır geçerlidir.
+- Eksik stat ya da aralık dışı sayı hatadır, yoksa bir yazım yanlışı herkesi sessizce ortalama yapar.
+- Güç, can ve seviye huya çevrilmez; rehberdeki tablo bunu söyler.

@@ -276,13 +276,17 @@ public class GuideTests
         foreach (Match link in Regex.Matches(Guide + Install + Readme, @"\]\(([^)]+)\)"))
         {
             string target = link.Groups[1].Value.Replace("https://github.com/mircin/lafebe/blob/main/", "").Replace("docs/guide/", "");
-            if (target.StartsWith('#'))
-                Assert.Contains(target[1..], Regex.Matches(Guide + Install + Readme, "^#+ (.*)$", RegexOptions.Multiline)
-                    .Select(title => title.Groups[1].Value.ToLowerInvariant().Replace(".", "").Replace("?", "").Replace(' ', '-')));
-            else if (target.StartsWith("https://"))
+            if (target.StartsWith("https://"))
                 continue;
-            else
-                Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "guide", target)), target);
+
+            string[] parts = target.Split('#');
+            string path = Path.Combine(AppContext.BaseDirectory, "guide", parts[0]);
+            Assert.True(parts[0] == "" || File.Exists(path), target);
+            if (parts.Length > 1)
+            {
+                Assert.Contains(parts[1], Regex.Matches(parts[0] == "" ? Guide + Install + Readme : Read(parts[0]), "^#+ (.*)$", RegexOptions.Multiline)
+                    .Select(title => title.Groups[1].Value.ToLowerInvariant().Replace(".", "").Replace("?", "").Replace(' ', '-')));
+            }
         }
     }
 
