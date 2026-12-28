@@ -91,6 +91,16 @@ world.SetTrust("mara", "greta", 35);
 
 Trust is how much a person believes the words of the other. Affection is how much they like them. They are separate: you can love somebody and not believe a word they say. If you set nothing, both are 50.
 
+This can also stand in a text file (after 0.1.4):
+
+```ini
+greta <-> tom: Trust = 60/90      # they talk; greta trusts tom 60, tom trusts greta 90
+greta -> finn: Enemy              # only what greta feels
+greta: horse = 80                 # how much a topic matters to her
+```
+
+`RelationshipSheet.Parse(text).ApplyTo(world)` does the rest, once everybody was added. If the names in the file are not your ids, go through `Talks`, `Feelings` and `Importance` yourself. [The file of the demo](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Demo/wwwroot/relationships.txt) explains the lines.
+
 | `AttitudePreset` | Trust | Affection |
 |---|---|---|
 | `Family` | 75 | 90 |

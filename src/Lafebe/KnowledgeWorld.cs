@@ -417,6 +417,8 @@ namespace Lafebe
             return person == other ? _settings.DefaultSelfAffection : _settings.DefaultAffection;
         }
 
+        internal bool Knows(string personId) => _people.ContainsKey(personId);
+
         private PersonState GetPerson(string personId)
         {
             return _people.TryGetValue(personId, out PersonState? person)

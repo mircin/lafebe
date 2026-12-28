@@ -11,7 +11,10 @@ var (traits, mistakeInTraits) = await EditableFile.Load(site, EditableFile.Trait
 // Before the sentences are handed out, because the temper decides who says which.
 if (traits != null)
     VillageData.SetTraits(traits);
-string[] mistakes = Wording.All.Select(words => words.MistakeInLines()).Append(mistakeInSettings).Append(mistakeInTraits).OfType<string>().Distinct().ToArray();
+var (relationships, mistakeInRelationships) = await EditableFile.Load(site, EditableFile.Relationships, EditableFile.ReadRelationships);
+if (relationships != null)
+    VillageData.SetRelationships(relationships.Talks, relationships.Feelings, relationships.Importance);
+string[] mistakes = Wording.All.Select(words => words.MistakeInLines()).Append(mistakeInSettings).Append(mistakeInTraits).Append(mistakeInRelationships).OfType<string>().Distinct().ToArray();
 if (mistakes.Length == 0)
 {
     builder.RootComponents.Add(typeof(App), "#app", ParameterView.FromDictionary(

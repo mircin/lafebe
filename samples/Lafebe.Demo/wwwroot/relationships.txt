@@ -1,0 +1,102 @@
+# Köylülerin ilişkileri
+#
+# Bir sayıyı değiştir, dosyayı kaydet, sayfayı yenile. Sayılar 0 ile 100 arasında olur, 50 ortadır.
+#
+#   Nazlı <-> Rüstem: Trust = 60/90      Birbirleriyle konuşurlar. Nazlı Rüstem'e 60, Rüstem Nazlı'ya 90 güvenir.
+#   Rüstem -> Halil: Affection = 10      Yalnız Rüstem'in hissettiği. Bu satır onları konuşturmaz.
+#   Halil: bread = 100, inn = 50         Konu Halil için ne kadar önemli.
+#
+#   Trust       Güven: onun sözüne ne kadar inanır
+#   Affection   Sevgi: onu ne kadar sever
+#   bread       ambardan çalınan ekmek
+#   inn         hanın geleceği
+#
+# Laf yalnız <-> ile bağlı kişiler arasında yayılır. O satırı silersen ikisi artık konuşmaz.
+# Yazmadığın güven, sevgi ve önem 50 olur (settings.txt içindeki DefaultTrust ve DefaultAffection değişmediyse).
+# Kendi lafını yayarsan, lafı edilen kişiyle konuşanlar onu güvendikleri kadar sever. Burada ona sevgisi yazılı olan
+# yazılanda kalır, Halil için bu kural işlemez.
+# Köylünün kendini tanıtan cümlesi bu dosyadan değişmez. Büyük köyün ilişkileri köy numarasından gelir.
+#
+# The relationships of the villagers
+#
+# Change a number, save the file, reload the page. Numbers go from 0 to 100, and 50 is the middle.
+#
+#   Nazli <-> Rustem: Trust = 60/90      They talk to each other. Nazli trusts Rustem 60, he trusts her 90.
+#   Rustem -> Halil: Affection = 10      Only what Rustem feels. This line does not make them talk.
+#   Halil: bread = 100, inn = 50         How much a topic matters to Halil.
+#
+# Trust is how much somebody believes the words of the other, affection how much they like them. The topics are bread, for
+# the bread stolen from the storehouse, and inn, for the future of the inn. Rumors only spread between people with <->; if
+# you delete such a line, the two no longer talk. Trust, affection and importance you leave out are 50, unless DefaultTrust
+# or DefaultAffection in settings.txt were changed. If you spread a rumor of your own, those who talk to the one it is
+# about like them as much as they trust them, unless their affection stands here. For Halil this does not count.
+# The sentence that introduces a villager does not change with this file. In the big village its number decides.
+
+
+# ===== Hazır tipler / Types =====
+#
+# Sayı yerine bunları da yazabilirsin, ikisi birlikte de olur. Sayı tipten, -> satırı <-> satırından önce gelir.
+# Yeni satır eklemek yerine aşağıdaki satırı değiştir, aynı iki kişi iki kez yazılamaz. Örneğin Rüstem <-> Halil satırını
+# Family yaparsan Rüstem -> Halil satırını da sil, yoksa sevgisi 10 kalır.
+# Use these instead of numbers or together with them. A number counts more than a type, and a line with -> more than one
+# with <->. Change the line below instead of adding one, the same two people cannot be there twice. If you make the line
+# Rustem <-> Halil Family, also delete the line Rustem -> Halil, or his affection stays 10.
+#
+#   Nazlı <-> Rüstem: Friend
+#   Rüstem -> Halil: Enemy, Trust = 15
+
+type Family: Trust = 75, Affection = 90         # aile
+type CloseFriend: Trust = 85, Affection = 80    # yakın dost
+type Friend: Trust = 70, Affection = 70         # dost
+type Acquaintance: Trust = 50, Affection = 50   # tanıdık
+type Rival: Trust = 30, Affection = 30          # rakip
+type Enemy: Trust = 10, Affection = 10          # düşman
+
+
+# ===== Kim kiminle konuşur, ne kadar güvenir / Who talks to whom and trusts them how much =====
+
+Nazlı <-> Rüstem: Trust = 60/90
+Nazlı <-> Asiye: Trust = 65/50
+Nazlı <-> Zeynep: Trust = 50/20
+Nazlı <-> Hatice: Trust = 80/35
+Rüstem <-> Halil: Trust = 15/35
+Rüstem <-> Asiye: Trust = 55/55
+Rüstem <-> Duran: Trust = 60/55
+Halil <-> Zeynep: Trust = 95/95
+Halil <-> İdris: Trust = 80/85
+Zeynep <-> İdris: Trust = 70/70
+Zeynep <-> Hatice: Trust = 80/70
+Asiye <-> Cemal: Trust = 65/50
+Asiye <-> Veli: Trust = 60/60
+Asiye <-> Duran: Trust = 50/50
+Asiye <-> İdris: Trust = 60/55
+Cemal <-> Hatice: Trust = 85/75
+Cemal <-> İdris: Trust = 65/65
+Veli <-> Hatice: Trust = 75/65
+
+
+# ===== Halil'i kim ne kadar sever / Who likes Halil how much =====
+
+Zeynep -> Halil: Affection = 100
+Rüstem -> Halil: Affection = 10
+Nazlı -> Halil: Affection = 45
+Cemal -> Halil: Affection = 25
+Duran -> Halil: Affection = 10
+Asiye -> Halil: Affection = 25
+İdris -> Halil: Affection = 85
+Veli -> Halil: Affection = 50
+Hatice -> Halil: Affection = 65
+
+
+# ===== Konular kimin için ne kadar önemli / What matters to whom =====
+
+Halil: bread = 100, inn = 50
+Zeynep: bread = 95, inn = 50
+Rüstem: bread = 75, inn = 50
+Nazlı: bread = 60, inn = 60
+Cemal: bread = 70, inn = 50
+Duran: bread = 90, inn = 50
+Asiye: bread = 65, inn = 100
+İdris: bread = 70, inn = 40
+Veli: bread = 10, inn = 10
+Hatice: bread = 50, inn = 70

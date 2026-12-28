@@ -48,6 +48,13 @@ namespace Lafebe.Village
                 World.SetTrust(tie.FirstId, tie.SecondId, tie.FirstTrustsSecond);
                 World.SetTrust(tie.SecondId, tie.FirstId, tie.SecondTrustsFirst);
             }
+            foreach (VillageFeeling feeling in VillageData.Feelings)
+            {
+                if (feeling.Trust is int trust)
+                    World.SetTrust(feeling.FromId, feeling.ToId, trust);
+                if (feeling.Affection is int affection)
+                    World.SetAffection(feeling.FromId, feeling.ToId, affection);
+            }
         }
 
         /// <summary>The engine with the current state of the village.</summary>
@@ -242,7 +249,7 @@ namespace Lafebe.Village
         }
 
         /// <summary>
-        /// The village data say only how people feel about Halil. Whoever talks to somebody else likes them as much as they
+        /// The village data mostly say only how people feel about Halil. Whoever talks to somebody else likes them as much as they
         /// trust them. Feelings that a story has already changed stay as they are.
         /// </summary>
         private void SetFeelingsFor(string aboutId)
@@ -252,7 +259,8 @@ namespace Lafebe.Village
             foreach (VillageTie tie in VillageData.Ties)
             {
                 string? person = tie.FirstId == aboutId ? tie.SecondId : tie.SecondId == aboutId ? tie.FirstId : null;
-                if (person != null && World.GetAffection(person, aboutId) == Neutral)
+                if (person != null && !VillageData.Feelings.Any(one => one.FromId == person && one.ToId == aboutId && one.Affection != null)
+                    && World.GetAffection(person, aboutId) == Neutral)
                     World.SetAffection(person, aboutId, World.GetTrust(person, aboutId));
             }
         }
