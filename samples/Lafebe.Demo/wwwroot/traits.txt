@@ -1,0 +1,64 @@
+# Köylülerin huyları
+#
+# Bir sayıyı değiştir, dosyayı kaydet, sayfayı yenile. Sayılar 0 ile 100 arasında olur, 50 ortadır.
+# Sayı yerine aşağıdaki tipleri de yazabilirsin, ikisi birlikte de olur:
+#
+#     Veli: Quiet, Calm, Pride = 15
+#
+# Köylünün kendi sayısı tipinkinden önce gelir. Aşağıda herkesin altı sayısı da yazılı, bu yüzden bir tipi kullanmak
+# için o özelliğin sayısını köylünün satırından sil. Yazmadığın özellik 50 olur. Satırını sildiğin köylü ilk huyunda kalır.
+# Bu dosya hikâyelerdeki on köylü içindir. Büyük köyün bin kişisinin huyu köy numarasından gelir.
+#
+#   Skepticism     Şüphecilik: yüksekse sözle zor ikna olur
+#   Stubbornness   İnatçılık: yüksekse eski inancını bırakmaz
+#   Anger          Öfke: yüksekse sinirli konuşur
+#   Talkativeness  Konuşkanlık: yüksekse duyduğunu anlatır, sır tutamaz
+#   Pride          Gurur: yüksekse ve dürüst değilse, yaydığı lafın yanlış çıktığını söylemez
+#   Honesty        Dürüstlük: düşükse sebebi olunca yalan söyler
+#
+# The traits of the villagers
+#
+# Change a number, save the file, reload the page. Numbers go from 0 to 100, and 50 is the middle.
+# You can also give somebody types from below, alone or together with numbers. A number of the villager counts more than
+# their type. All six numbers of everybody are written below, so to use a type, delete that number from the line of the
+# villager. What you leave out is 50. A villager whose line you delete stays as they were.
+# This file is for the ten villagers of the stories. In the big village the number of the village decides.
+#
+#   Skepticism     high: words hardly convince them
+#   Stubbornness   high: they hold on to an old belief
+#   Anger          high: they sound hot-tempered
+#   Talkativeness  high: they pass on what they hear and cannot keep a secret
+#   Pride          high, and not honest: they do not admit that the rumor they spread was wrong
+#   Honesty        low: they lie when there is a reason
+
+
+# ===== Hazır tipler / Types =====
+#
+# Kendi tipini de ekleyebilirsin / You can add your own:  type Grump: Anger = 80, Pride = 70
+
+type Skeptical: Skepticism = 75      # şüpheci
+type Gullible: Skepticism = 25       # saf
+type Stubborn: Stubbornness = 75     # inatçı
+type OpenMinded: Stubbornness = 25   # fikri kolay değişen
+type HotTempered: Anger = 75         # sinirli
+type Calm: Anger = 25                # sakin
+type Gossip: Talkativeness = 75      # dedikoducu
+type Quiet: Talkativeness = 25       # sessiz
+type Proud: Pride = 75               # gururlu
+type Humble: Pride = 25              # alçakgönüllü
+type Honest: Honesty = 75            # dürüst
+type Dishonest: Honesty = 25         # yalancı
+
+
+# ===== Köylüler / Villagers =====
+
+Halil: Skepticism = 40, Stubbornness = 40, Anger = 35, Talkativeness = 30, Pride = 45, Honesty = 75
+Zeynep: Skepticism = 60, Stubbornness = 80, Anger = 85, Talkativeness = 50, Pride = 60, Honesty = 65
+Rüstem: Skepticism = 25, Stubbornness = 65, Anger = 60, Talkativeness = 70, Pride = 90, Honesty = 30
+Nazlı: Skepticism = 20, Stubbornness = 20, Anger = 30, Talkativeness = 95, Pride = 40, Honesty = 30
+Cemal: Skepticism = 85, Stubbornness = 50, Anger = 25, Talkativeness = 20, Pride = 65, Honesty = 85
+Duran: Skepticism = 50, Stubbornness = 50, Anger = 40, Talkativeness = 35, Pride = 50, Honesty = 15
+Asiye: Skepticism = 45, Stubbornness = 35, Anger = 30, Talkativeness = 75, Pride = 35, Honesty = 55
+İdris: Skepticism = 65, Stubbornness = 70, Anger = 55, Talkativeness = 25, Pride = 50, Honesty = 80
+Veli: Skepticism = 50, Stubbornness = 30, Anger = 10, Talkativeness = 15, Pride = 15, Honesty = 60
+Hatice: Skepticism = 70, Stubbornness = 45, Anger = 15, Talkativeness = 40, Pride = 20, Honesty = 90

@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Lafebe.Village
 {
     /// <summary>
     /// The people of the village and their ties. The numbers are those of docs/dev/Koy.md; a test keeps the two equal.
+    /// Only <see cref="SetTraits"/> changes them.
     /// </summary>
     public static class VillageData
     {
@@ -47,7 +49,7 @@ namespace Lafebe.Village
         // The descriptions leave out what can change during a story (whom they trust) and what they may not know yet
         // (that Halil is being accused).
         /// <summary>Everyone who lives in the village.</summary>
-        public static IReadOnlyList<Villager> People { get; } = Array.AsReadOnly(new[]
+        public static IReadOnlyList<Villager> People { get; private set; } = Array.AsReadOnly(new[]
         {
             new Villager(Halil, "Halil", "You are the village baker.",
                 skepticism: 40, stubbornness: 40, anger: 35, talkativeness: 30, pride: 45, honesty: 75,
@@ -85,6 +87,14 @@ namespace Lafebe.Village
                 skepticism: 70, stubbornness: 45, anger: 15, talkativeness: 40, pride: 20, honesty: 90,
                 beliefInHalil: 65, affectionForHalil: 65, theftImportance: 50, innImportance: 70)
         });
+
+        /// <summary>
+        /// Gives villagers other traits, for the whole program. Call it before anything else uses the village: a story that
+        /// has begun and sentences that were handed out keep to the old ones.
+        /// </summary>
+        /// <param name="traits">The new traits by id. Who is not in there stays as they are.</param>
+        public static void SetTraits(IReadOnlyDictionary<string, Traits> traits) =>
+            People = Array.AsReadOnly(People.Select(person => traits.TryGetValue(person.Id, out Traits? own) ? person.With(own) : person).ToArray());
 
         /// <summary>Everyone who talks to each other; the others do not.</summary>
         public static IReadOnlyList<VillageTie> Ties { get; } = Array.AsReadOnly(new[]

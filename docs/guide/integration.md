@@ -49,6 +49,8 @@ world.AddPerson("finn", finn);
 world.AddPerson("player");
 ```
 
+You can also keep everybody in one text file (after 0.1.4). `TraitSheet.Parse(text)` reads lines such as "Greta: Dishonest, Pride = 80". A line such as "type Grump: Anger = 80, Pride = 70" adds a characteristic of your own. For every name in `sheet.Names`, `sheet[name]` gives you the traits for `AddPerson`. A wrong line gives a `FormatException` that says which one it is and why. [The file of the demo](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Demo/wwwroot/traits.txt) shows how it looks.
+
 The player is a person too, so that people can hear something from them.
 
 **Careful:** if you connect the player with `AddRelationship` in the next step, the engine also speaks for the player and tells others what the player heard. So leave the player out. If you want people to come to the player with news, connect them and set the player's `Talkativeness` to 0.
