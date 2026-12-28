@@ -651,3 +651,4 @@ Büyük köyün hazır lafları 3/20 ile (sayfadaki köy, 999 kişi, 40. gün):
 - Eksik stat ya da aralık dışı sayı hatadır, yoksa bir yazım yanlışı herkesi sessizce ortalama yapar. Kuralı olmayan sınıf hata değildir; `ValuesOf` oyunun kendi sınıflarıyla karşılaştırması içindir. Büyük/küçük harf önemsizdir.
 - Bir karakter her grupta tek değer alır. İki loncaya birden üye olmak istenirse yeni bir `TraitsOf` eklenir.
 - Güç, can ve seviye huya çevrilmez; rehberdeki tablo bunu söyler.
+- Karar (proje sahibi, 2026-12-28): Karakterin huyu oyun sırasında değişebilir (`GetTraits`, `SetTraits`). Motor her kararda o anki huya bakar; var olan inanç, güven ve sevgi değişmez.

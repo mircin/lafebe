@@ -215,7 +215,7 @@ namespace Lafebe
         }
 
         public string Id { get; }
-        public Traits Traits { get; }
+        public Traits Traits { get; set; }
 
         /// <summary>For character texts; null until the game gives one.</summary>
         public string? Name { get; set; }

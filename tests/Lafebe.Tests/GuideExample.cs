@@ -32,6 +32,10 @@ public static class GuideExample
         var groups = new Dictionary<string, string> { ["class"] = "Thief" };
         world.AddPerson("wren", rules.TraitsOf(stats, groups));
 
+        // Later in the game Wren has become patient.
+        stats["patience"] = 18;
+        world.SetTraits("wren", rules.TraitsOf(stats, groups));
+
         // Who regularly talks to whom. This works in both directions.
         world.AddRelationship("tom", "greta");
         world.AddRelationship("tom", "mara");

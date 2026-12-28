@@ -43,6 +43,27 @@ namespace Lafebe
         }
 
         /// <summary>
+        /// The traits of a person right now. It is a copy: to change them, give it back to <see cref="SetTraits"/>.
+        /// </summary>
+        public Traits GetTraits(string personId)
+        {
+            return GetPerson(personId).Traits.Copy();
+        }
+
+        /// <summary>
+        /// Gives a person other traits, for example when a stat of your game has changed. Traits are copied. From now on the
+        /// person hears, tells, lies and defends according to them, and also answers so when asked about older claims. What
+        /// they believe, whom they trust and like and what they have already said stays as it is. Only whether they reject a
+        /// far-fetched claim or are undecided about it follows their skepticism of the moment.
+        /// </summary>
+        public void SetTraits(string personId, Traits traits)
+        {
+            if (traits == null)
+                throw new ArgumentNullException(nameof(traits));
+            GetPerson(personId).Traits = traits.Copy();
+        }
+
+        /// <summary>
         /// Adds a claim about nobody in particular. It may be true or false; the engine does not know.
         /// </summary>
         /// <param name="claimId">Unique id of the claim.</param>
