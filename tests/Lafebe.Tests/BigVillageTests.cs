@@ -178,15 +178,113 @@ public class BigVillageTests
         Assert.True(heard > 900);
     }
 
-    [Fact]
-    public void Nobody_hears_from_the_accused_what_is_said_about_them()
+    // Whoever is accused
+    [Theory]
+    [InlineData(RumorLevel.Ordinary, 899, 0, 81, 19)]
+    [InlineData(RumorLevel.Surprising, 755, 107, 118, 19)]
+    [InlineData(RumorLevel.Unbelievable, 5, 926, 49, 19)]
+    public void The_headman_defends_themselves_and_these_are_the_numbers(RumorLevel level, int believes, int disbelieves, int undecided, int indifferent)
     {
         var player = new BigPlayer(Village);
-        foreach (int subject in Enumerable.Range(0, BigVillage.Size).OrderByDescending(person => Village.Acquaintances(person).Count).Take(5))
+        player.Start(BigRumor.OfReady(level));
+        Played(BigPlayer.Length, player);
+        Assert.Equal((believes, disbelieves, undecided, indifferent),
+            (player.Count(Stance.Believes), player.Count(Stance.Disbelieves), player.Count(Stance.Undecided), player.Count(Stance.Indifferent)));
+    }
+
+    [Fact]
+    public void Nobody_can_defend_themselves_before_they_have_heard_it()
+    {
+        var player = new BigPlayer(Village);
+        int defended = 0;
+        foreach (int subject in Enumerable.Range(0, BigVillage.Size).OrderByDescending(person => Village.Acquaintances(person).Count).Take(5).Append(BigVillage.Headman))
         {
             player.Start(new BigRumor(null, "Bir laf", subject, Tone.Bad, 40));
-            Played(20, player);
-            Assert.DoesNotContain(Village.People, person => player.HeardBy(person.Index)?.From == subject);
+            Assert.False(player.Today.Defends);
+            while (player.Day < 25)
+            {
+                player.NextDay();
+                FirstHearing? heard = player.HeardBy(subject);
+                Assert.Equal(heard != null, player.Today.Defends);
+                // On the very day they have told nobody yet.
+                if (heard == null || heard.Value.Day == player.Day)
+                    Assert.Equal(0, player.DenialReached);
+            }
+            Assert.False(player.HeardBy(subject)!.Value.AsLie);
+            defended += player.DenialReached > 0 ? 1 : 0;
+
+            foreach (int person in Enumerable.Range(0, BigVillage.Size))
+            {
+                // What the accused say about it themselves is only that it is a lie.
+                if (player.HeardBy(person) is { } first && first.From == subject)
+                    Assert.True(first.AsLie);
+                if (player.DenialHeardBy(person) is not FirstHearing denial)
+                    continue;
+                int from = Assert.IsType<int>(denial.From);
+                Assert.Contains(from, Village.Acquaintances(person));
+                Assert.True((from == subject ? player.HeardBy(from) : player.DenialHeardBy(from))!.Value.Day < denial.Day);
+                Assert.True(player.HeardBy(person)!.Value.Day <= denial.Day);
+            }
+        }
+        Assert.True(defended >= 4, defended.ToString());
+    }
+
+    [Fact]
+    public void Going_back_takes_the_denial_back_too()
+    {
+        BigPlayer player = Played(BigPlayer.Length);
+        int reached = player.DenialReached, day = player.HeardBy(BigVillage.Headman)!.Value.Day;
+        Assert.True(reached > 0);
+        player.GoTo(day);
+        Assert.Equal((true, 0), (player.Today.Defends, player.DenialReached));
+        player.GoTo(day - 1);
+        Assert.Equal((false, 0), (player.Today.Defends, player.DenialReached));
+        player.GoTo(BigPlayer.Length);
+        Assert.Equal(reached, player.DenialReached);
+    }
+
+    [Fact]
+    public async Task Nobody_answers_praise()
+    {
+        var player = new BigPlayer(Village);
+        player.Start(new BigRumor(null, "Bir laf", BigVillage.Headman, Tone.Good, 0));
+        Played(BigPlayer.Length, player);
+        Assert.Equal((false, 0), (player.Today.Defends, player.DenialReached));
+        string page = await Render(player, Turkish);
+        Assert.Contains(BigWording.Turkish.IsSubject, page);
+        Assert.DoesNotContain(BigWording.Turkish.CannotDefend, page);
+        Assert.DoesNotContain("“yalan”", page);
+    }
+
+    [Fact]
+    public async Task The_page_shows_why_people_stop_believing()
+    {
+        var player = new BigPlayer(Village);
+        player.Start(BigRumor.OfReady(RumorLevel.Unbelievable));
+        foreach (Wording words in FixedWording.All)
+        {
+            BigWording big = BigWording.Of(words);
+            await player.GoTo(0);
+            player.Select(BigVillage.Headman);
+            string page = await Render(player, words);
+            Assert.Contains(big.CannotDefend, page);
+            Assert.Contains(big.HasNotHeardOfIt, page);
+
+            Played(30, player);
+            page = await Render(player, words);
+            Assert.Contains(big.DenialReached(player.DenialReached), page);
+            Assert.Contains(words.Deny(big.Ready(RumorLevel.Unbelievable)), page);
+            Assert.DoesNotContain(big.HasNotHeardOfIt, page);
+
+            int person = Village.People.First(one => player.HeardBy(one.Index) is { AsLie: false } && one.Index != BigVillage.Headman
+                && player.DenialHeardBy(one.Index) != null).Index;
+            FirstHearing denial = player.DenialHeardBy(person)!.Value;
+            player.Select(person);
+            page = await Render(player, words);
+            string row = page[page.IndexOf(big.DeniedBy)..];
+            row = row[..row.IndexOf("</dd>")];
+            Assert.Contains(Village.NameOf(denial.From!.Value), row);
+            Assert.Contains(big.On(denial.Day), row);
         }
     }
 

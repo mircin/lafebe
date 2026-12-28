@@ -25,6 +25,10 @@ else
                 <span class="day">@Words.Day(player.Day)</span>
             </div>
             <p class="heard">@Heard</p>
+            @if (Denial != null)
+            {
+                <p class="heard denial">@Denial</p>
+            }
             <ul class="key counts" aria-label="@Words.KeyLabel">
                 @foreach (Stance stance in Wording.Stances.Reverse())
                 {
@@ -33,7 +37,7 @@ else
                 <li><span class="stroke rumor"></span>@Big.HeardThatDay</li>
             </ul>
             @* Only while the days stand still, or a screen reader would never stop talking. *@
-            <p class="unseen" role="status">@(player.Target == null ? $"{Words.Day(player.Day)}. {Heard}." : "")</p>
+            <p class="unseen" role="status">@(player.Target == null ? $"{Words.Day(player.Day)}. {Heard}. {Denial}" : "")</p>
         </section>
 
         <section class="events" aria-label="@Big.RumorTitle">
@@ -75,7 +79,14 @@ else
                 <p>@Big.About(person.IsWoman, person.Age, person.Neighbourhood + 1)</p>
                 @if (person.Index == player.Rumor.Subject)
                 {
-                    <p class="stance">@Big.IsSubject</p>
+                    @if (player.Today.Defends)
+                    {
+                        <p class="stance says"><span>@Big.SaysAboutIt</span> <q>@Words.Deny(RumorText)</q></p>
+                    }
+                    else
+                    {
+                        <p class="stance">@(player.Rumor.Tone == Tone.Bad ? Big.HasNotHeardOfIt : Big.IsSubject)</p>
+                    }
                 }
                 else
                 {
@@ -92,13 +103,19 @@ else
                         }
                         else if (first.From is int from)
                         {
-                            <button class="link" @onclick="() => Choose(from)">@village.NameOf(from)</button><text>, @Big.On(first.Day)</text>
+                            <button class="link" @onclick="() => Choose(from)">@village.NameOf(from)</button><text>, @Big.On(first.Day)@(first.AsLie ? $", {Big.AsLie}" : "")</text>
                         }
                         else
                         {
                             <text>@Big.You, @Big.On(first.Day)</text>
                         }
                     </dd>
+                    @* Not again for somebody who heard it as a lie from the start, nor for the one who says so themselves. *@
+                    @if (person.Index != player.Rumor.Subject && player.HeardBy(person.Index) is { AsLie: false } && player.DenialHeardBy(person.Index) is { From: int defender } denial)
+                    {
+                        <dt>@Big.DeniedBy</dt>
+                        <dd><button class="link" @onclick="() => Choose(defender)">@village.NameOf(defender)</button><text>, @Big.On(denial.Day)</text></dd>
+                    }
                     <dt>@Big.Acquaintances</dt>
                     <dd>@Big.Believing(player.BelieversAround(person.Index), village.Acquaintances(person.Index).Count)</dd>
                 </dl>
@@ -159,6 +176,10 @@ else
     private string RumorText => Player!.Rumor.Ready is RumorLevel level ? Big.Ready(level) : Player.Rumor.Text;
 
     private string Heard => Big.Heard(BigVillage.Size - 1 - Player!.Count(Stance.Unaware), BigVillage.Size - 1);
+
+    // Nobody has to defend themselves against praise.
+    private string? Denial => Player!.Rumor.Tone != Tone.Bad ? null
+        : Player.Today.Defends ? Big.DenialReached(Player.DenialReached) : Big.CannotDefend;
 
     private int Shown => Player!.IsPlaying ? Player.Day : Player.Target ?? Player.Day;
 

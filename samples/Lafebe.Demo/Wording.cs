@@ -108,6 +108,9 @@ public abstract class Wording
     public string Sentence(string claimId) => !OwnRumor.TryRead(claimId, out string text, out _, out bool isDenial) ? StorySentence(claimId)
         : isDenial ? IsALie(WithoutStop(text)) : text;
 
+    /// <summary>What somebody says who calls a rumor a lie.</summary>
+    public string Deny(string rumor) => IsALie(WithoutStop(rumor));
+
     protected abstract string StorySentence(string claimId);
 
     /// <summary>Says that people say something and that it is a lie. The page puts it into double quotation marks.</summary>

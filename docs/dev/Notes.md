@@ -546,8 +546,14 @@ Aşağıdakiler Claude'un önerisidir:
 Uygulanan (iş 24, kararlar Claude'un önerisidir):
 - Köy `BigVillage.cs`, adlar ve aileler `BigVillageNames.cs`, günler `BigPlayer.cs`, sayfa `BigVillageView.razor`, sözler `BigWording.cs`, çizim `wwwroot/village.js` içinde. Köyün yapısı denemeyle birebir aynıdır; test aynı kurulumda aynı 906, 769 ve 301 sayısını arar.
 - Demoda sayılar biraz farklıdır, çünkü lafı bir komşu değil ziyaretçi söyler.
-- Hakkında laf çıkan kişi sayılara girmez ve ne düşündüğü yazılmaz, çünkü doğrusunu kendisi bilir. On kişilik köydeki gibi "yalan" diye karşı çıkması denendi: inanılmaz lafa inananlar 301'den 5'e, şaşırtıcı lafa inananlar 790'dan 755'e indi. Büyük köyde bu kural yoktur; eklensin mi, proje sahibinin kararıdır.
+- Hakkında laf çıkan kişi sayılara girmez, çünkü doğrusunu kendisi bilir.
 - Adlar hane lakabıyla ayrılır ("Kara Demircinin Halil"); 1000 adın hepsi farklıdır ve İngilizce sayfada aynıdır. Haneler anne baba ve çocuk, yanlarında büyükanne ya da büyükbaba, ya da yaşlı çift ile evli çocuklarıdır.
 - Lafı ilk duyan kişi hazır gelir, kişi panelinden değiştirilebilir. Laf ya da ilk duyan değişince günler baştan başlar.
 - Günler gerektikçe tek tek hesaplanır ve saklanır. Haritada her düşüncenin ayrı işareti vardır, bilgilerin hepsi yazıyla da okunur.
 - Karar (proje sahibi, 2026-12-28): hakkında kötü laf çıkan kişi büyük köyde de kendini savunur. "Yalan" der ve yalanlaması da yayılır, on kişilik köydeki kuralla aynı. İyi lafta savunma yoktur.
+
+Uygulanan savunma (iş 25):
+- Kural tek yerdedir: `OwnRumor.AddTo` lafı, yalanlamasını ve aralarındaki çelişkiyi motora ekler. İki köy de onu kullanır.
+- Kişi lafı duymadan savunamaz. Muhtar 7 numaralı köyde 16. günde duyuyor, yalanlaması ertesi günden sonra yayılıyor.
+- 40. günde sayılar (inanıyor / inanmıyor / emin değil / umursamıyor): sıradan 899 / 0 / 81 / 19, şaşırtıcı 755 / 107 / 118 / 19, inanılmaz 5 / 926 / 49 / 19. Yalanlama sırasıyla 18, 69 ve 997 kişiye ulaşıyor: insanlar inandıkları lafın yalanlamasını pek yaymıyor.
+- Sayfa haritanın altında yalanlamanın kaç kişiye ulaştığını, kişi panelinde de kimin yalan dediğini ve günü yazar. Haritaya yeni çizgi eklenmedi.
