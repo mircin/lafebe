@@ -202,6 +202,29 @@ dotnet run -c Release --project samples/Lafebe.Leaks -- qwen3.5:4b
 
 **The rules.** `dotnet test` runs 1429 tests of how characters believe, spread, defend, lie and keep secrets. The code on this page and in the integration guide is part of them.
 
+**A village of a thousand.** The [demo](#try-the-demo) has a village of 1,000 people with their own tempers, families and acquaintances. One of them is told that the headman flies to town through the air. These are three days from that village:
+
+| Day 12 | Day 25 | Day 40 |
+|:---:|:---:|:---:|
+| ![Map on day 12: about a third of the village has heard it, most of them do not believe it](https://raw.githubusercontent.com/mircin/lafebe/main/docs/images/big-village-day-12.png) | ![Map on day 25: everybody has heard it, blue dots of believers are spread over the whole village](https://raw.githubusercontent.com/mircin/lafebe/main/docs/images/big-village-day-25.png) | ![Map on day 40: hardly any believers are left](https://raw.githubusercontent.com/mircin/lafebe/main/docs/images/big-village-day-40.png) |
+| 360 have heard it, 38 believe it | 997 have heard it, 214 believe it | 997 have heard it, 46 believe it |
+
+Every mark is a person: a blue dot believes it, a green cross does not, a gray ring has not heard it. An orange line shows who told somebody for the first time that day. The headman hears of it on day 18 and says that it is a lie. By day 25 that has reached 68 people, by day 40 it has reached 873, and most of the believers change their minds.
+
+A lie that sounds ordinary is much harder to get rid of:
+
+![Line chart of believers over 40 days: the ordinary rumor ends at 811, the surprising one at 706, the unbelievable one rises to 214 on day 25 and falls to 46](https://raw.githubusercontent.com/mircin/lafebe/main/docs/images/believers.png)
+
+| Rumor about the headman | Have heard it | Believe it | Have heard the denial |
+|---|---:|---:|---:|
+| Pockets the village money (ordinary) | 988 | 811 | 20 |
+| Casts spells at night (surprising) | 995 | 706 | 53 |
+| Flies to town through the air (unbelievable) | 997 | 46 | 873 |
+
+People who believe a rumor do not pass on the denial, so it only gets through where many doubt the rumor anyway.
+
+This is one village, no. 7, after 40 days; the headman is not counted. In 100 villages made the same way (no. 1 to 100), the ordinary rumor died before it reached 10 people in 7, the surprising and the unbelievable one in 2 each. Whenever a rumor got further than that, it reached more than 950 people: with these settings there is no rumor that stops halfway. It shows how the rules behave. It does not show that real people behave like this.
+
 **The engines.** A small scene was run in each of these, on Windows 11:
 
 | Where | Result |
@@ -258,6 +281,8 @@ dotnet run --project samples/Lafebe.Demo
 Open http://localhost:5210. The page starts in Turkish; the button EN switches to English.
 
 In *Senin fısıltın* (*Your whisper*), *Kendi lafın…* (*Your own words…*) opens a small card: what you tell, whom it is about, whether it is good or bad for them, and how hard it is to believe. Once you confirm it, the engine decides who believes it and who passes it on. The wording stays the same on the way. A villager you accuse says that it is a lie as soon as they hear it. You can tell one thing a day, and the villagers can be asked about it afterwards. It stays in the memory of the page and is gone when you start over.
+
+![The big village in the demo: the rumors on the left, the map with the days below it, and one villager on the right](https://raw.githubusercontent.com/mircin/lafebe/main/docs/images/big-village.png)
 
 *Büyük köy* (*The big village*) is a village of a thousand people with names, tempers and families. Let one of three ready rumors loose, or make up your own about anybody, and watch for 40 days how far it gets. An ordinary rumor sometimes dies out after a few people, one that catches the interest seldom does, and the page says when it has happened. Press a dot or search for a name to see what somebody thinks and from whom they heard it. Somebody who is accused says that it is a lie once they hear of it, and that spreads too. The village is made from a number, so the same number always gives the same village and the same story. Nobody can be talked to there, and nothing is sent to a model. The structure of the village is in `samples/Lafebe.Demo/BigVillage.cs`.
 

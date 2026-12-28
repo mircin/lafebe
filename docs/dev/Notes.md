@@ -631,3 +631,4 @@ Büyük köyün hazır lafları 3/20 ile (sayfadaki köy, 999 kişi, 40. gün):
 | İnanılmaz | 997 | 46 | 873 |
 
 - Karar (proje sahibi, 2026-12-28): 2/20 denendikten sonra sönme yumuşatılır, varsayılan 3/20 olur. Laflar daha az ölür, on kişilik köyün hikâyeleri eskisine yaklaşır.
+- README'deki haritalar ve grafik (`docs/images`) 7 numaralı köyün 3/20 ayarındaki hâlidir. Yayılma ya da inanma kuralı değişirse görseller ve yanlarındaki sayılar yeniden üretilmelidir; `BigVillageTests` 40. gün sayılarını tutar.
