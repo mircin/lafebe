@@ -563,7 +563,7 @@ public class DemoTests
     [Fact]
     public async Task The_proof_is_listed_after_what_was_said_that_day()
     {
-        var player = Played(StoryKind.Slander, SlanderStory.ProofDay, run: 35);
+        var player = Played(StoryKind.Slander, SlanderStory.ProofDay, run: 6);
         string page = await Render(player.Today);
 
         int told = page.LastIndexOf("Rustem told ");

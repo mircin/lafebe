@@ -181,9 +181,9 @@ public class BigVillageTests
 
     // Whoever is accused
     [Theory]
-    [InlineData(RumorLevel.Ordinary, 700, 0, 225, 18)]
-    [InlineData(RumorLevel.Surprising, 610, 171, 189, 18)]
-    [InlineData(RumorLevel.Unbelievable, 173, 773, 21, 18)]
+    [InlineData(RumorLevel.Ordinary, 811, 3, 155, 19)]
+    [InlineData(RumorLevel.Surprising, 706, 129, 141, 19)]
+    [InlineData(RumorLevel.Unbelievable, 46, 895, 37, 19)]
     public void The_headman_defends_themselves_and_these_are_the_numbers(RumorLevel level, int believes, int disbelieves, int undecided, int indifferent)
     {
         var player = new BigPlayer(Village);

@@ -31,7 +31,7 @@ namespace Lafebe
         private int _defaultSelfAffection = 100;
         private int _defaultImportance = 50;
         private int _rejectAt = 100;
-        private int _eagernessDays = 2;
+        private int _eagernessDays = 3;
         private int _eagernessDropPerTeller = 20;
 
         /// <summary>Impact of a claim told by a fully trusted person to someone with no skepticism.</summary>
