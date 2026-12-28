@@ -44,3 +44,4 @@
 - 2026-12-28: İş 27, sönmenin varsayılanı 2/20 yerine 3/20 oldu (`EngineSettings.EagernessDays`); kural değişmedi. Demo 954 numaralı tohumla açılır. Köy ve büyük köy yeniden ölçüldü (`Koy.md`, `Notes.md` §25).
 - 2026-12-28: Sürüm 0.1.4: laf söner, `MightTalk`. README'ye büyük köyün haritaları ve grafiği kondu.
 - 2026-12-28: Sürüm 0.1.5: ayarlar, huylar ve ilişkiler metin dosyasından okunur.
+- 2026-12-28: Dosya okuma (`EngineSettings.Parse`, `TraitSheet`, `RelationshipSheet`, `StatSheet`) ve `SetTraits` Unity 6000.6'da denendi. 20 günlük köyün çıktısı, kaydı ve hata mesajları Windows (Mono) ve web (IL2CPP) oyununda .NET 10 ile harfi harfine aynı; Türkçe kültür ayarıyla da.
