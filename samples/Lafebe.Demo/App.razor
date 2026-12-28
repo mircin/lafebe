@@ -6,8 +6,9 @@
     <nav aria-label="@_words.StoryLabel">
         @foreach (StoryKind kind in Enum.GetValues<StoryKind>())
         {
-            <button aria-pressed="@Pressed(kind == _player.Kind)" @onclick="() => _player.Choose(kind)">@_words.Title(kind)</button>
+            <button aria-pressed="@Pressed(!_showsBig && kind == _player.Kind)" @onclick="() => ShowStory(kind)">@_words.Title(kind)</button>
         }
+        <button aria-pressed="@Pressed(_showsBig)" @onclick="ShowBigVillage">@BigWording.Of(_words).Title</button>
     </nav>
     <div class="languages" role="group" aria-label="@_words.LanguageLabel">
         @foreach (Wording language in Wording.All)
@@ -18,6 +19,12 @@
 </header>
 
 @{ _card.Refresh(); }
+@if (_showsBig)
+{
+    <BigVillageView @bind-Player="_big" Words="_words" />
+}
+else
+{
 <main>
     <section class="story" aria-label="@_words.StoryLabel">
         <p class="intro">@_words.Introduction(_player.Kind)</p>
@@ -213,6 +220,7 @@
         }
     </section>
 </main>
+}
 
 @code {
     private StoryPlayer _player = null!;
@@ -238,13 +246,38 @@
         _talk = Talk ?? new FreeTalk(_player);
         _card = Card ?? new OwnCard(_player);
         _words = Words ?? Wording.All[0];
+        _big = BigVillage;
+        _showsBig = _big != null;
+    }
+
+    private bool _showsBig;
+    private BigPlayer? _big;
+
+    /// <summary>The big village to show first; a story when omitted.</summary>
+    [Parameter] public BigPlayer? BigVillage { get; set; }
+
+    private void ShowStory(StoryKind kind)
+    {
+        // Coming back from the big village, a story is as it was left; pressed again, it starts over as always.
+        if (!_showsBig || kind != _player.Kind)
+            _player.Choose(kind);
+        _showsBig = false;
+    }
+
+    // Nobody can be talked to there, so no request to a model may go on.
+    private void ShowBigVillage()
+    {
+        _talk.Stop();
+        _talk.Asked.Stop();
+        _showsBig = true;
     }
 
     // The language belongs to the page around this component.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         // Also after another villager, day or language was chosen while the question stays.
-        _ = ShowAnswer(_talk.Asked.Update(_words));
+        if (!_showsBig)
+            _ = ShowAnswer(_talk.Asked.Update(_words));
         if (_told == _words)
             return;
         _told = _words;

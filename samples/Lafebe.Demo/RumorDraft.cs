@@ -29,6 +29,9 @@ public sealed class RumorDraft
 
     public string Text { get; set; } = "";
 
+    /// <summary>The ids of those it can be about, in another village than that of the stories.</summary>
+    public IReadOnlyCollection<string>? People { get; init; }
+
     /// <summary>The id of a villager, <see cref="Nobody"/>, or empty if nothing was chosen yet.</summary>
     public string About { get; set; } = "";
 
@@ -76,7 +79,7 @@ public sealed class RumorDraft
         if (Mistake != null)
             return null;
         string? about = IsAboutSomebody ? About : null;
-        return new OwnRumor(Cut(Text), about, about == null ? Lafebe.Tone.Good : Tone!.Value, ExaggerationOf(Level));
+        return new OwnRumor(Cut(Text), about, about == null ? Lafebe.Tone.Good : Tone!.Value, ExaggerationOf(Level), People);
     }
 
     /// <summary>The text in one line, no longer than allowed.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
@@ -20,14 +21,16 @@ namespace Lafebe.Village
         /// <param name="aboutId">The villager it is about; null if it is about nobody.</param>
         /// <param name="tone">Whether it speaks well or badly of that villager; does not matter without one.</param>
         /// <param name="exaggeration">How far-fetched it sounds, 0-100, as in the engine.</param>
-        public OwnRumor(string text, string? aboutId = null, Tone tone = Tone.Good, int exaggeration = 0)
+        /// <param name="people">The ids of those it can be about; the ten of <see cref="VillageData"/> when omitted.</param>
+        public OwnRumor(string text, string? aboutId = null, Tone tone = Tone.Good, int exaggeration = 0,
+            IEnumerable<string>? people = null)
         {
             Text = Plain(text);
             if (!Text.Any(char.IsLetter))
                 throw new ArgumentException("There is nothing to tell.", nameof(text));
             if (Text.Length > LongestText)
                 throw new ArgumentException($"The text is longer than {LongestText} characters.", nameof(text));
-            if (aboutId != null && VillageData.People.All(person => person.Id != aboutId))
+            if (aboutId != null && !(people ?? VillageData.People.Select(person => person.Id)).Contains(aboutId))
                 throw new ArgumentException($"There is no villager '{aboutId}'.", nameof(aboutId));
             if (tone != Tone.Good && tone != Tone.Bad)
                 throw new ArgumentOutOfRangeException(nameof(tone), tone, "Unknown tone.");

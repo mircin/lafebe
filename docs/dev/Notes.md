@@ -542,3 +542,11 @@ Aşağıdakiler Claude'un önerisidir:
 - Laf bir kişi hakkındadır: ziyaretçi haritadan ya da ad arayarak kişiyi seçer. İyi/kötü ve inanılmazlık on kişilik köydeki kartla seçilir. Hazır üç laf muhtar hakkındadır.
 - Köylüyle konuşma, soru sorma ve yapay zekâ bu sekmede yoktur; modele hiçbir şey gitmez. (Kişiye soru sorma seçeneği proje sahibine sunuldu, seçilmedi.)
 - Laf hep bütün köye ulaşıyor. Sönme kuralı ayrı bir motor işidir, burada yapılmaz.
+
+Uygulanan (iş 24, kararlar Claude'un önerisidir):
+- Köy `BigVillage.cs`, adlar ve aileler `BigVillageNames.cs`, günler `BigPlayer.cs`, sayfa `BigVillageView.razor`, sözler `BigWording.cs`, çizim `wwwroot/village.js` içinde. Köyün yapısı denemeyle birebir aynıdır; test aynı kurulumda aynı 906, 769 ve 301 sayısını arar.
+- Demoda sayılar biraz farklıdır, çünkü lafı bir komşu değil ziyaretçi söyler.
+- Hakkında laf çıkan kişi sayılara girmez ve ne düşündüğü yazılmaz, çünkü doğrusunu kendisi bilir. On kişilik köydeki gibi "yalan" diye karşı çıkması denendi: inanılmaz lafa inananlar 301'den 5'e, şaşırtıcı lafa inananlar 790'dan 755'e indi. Büyük köyde bu kural yoktur; eklensin mi, proje sahibinin kararıdır.
+- Adlar hane lakabıyla ayrılır ("Kara Demircinin Halil"); 1000 adın hepsi farklıdır ve İngilizce sayfada aynıdır. Haneler anne baba ve çocuk, yanlarında büyükanne ya da büyükbaba, ya da yaşlı çift ile evli çocuklarıdır.
+- Lafı ilk duyan kişi hazır gelir, kişi panelinden değiştirilebilir. Laf ya da ilk duyan değişince günler baştan başlar.
+- Günler gerektikçe tek tek hesaplanır ve saklanır. Haritada her düşüncenin ayrı işareti vardır, bilgilerin hepsi yazıyla da okunur.

@@ -1,6 +1,6 @@
 @* The card for something of the visitor's own. Nothing is told before the visitor presses the button on it. *@
-<form class="card" aria-label="@Words.CardTitle(VillagerId)" @onsubmit="Tell" autocomplete="off">
-    <p class="card-title">@Words.CardTitle(VillagerId)</p>
+<form class="card" aria-label="@Title" @onsubmit="Tell" autocomplete="off">
+    <p class="card-title">@Title</p>
     @if (Draft.IsFromModel)
     {
         <p class="note">@(Draft.IsFilled ? Words.CardFilled : Words.CardNotFilled)</p>
@@ -13,12 +13,14 @@
     <label>@Words.CardText
         <input type="text" maxlength="@OwnRumor.LongestText" aria-describedby="@(_id)-note" autocomplete="off" @bind="Draft.Text" @bind:event="oninput" @bind:after="Draft.SuggestAbout" @ref="_text" />
     </label>
-    <p class="note" id="@(_id)-note">@Words.CardTextNote</p>
+    <p class="note" id="@(_id)-note">@(AboutName == null ? Words.CardTextNote : BigWording.Of(Words).CardTextNote(AboutName))</p>
     @if (OnlyText)
     {
         <p class="note">@Words.CardByModel</p>
     }
     else
+    {
+    @if (AboutName == null)
     {
     <label>@Words.CardAbout
         <select @bind="Draft.About">
@@ -30,6 +32,7 @@
             }
         </select>
     </label>
+    }
     <label>@Words.CardLevel
         <select @bind="Draft.Level">
             @foreach (RumorLevel level in Enum.GetValues<RumorLevel>())
@@ -46,7 +49,7 @@
             <label><input type="radio" name="@(_id)-tone" checked="@(Draft.Tone == Tone.Bad)" @onchange="() => Draft.Tone = Tone.Bad" /> @Words.CardBad</label>
         </fieldset>
     }
-    <p class="note">@Words.ConfirmNote</p>
+    <p class="note">@(AboutName == null ? Words.ConfirmNote : BigWording.Of(Words).ConfirmNote)</p>
     }
     <div role="alert">
         @if (_tried && Mistake is RumorMistake mistake)
@@ -54,7 +57,7 @@
             <p class="trouble">@Words.Explain(mistake)</p>
         }
     </div>
-    <button type="submit" class="confirm">@Words.CardTell</button>
+    <button type="submit" class="confirm">@(AboutName == null ? Words.CardTell : BigWording.Of(Words).Tell)</button>
     <button type="button" @onclick="Cancelled">@Words.CardCancel</button>
 </form>
 
@@ -66,7 +69,13 @@
 
     [Parameter, EditorRequired] public RumorDraft Draft { get; set; } = null!;
     [Parameter, EditorRequired] public Wording Words { get; set; } = null!;
-    [Parameter, EditorRequired] public string VillagerId { get; set; } = "";
+    /// <summary>Who is told, in the village of the stories.</summary>
+    [Parameter] public string VillagerId { get; set; } = "";
+
+    /// <summary>The name of the one it is about if that is already settled, as in the big village.</summary>
+    [Parameter] public string? AboutName { get; set; }
+
+    private string Title => AboutName == null ? Words.CardTitle(VillagerId) : BigWording.Of(Words).CardTitle(AboutName);
 
     /// <summary>Whether a model works out everything but the text.</summary>
     [Parameter] public bool OnlyText { get; set; }
