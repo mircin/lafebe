@@ -550,3 +550,4 @@ Uygulanan (iş 24, kararlar Claude'un önerisidir):
 - Adlar hane lakabıyla ayrılır ("Kara Demircinin Halil"); 1000 adın hepsi farklıdır ve İngilizce sayfada aynıdır. Haneler anne baba ve çocuk, yanlarında büyükanne ya da büyükbaba, ya da yaşlı çift ile evli çocuklarıdır.
 - Lafı ilk duyan kişi hazır gelir, kişi panelinden değiştirilebilir. Laf ya da ilk duyan değişince günler baştan başlar.
 - Günler gerektikçe tek tek hesaplanır ve saklanır. Haritada her düşüncenin ayrı işareti vardır, bilgilerin hepsi yazıyla da okunur.
+- Karar (proje sahibi, 2026-12-28): hakkında kötü laf çıkan kişi büyük köyde de kendini savunur. "Yalan" der ve yalanlaması da yayılır, on kişilik köydeki kuralla aynı. İyi lafta savunma yoktur.
