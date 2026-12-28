@@ -82,14 +82,19 @@ class Priest, Monk: Honest, Pride = 30
 faction Free Folk: Skeptical
 ```
 
-A line with a range takes a trait from a stat. The other lines are for what is not a number. The first word is your own: class, job, faction, whatever your game has. Then ask for the traits of each character:
+A line with a range takes a trait from a stat. The other lines are for what is not a number. The first word is your own: class, job, faction, whatever your game has. Read the rules once, then ask for the traits of each character:
 
-- `StatSheet.Parse(text)` reads the rules. Do it once.
-- `sheet.TraitsOf(stats, groups)` gives the `Traits` for `AddPerson`. `stats` is a dictionary from the name of a stat to its number, `groups` one from a word such as "class" to a value such as "Thief".
+```csharp
+// Rules for all characters, usually from a file, and the stats of one of them.
+StatSheet rules = StatSheet.Parse("Anger = patience 1..20 reversed \n class Thief: Dishonest, Quiet");
+var stats = new Dictionary<string, int> { ["patience"] = 3 };
+var groups = new Dictionary<string, string> { ["class"] = "Thief" };
+world.AddPerson("wren", rules.TraitsOf(stats, groups));
+```
 
-With a willpower of 14, a patience of 3 and a karma of -60, a thief of the Free Folk gets a stubbornness of 68, an anger of 89, an honesty of 20, a talkativeness of 25 and a skepticism of 75. The honesty comes from the karma: a stat counts more than a group, because it belongs to this one character. If two groups set the same trait, the line further down counts. What no rule speaks of is 50.
+With the longer rules above and a willpower of 14, a patience of 3 and a karma of -60, a thief of the Free Folk gets a stubbornness of 68, an anger of 89, an honesty of 20, a talkativeness of 25 and a skepticism of 75. The honesty comes from the karma: a stat counts more than a group, because it belongs to this one character. If two groups set the same trait, the line further down counts. What no rule speaks of is 50.
 
-A character needs every stat and every group the rules name; `Stats` and `Groups` list them. Something missing or outside its range is an error, so that a typing mistake does not make everybody average. For somebody without a faction, give any other word, such as "none". If your stats have a fraction, multiply them first: 0.35 on a scale from 0 to 1 becomes 35 on a scale from 0 to 100.
+A character needs every stat and every group the rules name; `Stats` and `Groups` list them. A missing one is an error, and so is a stat outside its range. For somebody without a faction, give any other word, such as "none". **Careful:** a value that no rule knows is no error, because not every class needs a rule. If a rule says "Theif", thieves stay average without a word. To find such mistakes, compare `ValuesOf("class")` with the classes of your game. Capital letters do not matter. If your stats have a fraction, multiply them first: 0.35 on a scale from 0 to 1 becomes 35 on a scale from 0 to 100.
 
 The traits do not follow the stats by themselves. The engine asks for them once, in `AddPerson`.
 

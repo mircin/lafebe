@@ -19,7 +19,8 @@ namespace Lafebe
     /// class, job or faction, then one or more values, and behind the colon types and single numbers as in a
     /// <see cref="TraitSheet"/>. Lines that begin with <c>type</c> describe types, as there.
     /// A stat counts more than such a group, and of two groups that both fit the line further down counts more. A trait that
-    /// no rule speaks of stays 50. Everything after a # is ignored.
+    /// no rule speaks of stays 50. Capital letters do not matter in the names of stats, groups and their values. Everything
+    /// after a # is ignored.
     /// </summary>
     public sealed class StatSheet
     {
@@ -31,6 +32,8 @@ namespace Lafebe
         private readonly List<(int Trait, string Stat, int Min, int Max, bool Reversed)> _rules = new List<(int, string, int, int, bool)>();
         private readonly List<(string Group, string Value, Dictionary<int, int> Numbers)> _groupRules = new List<(string, string, Dictionary<int, int>)>();
         private readonly List<string> _stats = new List<string>(), _groups = new List<string>();
+        // The line that names a stat or a group first, for messages.
+        private readonly Dictionary<string, int> _statLines = NewLines(), _groupLines = NewLines();
 
         private StatSheet()
         {
@@ -41,6 +44,43 @@ namespace Lafebe
 
         /// <summary>The names of all groups that the rules need, such as "class", in the order of the text.</summary>
         public IReadOnlyList<string> Groups => _groups;
+
+        /// <summary>
+        /// The values that the rules know for one of the <see cref="Groups"/>, such as "Thief" for "class". Compare them with
+        /// those of your game: a value that is spelled differently changes nothing, and the engine cannot tell you.
+        /// </summary>
+        /// <exception cref="KeyNotFoundException">The rules have no such group.</exception>
+        public IReadOnlyList<string> ValuesOf(string group)
+        {
+            if (group == null)
+                throw new ArgumentNullException(nameof(group));
+            if (!_groupLines.ContainsKey(group))
+                throw new KeyNotFoundException($"The rules have no group '{group}'.");
+            return _groupRules.FindAll(rule => IsSame(rule.Group, group)).ConvertAll(rule => rule.Value);
+        }
+
+        private static Dictionary<string, int> NewLines() => new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        private static bool IsSame(string one, string other) => one.Equals(other, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>What the game says about a name, whatever its capital letters.</summary>
+        private static bool Find<T>(IReadOnlyDictionary<string, T> given, string name, out T value)
+        {
+            if (given.TryGetValue(name, out value!))
+                return true;
+            foreach (var one in given)
+            {
+                if (IsSame(one.Key, name))
+                {
+                    value = one.Value;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // With one space where there are several.
+        private static string Plain(string words) => string.Join(" ", words.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
         /// <summary>Reads the text.</summary>
         /// <exception cref="FormatException">A line is wrong. The message says which one and why.</exception>
@@ -70,20 +110,22 @@ namespace Lafebe
                 groupLines.Add((number, group, values, content));
             }
 
-            var known = new HashSet<(string, string)>();
+            var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (number, group, values, content) in groupLines)
             {
                 Dictionary<int, int> numbers = types.Read(number, content);
+                if (values.IndexOf(';') >= 0)
+                    throw EngineSettings.Wrong(number, $"put commas between several values, not a semicolon as in '{values}'.");
                 foreach (string part in values.Split(','))
                 {
-                    string value = part.Trim();
+                    string value = Plain(part);
                     if (value.Length == 0)
                         throw EngineSettings.Wrong(number, $"there is nothing between two commas behind '{group}'.");
-                    if (!known.Add((group, value)))
+                    if (!known.Add(group + " " + value))
                         throw EngineSettings.Wrong(number, $"'{group} {value}' was already described further up.");
                     sheet._groupRules.Add((group, value, numbers));
                 }
-                if (!sheet._groups.Contains(group))
+                if (sheet._groupLines.TryAdd(group, number))
                     sheet._groups.Add(group);
             }
             return sheet;
@@ -100,24 +142,26 @@ namespace Lafebe
         {
             if (stats == null)
                 throw new ArgumentNullException(nameof(stats));
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (string group in _groups)
             {
-                if (groups == null || !groups.ContainsKey(group))
-                    throw new ArgumentException($"The rules need to know the {group}.", nameof(groups));
+                if (groups == null || !Find(groups, group, out string value) || value == null)
+                    throw new ArgumentException($"The rules need to know the '{group}' of the character, because of line {_groupLines[group]}.", nameof(groups));
+                values.Add(group, Plain(value));
             }
 
             var traits = new Traits();
             foreach (var (group, value, numbers) in _groupRules)
             {
-                if (groups![group] != value)
+                if (!IsSame(values[group], value))
                     continue;
                 foreach (var set in numbers)
                     TraitSheet.AllTraits[set.Key].Set(traits, set.Value);
             }
             foreach (var (trait, stat, min, max, reversed) in _rules)
             {
-                if (!stats.TryGetValue(stat, out int value))
-                    throw new ArgumentException($"The rules need the stat '{stat}'.", nameof(stats));
+                if (!Find(stats, stat, out int value))
+                    throw new ArgumentException($"The rules need the stat '{stat}', because of line {_statLines[stat]}.", nameof(stats));
                 if (value < min || value > max)
                     throw new ArgumentOutOfRangeException(nameof(stats), value, $"The stat '{stat}' must be between {min} and {max}, as the rules say.");
                 TraitSheet.AllTraits[trait].Set(traits, StatConverter.ToPercent(value, min, max, reversed));
@@ -132,7 +176,9 @@ namespace Lafebe
             if (!range.Success)
                 throw EngineSettings.Wrong(number, $"'{line}' is not of the form {Form}.");
 
-            string name = line.Substring(0, equals).Trim(), stat = range.Groups["stat"].Value;
+            string name = line.Substring(0, equals).Trim(), stat = Plain(range.Groups["stat"].Value);
+            if (stat.Contains("..") || stat.IndexOfAny(new[] { ',', ';', '=' }) >= 0)
+                throw EngineSettings.Wrong(number, $"'{line}' has more than one range. Every trait has a line of its own.");
             int trait = Array.FindIndex(TraitSheet.AllTraits, one => one.Name == name);
             if (trait < 0)
                 throw EngineSettings.Wrong(number, $"there is no trait '{name}'. The traits are {string.Join(", ", Array.ConvertAll(TraitSheet.AllTraits, one => one.Name))}.");
@@ -145,7 +191,7 @@ namespace Lafebe
                 throw EngineSettings.Wrong(number, $"the lower number comes first. If a high {stat} means little {name}, write 'reversed' at the end.");
 
             _rules.Add((trait, stat, min, max, range.Groups["reversed"].Success));
-            if (!_stats.Contains(stat))
+            if (_statLines.TryAdd(stat, number))
                 _stats.Add(stat);
         }
     }

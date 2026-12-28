@@ -26,6 +26,12 @@ public static class GuideExample
 
         world.AddPerson("player");
 
+        // Rules for all characters, usually from a file, and the stats of one of them.
+        StatSheet rules = StatSheet.Parse("Anger = patience 1..20 reversed \n class Thief: Dishonest, Quiet");
+        var stats = new Dictionary<string, int> { ["patience"] = 3 };
+        var groups = new Dictionary<string, string> { ["class"] = "Thief" };
+        world.AddPerson("wren", rules.TraitsOf(stats, groups));
+
         // Who regularly talks to whom. This works in both directions.
         world.AddRelationship("tom", "greta");
         world.AddRelationship("tom", "mara");

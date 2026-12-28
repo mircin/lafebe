@@ -648,5 +648,6 @@ Büyük köyün hazır lafları 3/20 ile (sayfadaki köy, 999 kişi, 40. gün):
 - Karar (proje sahibi, 2026-12-28): Oyununa bağlayan kişi kendi statlarını koda değil dosyaya yazılan kurallarla huya çevirir. Önce bu dosya, sonra onu hazırlatan site sayfası yapılır. 0.1.5'ten ayrı bir sürümle çıkar.
 - Karar (proje sahibi, 2026-12-28): Yeni ayar eklemek serbesttir, kullanıcıya ne işe yaradığı not düşülür.
 - `StatSheet.Parse` kuralları okur, `TraitsOf` bir karakterin huylarını verir. Stat gruptan (sınıf, meslek, lonca) önce gelir. İki grup aynı huyu verirse alttaki satır geçerlidir.
-- Eksik stat ya da aralık dışı sayı hatadır, yoksa bir yazım yanlışı herkesi sessizce ortalama yapar.
+- Eksik stat ya da aralık dışı sayı hatadır, yoksa bir yazım yanlışı herkesi sessizce ortalama yapar. Kuralı olmayan sınıf hata değildir; `ValuesOf` oyunun kendi sınıflarıyla karşılaştırması içindir. Büyük/küçük harf önemsizdir.
+- Bir karakter her grupta tek değer alır. İki loncaya birden üye olmak istenirse yeni bir `TraitsOf` eklenir.
 - Güç, can ve seviye huya çevrilmez; rehberdeki tablo bunu söyler.

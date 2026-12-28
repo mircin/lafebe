@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
@@ -41,7 +42,9 @@ public class StatSheetTests
         Assert.Equal(25, Of("class Thief: Dishonest", @class: "Thief").Honesty);
         Assert.Equal(30, Of(Rules, @class: "Night Watchman").Pride);
         Assert.Equal(30, Of(Rules, @class: "Priest").Pride);
-        Assert.Equal(50, Of(Rules, @class: "priest").Pride);
+        Assert.Equal(30, Of(Rules, @class: "priest").Pride);
+        Assert.Equal(30, Of("Class  night   watchman : Pride = 30", @class: "Night Watchman").Pride);
+        Assert.Equal(50, Of(Rules, @class: "Knight").Pride);
     }
 
     [Theory]
@@ -50,6 +53,26 @@ public class StatSheetTests
     public void Of_two_groups_the_one_further_down_counts_more(string rules, int pride)
     {
         Assert.Equal(pride, Of(rules, @class: "Priest", job: "Judge").Pride);
+    }
+
+    [Fact]
+    public void Capital_letters_do_not_matter_in_any_language()
+    {
+        CultureInfo before = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+        try
+        {
+            StatSheet sheet = StatSheet.Parse("Pride = Wit 0..10\nAnger = wit 0..10\nCLASS THIEF: Quiet\nclass Monk: Calm");
+
+            Assert.Equal(new[] { "Wit" }, sheet.Stats);
+            Assert.Equal(new[] { "CLASS" }, sheet.Groups);
+            Assert.Equal(Look(new Traits { Pride = 20, Anger = 20, Talkativeness = 25 }),
+                Look(sheet.TraitsOf(new Dictionary<string, int> { ["WIT"] = 2 }, new Dictionary<string, string> { ["class"] = "thief" })));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     [Fact]
@@ -69,6 +92,9 @@ public class StatSheetTests
 
         Assert.Equal(new[] { "willpower", "patience", "karma" }, sheet.Stats);
         Assert.Equal(new[] { "class", "job" }, sheet.Groups);
+        Assert.Equal(new[] { "Thief", "Priest", "Night Watchman" }, sheet.ValuesOf("class"));
+        Assert.Equal(new[] { "Judge" }, sheet.ValuesOf("Job"));
+        Assert.Throws<KeyNotFoundException>(() => sheet.ValuesOf("guild"));
         Assert.Equal(Look(new Traits()), Look(StatSheet.Parse("").TraitsOf(new Dictionary<string, int>())));
     }
 
@@ -78,8 +104,8 @@ public class StatSheetTests
         StatSheet stats = StatSheet.Parse("Pride = fame 0..10"), groups = StatSheet.Parse("class Thief: Quiet");
         var none = new Dictionary<string, int>();
 
-        Assert.StartsWith("The rules need the stat 'fame'.", Assert.Throws<ArgumentException>(() => stats.TraitsOf(none)).Message);
-        Assert.StartsWith("The rules need to know the class.", Assert.Throws<ArgumentException>(() => groups.TraitsOf(none)).Message);
+        Assert.StartsWith("The rules need the stat 'fame', because of line 1.", Assert.Throws<ArgumentException>(() => stats.TraitsOf(none)).Message);
+        Assert.StartsWith("The rules need to know the 'class' of the character, because of line 1.", Assert.Throws<ArgumentException>(() => groups.TraitsOf(none)).Message);
         Assert.StartsWith("The stat 'fame' must be between 0 and 10, as the rules say.",
             Assert.Throws<ArgumentOutOfRangeException>(() => stats.TraitsOf(new Dictionary<string, int> { ["fame"] = 11 })).Message);
     }
@@ -95,6 +121,10 @@ public class StatSheetTests
     [InlineData("Pride = fame 0..10\nPride = charm 0..10", "Line 2: Pride already comes from a stat further up.")]
     [InlineData("Pride = fame 10..0", "Line 1: the lower number comes first. If a high fame means little Pride, write 'reversed' at the end.")]
     [InlineData("Pride = fame 0..99999999999", "Line 1: a number in 'Pride = fame 0..99999999999' is too large.")]
+    [InlineData("Anger = x 1..5, Pride = y 1..5", "Line 1: 'Anger = x 1..5, Pride = y 1..5' has more than one range.")]
+    [InlineData("Anger = x 1..5 to 1..20", "Line 1: 'Anger = x 1..5 to 1..20' has more than one range.")]
+    [InlineData("class Thief; Monk: Quiet", "Line 1: put commas between several values, not a semicolon as in 'Thief; Monk'.")]
+    [InlineData("class Thief: Quiet\nClass thief: Calm", "Line 2: 'Class thief' was already described further up.")]
     [InlineData("Thief: Quiet", "Line 1: 'Thief: Quiet' is not of the form ")]
     [InlineData("class Thief:", "Line 1: 'class Thief:' is not of the form ")]
     [InlineData("class = Thief: Quiet", "Line 1: 'class = Thief: Quiet' is not of the form ")]
