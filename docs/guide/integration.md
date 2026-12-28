@@ -70,7 +70,7 @@ Strength, level or charisma say what a character *can* do. The traits say how a 
 
 `StatConverter.ToPercent(value, min, max)` brings a whole number from your own range to 0-100. With `inverted: true` the lowest value gives 100. A value outside the range is an error, so a wrong range does not go unnoticed.
 
-With many characters, write the rules once and let the engine apply them (after 0.1.5). They stand in a text file of your game:
+With many characters, write the rules once and let the engine apply them (since 0.2.0). They stand in a text file of your game:
 
 ```ini
 Stubbornness = willpower 1..20
@@ -96,7 +96,7 @@ With the longer rules above and a willpower of 14, a patience of 3 and a karma o
 
 A character needs every stat and every group the rules name; `Stats` and `Groups` list them. A missing one is an error, and so is a stat outside its range. For somebody without a faction, give any other word, such as "none". **Careful:** a value that no rule knows is no error, because not every class needs a rule. If a rule says "Theif", thieves stay average without a word. To find such mistakes, compare `ValuesOf("class")` with the classes of your game. Capital letters do not matter. If your stats have a fraction, multiply them first: 0.35 on a scale from 0 to 1 becomes 35 on a scale from 0 to 100.
 
-The traits do not follow the stats by themselves. When a stat changes, tell the engine (after 0.1.5):
+The traits do not follow the stats by themselves. When a stat changes, tell the engine (since 0.2.0):
 
 ```csharp
 // Later in the game Wren has become patient.

@@ -10,7 +10,7 @@
 
   <PropertyGroup>
     <PackageId>Lafebe</PackageId>
-    <Version>0.1.5</Version>
+    <Version>0.2.0</Version>
     <Authors>mircin</Authors>
     <Description>Keeps track of what every character in a game heard, believes and would say, so that a language model never gets to know what its character does not know. Rumors, secrets, trust and lies for NPCs.</Description>
     <PackageTags>npc;game-ai;llm;dialogue;rumor;gossip;unity;godot</PackageTags>
@@ -19,11 +19,9 @@
     <PackageProjectUrl>https://github.com/mircin/lafebe</PackageProjectUrl>
     <RepositoryUrl>https://github.com/mircin/lafebe</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageReleaseNotes>New: characters and rules can stand in text files that anybody can edit. Your game reads the file and gives the text to the engine. A wrong line gives a FormatException that says which one it is and why.
-EngineSettings.Parse reads the settings, one "Name = 50" in each line, and ToText writes all of them.
-TraitSheet.Parse reads the traits of many people, as numbers, as the names of TraitPreset or as types you describe in the file.
-RelationshipSheet.Parse reads who talks to whom, trust, affection and what matters to people; ApplyTo tells a world all of it.
-Nothing else changed. Saved games of 0.1.4 go on as before.</PackageReleaseNotes>
+    <PackageReleaseNotes>New: connect the characters you already have. StatSheet.Parse reads rules from a text file that turn the stats of your game into traits, such as "Anger = patience 1..20 reversed" or "class Thief: Dishonest, Quiet". You write them once, and TraitsOf gives the traits of every character.
+New: traits can change during the game. SetTraits gives a person other traits, GetTraits returns the current ones.
+Nothing else changed. Saved games of 0.1.5 go on as before.</PackageReleaseNotes>
   </PropertyGroup>
 
   <!-- Released files must not contain the folders of the computer they were built on. Debugging needs the real ones. -->
