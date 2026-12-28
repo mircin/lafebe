@@ -16,7 +16,7 @@ namespace Lafebe
     /// </summary>
     public sealed class TraitSheet
     {
-        private const string TypeWord = "type ";
+        private const string TypeWord = "type";
 
         private static readonly (string Name, Func<Traits, int> Get, Action<Traits, int> Set)[] AllTraits =
         {
@@ -63,7 +63,7 @@ namespace Lafebe
                 if (name.Length == 0)
                     throw EngineSettings.Wrong(number, $"'{line}' is not of the form Name: Gossip, Pride = 70.");
                 string content = line.Substring(colon + 1);
-                if (!name.StartsWith(TypeWord, StringComparison.Ordinal))
+                if (!IsType(name))
                 {
                     people.Add((number, name, content));
                     continue;
@@ -89,6 +89,10 @@ namespace Lafebe
             }
             return sheet;
         }
+
+        // Also "Type" or with a tab, or a slip of the pen would silently become a person.
+        private static bool IsType(string name) => name.Length > TypeWord.Length && char.IsWhiteSpace(name[TypeWord.Length])
+            && name.StartsWith(TypeWord, StringComparison.OrdinalIgnoreCase);
 
         private static Dictionary<int, int> WhatIsSetBy(TraitPreset preset)
         {

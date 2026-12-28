@@ -5,22 +5,31 @@
 #
 #     Veli: Quiet, Calm, Pride = 15
 #
-# Köylünün kendi sayısı tipinkinden önce gelir. Yazmadığın özellik 50 olur. Satırını sildiğin köylü eski huyunda kalır.
+# Köylünün kendi sayısı tipinkinden önce gelir. Aşağıda herkesin altı sayısı da yazılı, bu yüzden bir tipi kullanmak
+# için o özelliğin sayısını köylünün satırından sil. Yazmadığın özellik 50 olur. Satırını sildiğin köylü ilk huyunda kalır.
 # Bu dosya hikâyelerdeki on köylü içindir. Büyük köyün bin kişisinin huyu köy numarasından gelir.
 #
 #   Skepticism     Şüphecilik: yüksekse sözle zor ikna olur
 #   Stubbornness   İnatçılık: yüksekse eski inancını bırakmaz
 #   Anger          Öfke: yüksekse sinirli konuşur
 #   Talkativeness  Konuşkanlık: yüksekse duyduğunu anlatır, sır tutamaz
-#   Pride          Gurur: yüksekse yanıldığını kabul etmez
+#   Pride          Gurur: yüksekse ve dürüst değilse, yaydığı lafın yanlış çıktığını söylemez
 #   Honesty        Dürüstlük: düşükse sebebi olunca yalan söyler
 #
 # The traits of the villagers
 #
 # Change a number, save the file, reload the page. Numbers go from 0 to 100, and 50 is the middle.
 # You can also give somebody types from below, alone or together with numbers. A number of the villager counts more than
-# their type. What you leave out is 50. A villager whose line you delete stays as they were.
+# their type. All six numbers of everybody are written below, so to use a type, delete that number from the line of the
+# villager. What you leave out is 50. A villager whose line you delete stays as they were.
 # This file is for the ten villagers of the stories. In the big village the number of the village decides.
+#
+#   Skepticism     high: words hardly convince them
+#   Stubbornness   high: they hold on to an old belief
+#   Anger          high: they sound hot-tempered
+#   Talkativeness  high: they pass on what they hear and cannot keep a secret
+#   Pride          high, and not honest: they do not admit that the rumor they spread was wrong
+#   Honesty        low: they lie when there is a reason
 
 
 # ===== Hazır tipler / Types =====

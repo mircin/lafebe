@@ -40,6 +40,17 @@ public class TraitSheetTests
     }
 
     [Theory]
+    [InlineData("Type Grump: Anger = 80")]
+    [InlineData("type\tGrump: Anger = 80")]
+    public void A_type_is_never_taken_for_a_person(string type)
+    {
+        TraitSheet sheet = TraitSheet.Parse(type + "\ntypewriter: Grump");
+
+        Assert.Equal(new[] { "typewriter" }, sheet.Names);
+        Assert.Equal(80, sheet["typewriter"].Anger);
+    }
+
+    [Theory]
     [InlineData("Greta: Proud, Pride = 50")]
     [InlineData("Greta: Pride = 50, Proud")]
     [InlineData("Greta:")]
@@ -88,7 +99,7 @@ public class TraitSheetTests
 
         Assert.Equal(new[] { VillageData.Idris, VillageData.Nazli, VillageData.Rustem }, traits.Keys.Order());
         Assert.Equal(1, traits[VillageData.Rustem].Pride);
-        Assert.Contains("Greta", Assert.Throws<FormatException>(() => EditableFile.ReadTraits("Greta: Calm")).Message);
-        Assert.Contains("twice", Assert.Throws<FormatException>(() => EditableFile.ReadTraits("Rüstem: Calm\nRustem: Calm")).Message);
+        Assert.Contains("Line 2: “Greta” does not live", Assert.Throws<FormatException>(() => EditableFile.ReadTraits("Veli: Calm\nGreta: Calm")).Message);
+        Assert.Contains("Line 2: “Rustem” is there twice", Assert.Throws<FormatException>(() => EditableFile.ReadTraits("Rüstem: Calm\nRustem: Calm")).Message);
     }
 }

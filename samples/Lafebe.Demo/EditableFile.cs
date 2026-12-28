@@ -36,10 +36,16 @@ public static class EditableFile
         var traits = new Dictionary<string, Traits>();
         foreach (string name in sheet.Names)
         {
-            string id = VillagerTags.IdOf(name) ?? throw new FormatException($"“{name}” diye bir köylü yok. / There is no villager “{name}”.");
+            string id = VillagerTags.IdOf(name) ?? throw Wrong(name, "diye bir köylü yok", "does not live in the village");
             if (!traits.TryAdd(id, sheet[name]))
-                throw new FormatException($"“{name}” ikinci kez yazılmış. / “{name}” is there twice.");
+                throw Wrong(name, "ikinci kez yazılmış", "is there twice");
         }
         return traits;
+
+        FormatException Wrong(string name, string turkish, string english)
+        {
+            int line = Array.FindIndex(text.Split('\n'), one => one.TrimStart('\uFEFF').Split(':')[0].Trim() == name) + 1;
+            return new FormatException($"Satır {line}: “{name}” {turkish}. / Line {line}: “{name}” {english}.");
+        }
     }
 }
