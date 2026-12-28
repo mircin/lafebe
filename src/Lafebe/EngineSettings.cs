@@ -52,31 +52,43 @@ namespace Lafebe
 
             var settings = new EngineSettings();
             var named = new HashSet<string>();
-            string[] lines = text.TrimStart('\uFEFF').Split('\n');
-            for (int i = 0; i < lines.Length; i++)
+            foreach (var (number, line) in LinesOf(text))
             {
-                string line = lines[i].Split('#')[0].Trim();
-                if (line.Length == 0)
-                    continue;
-
                 int equals = line.IndexOf('=');
                 if (equals < 0)
-                    throw Wrong(i, $"'{line}' is not of the form Name = 50.");
-                string name = line.Substring(0, equals).Trim(), value = line.Substring(equals + 1).Trim();
+                    throw Wrong(number, $"'{line}' is not of the form Name = 50.");
+                string name = line.Substring(0, equals).Trim();
 
                 int known = Array.FindIndex(KnowledgeWorld.SavedSettings, setting => setting.Name == name);
                 if (known < 0)
-                    throw Wrong(i, $"there is no setting '{name}'.");
+                    throw Wrong(number, $"there is no setting '{name}'.");
                 if (!named.Add(name))
-                    throw Wrong(i, $"{name} was already set further up.");
-                if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number > 100)
-                    throw Wrong(i, $"{name} must be a whole number from 0 to 100, not '{value}'.");
-                KnowledgeWorld.SavedSettings[known].Set(settings, number);
+                    throw Wrong(number, $"{name} was already set further up.");
+                KnowledgeWorld.SavedSettings[known].Set(settings, ReadPercent(number, name, line.Substring(equals + 1).Trim()));
             }
             return settings;
         }
 
-        private static FormatException Wrong(int index, string why) => new FormatException($"Line {index + 1}: {why}");
+        /// <summary>The lines of a text for people to edit, with their numbers and without comments and empty ones.</summary>
+        internal static IEnumerable<(int Number, string Line)> LinesOf(string text)
+        {
+            string[] lines = text.TrimStart('\uFEFF').Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].Split('#')[0].Trim();
+                if (line.Length > 0)
+                    yield return (i + 1, line);
+            }
+        }
+
+        internal static int ReadPercent(int lineNumber, string name, string value)
+        {
+            if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number > 100)
+                throw Wrong(lineNumber, $"{name} must be a whole number from 0 to 100, not '{value}'.");
+            return number;
+        }
+
+        internal static FormatException Wrong(int lineNumber, string why) => new FormatException($"Line {lineNumber}: {why}");
 
         /// <summary>All settings as a text that <see cref="Parse"/> can read, one in each line.</summary>
         public string ToText()

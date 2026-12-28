@@ -71,6 +71,10 @@ public sealed class VillagerTags
     private static string Plain(string name) =>
         name.Trim().Replace('İ', 'i').Replace('I', 'i').Replace('ı', 'i').ToLowerInvariant();
 
+    /// <summary>The id of the villager with this name, written in Turkish or English; null if there is none.</summary>
+    public static string? IdOf(string name) =>
+        VillageData.People.FirstOrDefault(one => one.Id == Plain(name).Replace('ü', 'u'))?.Id;
+
     /// <summary>Reads one line for each villager, such as "Hatice: kadın, yaşlı, ebe". English tags are fine too.</summary>
     public static VillagerTags Parse(string text) => Parse(Encoding.UTF8.GetBytes(text));
 
@@ -94,7 +98,7 @@ public sealed class VillagerTags
                     $"“{line}” is not clear. Write it like this: Hatice: woman, old, midwife");
             }
             string name = parts[0].Trim();
-            Villager? person = VillageData.People.FirstOrDefault(one => one.Id == Plain(name).Replace('ü', 'u'));
+            Villager? person = VillageData.People.FirstOrDefault(one => one.Id == IdOf(name));
             if (person == null)
                 throw Wrong(number, $"“{name}” diye bir köylü yok.", $"There is no villager “{name}”.");
             if (tags.ContainsKey(person.Id))

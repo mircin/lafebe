@@ -25,6 +25,11 @@ namespace Lafebe.Village
             InnImportance = innImportance;
         }
 
+        /// <summary>The same person with these traits.</summary>
+        internal Villager With(Traits traits) => new Villager(Id, Name, Description,
+            traits.Skepticism, traits.Stubbornness, traits.Anger, traits.Talkativeness, traits.Pride, traits.Honesty,
+            BeliefInHalil, AffectionForHalil, TheftImportance, InnImportance, PublicDescription);
+
         /// <summary>The id in the engine.</summary>
         public string Id { get; }
 
