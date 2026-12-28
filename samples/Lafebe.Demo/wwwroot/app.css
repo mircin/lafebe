@@ -194,6 +194,37 @@ select { display: block; width: 100%; min-height: 44px; padding: 8px 10px; font:
 .note { margin-top: 4px; font-size: 14px; color: var(--quiet); }
 pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--quiet); white-space: pre-wrap; overflow-wrap: anywhere; }
 
+/* The big village */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.big .stage { --around: 270px; }
+.big canvas { display: block; width: 100%; max-width: min(860px, max(300px, calc(100vh - var(--around)))); aspect-ratio: 1; margin: 0 auto; touch-action: manipulation; }
+.spreading { text-align: center; overflow-wrap: anywhere; }
+.spreading q { font-size: 18px; }
+.big-controls { display: flex; align-items: center; gap: 12px; max-width: 860px; margin: 8px auto 0; }
+.big-controls input { flex: 1; min-width: 0; padding: 0; border: 0; accent-color: var(--talk); }
+.big-controls .day { min-width: 112px; font-variant-numeric: tabular-nums; }
+.heard { margin-top: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.counts strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.rumors { display: grid; gap: 8px; }
+.rumors button { padding: 8px 12px; text-align: start; line-height: 1.35; }
+.rumors button[aria-pressed=true] { border-color: var(--talk); background: var(--line); }
+.rumors small { display: block; font-size: 13px; color: var(--quiet); }
+.rumors .own { overflow-wrap: anywhere; }
+.rumors .own span { color: var(--quiet); }
+.events .another { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.find { margin-bottom: 20px; }
+.find li button { width: 100%; padding: 4px 10px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; text-align: start; }
+.find .note:empty { display: none; }
+.person dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0 0 16px; }
+.person dt { color: var(--quiet); }
+.person dd { margin: 0; }
+.link { min-height: 24px; padding: 0; border: 0; text-align: start; text-decoration: underline; text-underline-offset: 4px; }
+.family li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 36px; }
+.family span { color: var(--quiet); }
+.family .thinks { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.family .mark { width: 20px; height: 20px; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+
 @media (min-width: 1100px) {
     #app { display: flex; flex-direction: column; min-height: 100vh; }
     main { flex: 1; display: grid; grid-template: "story stage person" auto "events stage person" 1fr / 300px minmax(0, 1fr) 380px; }
@@ -218,7 +249,8 @@ pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color:
 
 @media (max-width: 599px) {
     header, .story, .events, .person { padding-inline: 16px; }
-    nav { order: 1; width: 100%; }
+    nav { order: 1; width: 100%; justify-content: space-between; gap: 12px; }
+    nav button { font-size: 14px; }
     .days { width: 100%; }
     .days li { flex: 1; }
     .days button { width: 100%; min-width: 0; }
@@ -239,6 +271,13 @@ pre { margin: 8px 0 0; font: 14px/1.55 "Segoe UI", system-ui, sans-serif; color:
     main:has(.whispering) .intro { padding: 12px 16px; }
     main:has(.whispering) .hint { order: 2; margin: 0; padding: 20px 16px; border-top: 1px solid var(--line); }
     .key { justify-content: flex-start; }
+
+    /* The map and its button come first. */
+    main.big .story { display: contents; }
+    main.big .intro { padding: 12px 16px 0; font-size: 16px; }
+    main.big .hint { order: 2; margin: 0; padding: 20px 16px; border-top: 1px solid var(--line); }
+    main.big .stage { border-top: 0; }
+    .big-controls .day { min-width: 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

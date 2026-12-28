@@ -1,0 +1,289 @@
+@* The village of a thousand people. The map is one canvas that village.js draws; everything on it is also there as text. *@
+@implements IAsyncDisposable
+@inject IJSRuntime Browser
+
+@if (Player is not BigPlayer player)
+{
+    <p class="loading" role="status">@Big.Building</p>
+}
+else
+{
+    BigVillage village = player.Village;
+    BigVillager person = village.People[player.Selected];
+    <main class="big">
+        <section class="story" aria-label="@Words.StoryLabel">
+            <p class="intro">@Big.Introduction</p>
+            <p class="hint">@Big.Hint</p>
+        </section>
+
+        <section class="stage" aria-label="@Words.VillageLabel">
+            <p class="spreading"><q>@RumorText</q></p>
+            <canvas @ref="_canvas" role="img" aria-label="@Big.MapLabel"></canvas>
+            <div class="big-controls">
+                <button class="next" @onclick="PlayOrPause">@(player.IsPlaying ? Big.Pause : Big.Play)</button>
+                <input type="range" min="0" max="@BigPlayer.Length" value="@Shown" aria-label="@Big.DayLabel" aria-valuetext="@Words.Day(Shown)" @oninput="Slide" />
+                <span class="day">@Words.Day(player.Day)</span>
+            </div>
+            <p class="heard">@Heard</p>
+            <ul class="key counts" aria-label="@Words.KeyLabel">
+                @foreach (Stance stance in Wording.Stances.Reverse())
+                {
+                    <li><StanceMark Stance="stance" />@Words.Label(stance) <strong>@player.Count(stance)</strong></li>
+                }
+                <li><span class="stroke rumor"></span>@Big.HeardThatDay</li>
+            </ul>
+            @* Only while the days stand still, or a screen reader would never stop talking. *@
+            <p class="unseen" role="status">@(player.Target == null ? $"{Words.Day(player.Day)}. {Heard}." : "")</p>
+        </section>
+
+        <section class="events" aria-label="@Big.RumorTitle">
+            <h2>@Big.RumorTitle</h2>
+            <div class="rumors">
+                @foreach (RumorLevel level in Enum.GetValues<RumorLevel>())
+                {
+                    <button aria-pressed="@Pressed(player.Rumor.Ready == level)" @onclick="() => player.Start(BigRumor.OfReady(level))"><q>@Big.Ready(level)</q> <small>@Words.Level(level)</small></button>
+                }
+                @if (player.Rumor.Ready == null)
+                {
+                    <p class="own"><span>@Big.OwnRumor:</span> <q>@player.Rumor.Text</q></p>
+                }
+            </div>
+            <p class="note">@Big.OwnRumorHint</p>
+            <p class="another"><button disabled="@_building" @onclick="NewVillage">@Big.NewVillage</button> <span class="note">@(_building ? Big.Building : Big.VillageNumber(village.Seed))</span></p>
+        </section>
+
+        <section class="person" aria-label="@Words.VillagerLabel">
+            <form class="find" role="search" @onsubmit="ChooseFirst">
+                <label>@Big.SearchLabel
+                    <input type="search" autocomplete="off" placeholder="@Big.SearchHint" @bind="_search" @bind:event="oninput" />
+                </label>
+                @{ IReadOnlyList<int> found = village.Find(_search); }
+                @if (found.Count > 0)
+                {
+                    <ul>
+                        @foreach (int one in found.Take(Shortest))
+                        {
+                            <li @key="one"><button type="button" @onclick="() => Choose(one)">@village.NameOf(one)@(one == BigVillage.Headman ? $" ({Big.Headman})" : "")</button></li>
+                        }
+                    </ul>
+                }
+                <p class="note" role="status">@(found.Count > Shortest ? Big.More(found.Count - Shortest) : found.Count == 0 && _search.Any(char.IsLetterOrDigit) ? Big.NobodyFound : "")</p>
+            </form>
+
+            <div @ref="_person" tabindex="-1">
+                <h2>@village.NameOf(person.Index) <span>@(person.Index == BigVillage.Headman ? Big.Headman : "")</span></h2>
+                <p>@Big.About(person.IsWoman, person.Age, person.Neighbourhood + 1)</p>
+                @if (person.Index == player.Rumor.Subject)
+                {
+                    <p class="stance">@Big.IsSubject</p>
+                }
+                else
+                {
+                    <p class="stance"><StanceMark Stance="player.Today.Of(person.Index)" />@Words.Capital(Words.Label(player.Today.Of(person.Index)))</p>
+                }
+                <dl>
+                    <dt>@Big.Temper</dt>
+                    <dd>@(VillagerTags.TemperOf(person.Traits) is { Count: > 0 } temper ? string.Join(", ", temper.Select(Big.TemperOf)) : Big.NoTemper)</dd>
+                    <dt>@Big.HeardFrom</dt>
+                    <dd>
+                        @if (player.HeardBy(person.Index) is not FirstHearing first)
+                        {
+                            @Big.NotHeard
+                        }
+                        else if (first.From is int from)
+                        {
+                            <button class="link" @onclick="() => Choose(from)">@village.NameOf(from)</button><text>, @Big.On(first.Day)</text>
+                        }
+                        else
+                        {
+                            <text>@Big.You, @Big.On(first.Day)</text>
+                        }
+                    </dd>
+                    <dt>@Big.Acquaintances</dt>
+                    <dd>@Big.Believing(player.BelieversAround(person.Index), village.Acquaintances(person.Index).Count)</dd>
+                </dl>
+                <h3>@Big.Household(village.HouseholdOf(person.Index))</h3>
+                <ul class="family">
+                    @foreach (var (other, kin) in village.FamilyOf(person.Index))
+                    {
+                        BigVillager member = village.People[other];
+                        <li>
+                            <span>@Big.KinOf(kin, member.IsWoman)</span>
+                            <button class="link" @onclick="() => Choose(other)">@member.FirstName</button>
+                            @if (other != player.Rumor.Subject)
+                            {
+                                <span class="thinks"><StanceMark Stance="player.Today.Of(other)" />@Words.Label(player.Today.Of(other))</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+            <div class="do">
+                <button class="confirm" aria-expanded="@Pressed(player.Card != null)" @onclick="player.ToggleCard">@Big.TellAbout</button>
+                @if (person.Index == player.Listener)
+                {
+                    <p class="note">@Big.IsListener</p>
+                }
+                else if (person.Index != player.Rumor.Subject)
+                {
+                    <button @onclick="() => player.Start(player.Rumor, person.Index)">@Big.TellFirst</button>
+                }
+            </div>
+            @if (player.Card is RumorDraft draft)
+            {
+                <RumorCard @key="draft" Draft="draft" Words="Words" AboutName="@person.FirstName" Told="Tell" Cancelled="CloseCard" />
+            }
+        </section>
+    </main>
+}
+
+@code {
+    private const int Shortest = 6;
+
+    private ElementReference _canvas, _person;
+    private IJSObjectReference? _script;
+    private DotNetObjectReference<BigVillageView>? _self;
+    private BigVillage? _drawnVillage;
+    private string _search = "";
+    private bool _building, _isGone, _isDrawing;
+
+    /// <summary>The village; null as long as it has not been built.</summary>
+    [Parameter] public BigPlayer? Player { get; set; }
+
+    [Parameter] public EventCallback<BigPlayer> PlayerChanged { get; set; }
+
+    [Parameter, EditorRequired] public Wording Words { get; set; } = null!;
+
+    private BigWording Big => BigWording.Of(Words);
+
+    private string RumorText => Player!.Rumor.Ready is RumorLevel level ? Big.Ready(level) : Player.Rumor.Text;
+
+    private string Heard => Big.Heard(BigVillage.Size - 1 - Player!.Count(Stance.Unaware), BigVillage.Size - 1);
+
+    private int Shown => Player!.IsPlaying ? Player.Day : Player.Target ?? Player.Day;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Player == null)
+            await Build(BigVillage.FirstSeed);
+    }
+
+    private async Task Build(int seed)
+    {
+        _building = true;
+        StateHasChanged();
+        // The page says first that this takes a moment, and can breathe between the two halves.
+        await Task.Delay(30);
+        var village = new BigVillage(seed);
+        await Task.Delay(1);
+        if (_isGone)
+            return;
+        var player = new BigPlayer(village);
+        _building = false;
+        Player = player;
+        await PlayerChanged.InvokeAsync(player);
+    }
+
+    private Task NewVillage()
+    {
+        Player!.Stop();
+        return Build(Player.Village.Seed + 1);
+    }
+
+    private async Task PlayOrPause()
+    {
+        BigPlayer player = Player!;
+        if (player.IsPlaying)
+        {
+            player.Stop();
+            return;
+        }
+        // Nothing on the map moves in between, so this is the same for whoever wants less motion.
+        await player.Play(TimeSpan.FromMilliseconds(300), Redraw);
+    }
+
+    private Task Slide(ChangeEventArgs change) =>
+        int.TryParse(change.Value?.ToString(), out int day) ? Player!.GoTo(day, Redraw) : Task.CompletedTask;
+
+    private void Redraw()
+    {
+        if (!_isGone)
+            StateHasChanged();
+    }
+
+    private void ChooseFirst()
+    {
+        if (Player!.Village.Find(_search) is { Count: > 0 } found)
+            Choose(found[0]);
+    }
+
+    private void Choose(int person)
+    {
+        _search = "";
+        Player!.Select(person);
+        // The button that was pressed is gone, or belongs to somebody else now.
+        _ = _person.FocusAsync(preventScroll: true).AsTask();
+    }
+
+    /// <summary>Called by the map.</summary>
+    [JSInvokable]
+    public void Press(int person)
+    {
+        Player!.Select(person);
+        StateHasChanged();
+    }
+
+    private Task Tell()
+    {
+        Player!.Tell();
+        return _person.FocusAsync(preventScroll: true).AsTask();
+    }
+
+    private Task CloseCard()
+    {
+        Player!.ToggleCard();
+        return _person.FocusAsync(preventScroll: true).AsTask();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // One after the other: while the map is made, only the last state has to be drawn.
+        if (Player == null || _isDrawing || _isGone)
+            return;
+        _isDrawing = true;
+        try
+        {
+            _script ??= await Browser.InvokeAsync<IJSObjectReference>("import", "./village.js");
+            _self ??= DotNetObjectReference.Create(this);
+            if (_isGone)
+                return;
+            if (_drawnVillage != Player.Village)
+            {
+                BigVillage village = Player.Village;
+                _drawnVillage = village;
+                await _script.InvokeVoidAsync("show", _canvas, _self, village.X, village.Y, village.Ties.SelectMany(tie => new[] { tie.First, tie.Second }).ToArray(),
+                    Enumerable.Range(0, BigVillage.Size).Select(village.NameOf).ToArray());
+            }
+            await _script.InvokeVoidAsync("draw", _canvas, Player.Today.Stances, Player.Today.News.SelectMany(tie => new[] { tie.First, tie.Second }).ToArray(),
+                Player.Selected, Player.Rumor.Subject, Player.Listener, Big.SubjectMark, Big.ListenerMark);
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        finally
+        {
+            _isDrawing = false;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _isGone = true;
+        Player?.Stop();
+        if (_script != null)
+            await _script.DisposeAsync();
+        _self?.Dispose();
+    }
+
+    private static string Pressed(bool pressed) => pressed ? "true" : "false";
+}

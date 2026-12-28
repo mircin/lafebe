@@ -100,7 +100,7 @@ public sealed class VillagerTags
             if (tags.ContainsKey(person.Id))
                 throw Wrong(number, $"“{name}” ikinci kez yazılmış.", $"“{name}” is there twice.");
 
-            HashSet<Tag> own = TemperOf(person);
+            HashSet<Tag> own = TemperOf(person.Anger, person.Talkativeness, person.Pride, person.Stubbornness, person.Skepticism);
             foreach (string word in parts[1].Split(',').Select(word => word.Trim()))
             {
                 if (word == "" && parts[1].Trim() == "")
@@ -138,8 +138,12 @@ public sealed class VillagerTags
     private static TagKind KindOf(Tag tag) =>
         tag <= Tag.Man ? TagKind.Sex : tag <= Tag.Young ? TagKind.Age : tag <= Tag.Skeptical ? TagKind.Temper : TagKind.Work;
 
+    /// <summary>The temper of somebody with these traits.</summary>
+    public static IReadOnlyList<Tag> TemperOf(Traits traits) =>
+        TemperOf(traits.Anger, traits.Talkativeness, traits.Pride, traits.Stubbornness, traits.Skepticism).Order().ToList();
+
     // Where the engine starts to say "hot-tempered" (60) or "calm" (below 40) in a character text.
-    private static HashSet<Tag> TemperOf(Villager person)
+    private static HashSet<Tag> TemperOf(int anger, int talkativeness, int pride, int stubbornness, int skepticism)
     {
         var tags = new HashSet<Tag>();
         void Add(int value, Tag? low, Tag high)
@@ -149,11 +153,11 @@ public sealed class VillagerTags
             else if (value < 40 && low is Tag tag)
                 tags.Add(tag);
         }
-        Add(person.Anger, Tag.Calm, Tag.HotTempered);
-        Add(person.Talkativeness, Tag.Quiet, Tag.Talkative);
-        Add(person.Pride, Tag.Humble, Tag.Proud);
-        Add(person.Stubbornness, null, Tag.Stubborn);
-        Add(person.Skepticism, null, Tag.Skeptical);
+        Add(anger, Tag.Calm, Tag.HotTempered);
+        Add(talkativeness, Tag.Quiet, Tag.Talkative);
+        Add(pride, Tag.Humble, Tag.Proud);
+        Add(stubbornness, null, Tag.Stubborn);
+        Add(skepticism, null, Tag.Skeptical);
         return tags;
     }
 
