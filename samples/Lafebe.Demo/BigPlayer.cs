@@ -46,8 +46,12 @@ public sealed class BigPlayer
     private OwnRumor _told = null!;
     private CancellationTokenSource? _running;
 
-    public BigPlayer(BigVillage? village = null)
+    private readonly EngineSettings? _settings;
+
+    /// <param name="settings">The rules of the engine; the usual ones when omitted.</param>
+    public BigPlayer(BigVillage? village = null, EngineSettings? settings = null)
     {
+        _settings = settings;
         Village = village ?? new BigVillage();
         _numbers = Village.People.ToDictionary(person => person.Id, person => person.Index);
         Selected = BigVillage.Headman;
@@ -92,7 +96,7 @@ public sealed class BigPlayer
         Rumor = rumor;
         Card = null;
 
-        _world = Village.NewWorld();
+        _world = Village.NewWorld(_settings);
         _world.AddPerson(Visitor);
         foreach (BigVillager person in Village.People)
             _world.SetImportance(person.Id, Topic, person.Importance);

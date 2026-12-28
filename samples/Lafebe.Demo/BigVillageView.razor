@@ -175,6 +175,9 @@ else
 
     [Parameter, EditorRequired] public Wording Words { get; set; } = null!;
 
+    /// <summary>The rules of the engine for a village that is built here; the usual ones when omitted.</summary>
+    [Parameter] public EngineSettings? Settings { get; set; }
+
     private BigWording Big => BigWording.Of(Words);
 
     private string RumorText => Player!.Rumor.Ready is RumorLevel level ? Big.Ready(level) : Player.Rumor.Text;
@@ -206,7 +209,7 @@ else
         await Task.Delay(1);
         if (_isGone)
             return;
-        var player = new BigPlayer(village);
+        var player = new BigPlayer(village, Settings);
         _building = false;
         Player = player;
         await PlayerChanged.InvokeAsync(player);

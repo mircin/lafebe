@@ -155,6 +155,8 @@ Why it went this way: Greta hates Finn and trusts Tom, and therefore believes it
 
 Since 0.1.4 people tire of a rumor. With the default settings somebody tells an ordinary one for three days, one that matters a lot to them for six, and an exaggerated one for longer still; every further person they hear it from makes them less eager. `WhatWouldSay` does not change with that: whoever is asked still answers. If rumors die out too soon in your game, raise `EagernessDays` in the `EngineSettings`. With `EagernessDays` and `EagernessDropPerTeller` at 0 people never tire. The age comes from the numbers you give to `AdvanceDay` and `Tell`: if your game jumps from day 3 to day 10, rumors are seven days older and may be dead without a word. To let the time in between count, call `AdvanceDay` for each day. `MightTalk` tells you whether somebody still has something to say by themselves.
 
+To keep all numbers in one file, let the engine read them from a text (after 0.1.4): `new KnowledgeWorld(EngineSettings.Parse(text))`. A line looks like `EagernessDays = 5`, what follows a `#` is a comment, and a setting that is not named keeps its default. A wrong line gives a `FormatException` that says which one it is and why. `new EngineSettings().ToText()` gives you a text with every setting to start from, and [the file of the demo](https://github.com/mircin/lafebe/blob/main/samples/Lafebe.Demo/wwwroot/settings.txt) explains each of them. Your game reads the file; the engine does not touch the disk.
+
 Now Greta sees the truth.
 
 ```csharp

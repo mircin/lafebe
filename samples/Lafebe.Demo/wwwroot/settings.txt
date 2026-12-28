@@ -1,0 +1,132 @@
+# Motorun ayarları
+#
+# Bir sayıyı değiştir, dosyayı kaydet, sayfayı yenile. Sayılar 0 ile 100 arasında olur.
+# Sildiğin satır varsayılan değere döner. # işaretinden sonrası okunmaz.
+#
+# The settings of the engine
+#
+# Change a number, save the file, reload the page. Numbers go from 0 to 100.
+# A line you delete goes back to its default. Whatever follows a # is not read.
+
+
+# ===== Laf ne kadar yayılır / How far a rumor gets =====
+
+# En konuşkan kişinin bir günde bir tanıdığına laf anlatma ihtimali (yüzde).
+# Percent chance that the most talkative person tells a rumor to somebody they know in one day.
+TalkChance = 50
+
+# Lafın kaç günde eskidiği. Önemli ya da şaşırtıcı laf daha uzun yaşar. 0: hiç eskimez.
+# Days until a rumor gets old. What matters or astonishes lives longer. 0: never.
+EagernessDays = 3
+
+# Aynı lafı bir kişiden daha duyunca anlatma isteğinin düşüşü (yüzde). 0: düşmez.
+# Percent of the wish to tell it that is lost with every further person they hear it from.
+EagernessDropPerTeller = 20
+
+# Konu bir kişi için bundan önemsizse o kişi lafı umursamaz.
+# Whoever finds the topic less important than this ignores the rumor.
+CareAt = 20
+
+# En az bu kadar konuşkan olan, kendisine verilen sırrı tutamaz.
+# Whoever is at least this talkative cannot keep a secret they were told.
+TellSecretsAtTalkativeness = 60
+
+
+# ===== Kim neye inanır / Who believes what =====
+
+# Bir lafın inandırması için gereken güç. Yükselirse daha az kişi inanır.
+# How strong a rumor must be to be believed. Higher: fewer believe it.
+BelieveAt = 50
+
+# Şüphecilik ile abartının toplamı buna varınca kişi lafı reddeder. Abartısız lafta işlemez.
+# Whoever is skeptical rejects a rumor when skepticism and exaggeration add up to this. Rumors without exaggeration are not affected.
+RejectAt = 100
+
+# Tam güvenilen birinden duyulan lafın, hiç şüpheci olmayan birine etkisi.
+# Impact of a fully trusted teller on somebody without any skepticism.
+FullImpact = 100
+
+# Şüpheciliğin bu etkiyi en çok ne kadar azalttığı (yüzde).
+# Percent of the impact that is lost with the highest skepticism.
+SkepticismEffect = 80
+
+# Lafın konusu olan kişiyi sevmenin ya da sevmemenin etkisi.
+# How much it counts whether they like the one it is about.
+AffectionEffect = 60
+
+# Yeni bir laf eski inancı zayıflatırken en yüksek inatçılığın bunu ne kadar azalttığı (yüzde).
+# Percent of the wear on an old belief that the highest stubbornness prevents.
+StubbornnessEffect = 60
+
+# Eski bir inancın tek duyuşta en çok ne kadar zayıfladığı.
+# The most an old belief can lose at once.
+MaxWearPerHearing = 30
+
+# En az bu kadar inatçı olan, tersine inanıyorsa ilk kanıtı reddeder. İkincisini kabul eder.
+# Whoever is at least this stubborn and believes the opposite refuses the first proof. They accept the second.
+RefuseProofAt = 70
+
+
+# ===== Tepki, savunma ve yalan / Reactions, defending and lying =====
+
+# Hiç öfkesi olmayan birinin tepkisinden kalan (yüzde). Bu demoda görünmez.
+# Percent of the reaction that is left without any anger. Not visible in this demo.
+CalmIntensity = 50
+
+# Birini en az bu kadar seven, hakkındaki lafın tersine inanıyorsa onu savunur.
+# Whoever likes somebody at least this much defends them, if they believe the opposite of the rumor.
+DefendAtAffection = 60
+
+# En az bu kadar dürüst olan, sevmediğini de savunur. Yine lafın tersine inanıyorsa.
+# Whoever is at least this honest defends anybody, again if they believe the opposite.
+DefendAtHonesty = 70
+
+# Yalnız bundan az dürüst olan yalan söyler.
+# Only people less honest than this lie.
+LieBelowHonesty = 40
+
+# En az bu kadar gururlu olan, yaydığı lafı geri almaktansa yalan söyler.
+# Whoever is at least this proud rather lies than takes something back.
+LieAtPride = 70
+
+# Birini en çok bu kadar seven, ona öfkesinden yalan söyler.
+# Whoever likes somebody at most this much lies about them out of anger.
+LieAtAffection = 25
+
+
+# ===== Güven ve ilişkiler / Trust and relationships =====
+
+# Hakkında kötü lafa inanılan kişinin kaybettiği sevgi ve güven. Konunun önemi 100 iken bu kadar, 50 iken yarısı.
+# Affection and trust somebody loses when a bad rumor about them is believed. This much at importance 100, half of it at 50.
+RelationshipDrop = 60
+
+# Doğrusu öğrenilince bu kaybın geri gelen kısmı (yüzde).
+# Percent of that loss that comes back with the truth.
+RelationshipRecovery = 67
+
+# Yanılarak yanlış laf anlatanın kaybettiği güven. Önemle aynı biçimde azalır.
+# Trust a teller loses who was mistaken. Depends on the importance in the same way.
+MistakenTrustDrop = 15
+
+# Yalanı yakalananın kaybettiği güven. Önemle aynı biçimde azalır.
+# Trust a teller loses who is caught lying. Depends on the importance in the same way.
+LiarTrustDrop = 60
+
+
+# ===== Oyunun ayrıca söylemediği değerler / Values the game did not set =====
+
+# İki kişi arasındaki güven.
+# Trust between two people.
+DefaultTrust = 50
+
+# İki kişi arasındaki sevgi. 50: ne sever ne sevmez.
+# Affection between two people. 50 is neutral.
+DefaultAffection = 50
+
+# Kişinin kendini sevmesi.
+# Affection of a person for themselves.
+DefaultSelfAffection = 100
+
+# Bir konunun bir kişi için önemi. Bu demoda görünmez, köylülerin önemleri ayrıca verilir.
+# Importance of a topic to a person. Not visible in this demo, which sets it for everybody.
+DefaultImportance = 50

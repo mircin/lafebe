@@ -26,7 +26,7 @@ namespace Lafebe
             }
         }
 
-        private static readonly (string Name, Func<EngineSettings, int> Get, Action<EngineSettings, int> Set)[] SavedSettings =
+        internal static readonly (string Name, Func<EngineSettings, int> Get, Action<EngineSettings, int> Set)[] SavedSettings =
         {
             (nameof(EngineSettings.FullImpact), s => s.FullImpact, (s, value) => s.FullImpact = value),
             (nameof(EngineSettings.SkepticismEffect), s => s.SkepticismEffect, (s, value) => s.SkepticismEffect = value),

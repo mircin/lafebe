@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
 namespace Lafebe
 {
     /// <summary>
@@ -33,6 +38,54 @@ namespace Lafebe
         private int _rejectAt = 100;
         private int _eagernessDays = 3;
         private int _eagernessDropPerTeller = 20;
+
+        /// <summary>
+        /// Reads settings from a text, for example from a file next to your game. Every line names one of them, such as
+        /// <c>EagernessDays = 5</c>. What the text does not name keeps its default. Empty lines and everything after a #
+        /// are ignored.
+        /// </summary>
+        /// <exception cref="FormatException">A line is wrong. The message says which one and why.</exception>
+        public static EngineSettings Parse(string text)
+        {
+            if (text == null)
+                throw new ArgumentNullException(nameof(text));
+
+            var settings = new EngineSettings();
+            var named = new HashSet<string>();
+            string[] lines = text.TrimStart('\uFEFF').Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].Split('#')[0].Trim();
+                if (line.Length == 0)
+                    continue;
+
+                int equals = line.IndexOf('=');
+                if (equals < 0)
+                    throw Wrong(i, $"'{line}' is not of the form Name = 50.");
+                string name = line.Substring(0, equals).Trim(), value = line.Substring(equals + 1).Trim();
+
+                int known = Array.FindIndex(KnowledgeWorld.SavedSettings, setting => setting.Name == name);
+                if (known < 0)
+                    throw Wrong(i, $"there is no setting '{name}'.");
+                if (!named.Add(name))
+                    throw Wrong(i, $"{name} was already set further up.");
+                if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int number) || number > 100)
+                    throw Wrong(i, $"{name} must be a whole number from 0 to 100, not '{value}'.");
+                KnowledgeWorld.SavedSettings[known].Set(settings, number);
+            }
+            return settings;
+        }
+
+        private static FormatException Wrong(int index, string why) => new FormatException($"Line {index + 1}: {why}");
+
+        /// <summary>All settings as a text that <see cref="Parse"/> can read, one in each line.</summary>
+        public string ToText()
+        {
+            var text = new StringBuilder();
+            foreach (var setting in KnowledgeWorld.SavedSettings)
+                text.Append(setting.Name).Append(" = ").Append(setting.Get(this).ToString(CultureInfo.InvariantCulture)).Append('\n');
+            return text.ToString();
+        }
 
         /// <summary>Impact of a claim told by a fully trusted person to someone with no skepticism.</summary>
         public int FullImpact
